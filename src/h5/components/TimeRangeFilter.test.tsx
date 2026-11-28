@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mobileToast } from './feedback'
-import { TimeFilter, validateRecordRange } from './TimeRangeFilter'
+import { presetBounds, TimeFilter, validateRecordRange } from './TimeRangeFilter'
 
 afterEach(() => {
   cleanup()
@@ -29,8 +29,24 @@ describe('记录时间范围', () => {
     fireEvent.change(screen.getByLabelText('开始时间'), { target: { value: '2026-11-01T00:00' } })
     expect(apply).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: '应用时间' }))
-    expect(apply).toHaveBeenCalledWith('2026-11-01T00:00:00+08:00', '2026-11-01T02:00:00+08:00')
+    expect(apply).toHaveBeenCalledWith('2026-11-01T00:00:00+08:00', '2026-11-01T02:00:00+08:00', 'custom')
     rerender(<TimeFilter apply={apply} />)
-    expect(screen.getByLabelText('开始时间')).toHaveValue('')
+    expect(screen.getByRole('button', { name: '全部' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByLabelText('开始时间')).not.toBeInTheDocument()
+  })
+  it('过一分钟后已选预设仍保持，31 天从当天 0 点起算', () => {
+    const apply = vi.fn()
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-29T02:30:00Z'))
+    const { rerender } = render(<TimeFilter apply={apply} />)
+    fireEvent.click(screen.getByRole('button', { name: '31 天' }))
+    expect(apply).toHaveBeenCalledWith('2026-10-30T00:00:00+08:00', '2026-11-29T10:30:00+08:00', '31d')
+    expect(presetBounds('31d').start.endsWith('T00:00')).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: '今天' }))
+    const today = apply.mock.calls[1]
+    vi.setSystemTime(new Date('2026-11-29T03:05:00Z'))
+    rerender(<TimeFilter start={today[0]} end={today[1]} preset={today[2]} apply={apply} />)
+    expect(screen.getByRole('button', { name: '今天' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByLabelText('开始时间')).not.toBeInTheDocument()
   })
 })

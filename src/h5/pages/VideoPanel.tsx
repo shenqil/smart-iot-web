@@ -6,7 +6,7 @@ import { Button } from 'antd-mobile'
 import type { EZUIKitPlayer } from 'ezuikit-js'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCompanyId } from '@/hooks/session'
-import { Card, Failure, Loading, showFailure, useVisible } from '../ui'
+import { Failure, Icon, Loading, showFailure, useVisible } from '../ui'
 
 export default function VideoPanel({ device }: { device: AppDevice }) {
   const cid = useCompanyId(),
@@ -15,31 +15,7 @@ export default function VideoPanel({ device }: { device: AppDevice }) {
     q = useQuery({ ...cameraLiveQuery(cid, device.id), enabled: visible }),
     box = useRef<HTMLDivElement>(null)
   return (
-    <Card
-      title="实时视频"
-      extra={
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <Button
-            size="mini"
-            fill="none"
-            onClick={() => {
-              void qc.resetQueries({ queryKey: cameraLiveQuery(cid, device.id).queryKey })
-            }}
-          >
-            重新连接
-          </Button>
-          <Button
-            size="mini"
-            fill="outline"
-            onClick={() => {
-              box.current?.requestFullscreen?.().catch(showFailure)
-            }}
-          >
-            全屏播放
-          </Button>
-        </div>
-      }
-    >
+    <div className="h5-monitor">
       {q.isPending ? (
         <Loading />
       ) : q.isError ? (
@@ -70,13 +46,35 @@ export default function VideoPanel({ device }: { device: AppDevice }) {
                 <p>页面已隐藏，暂停视频取流</p>
               )}
             </div>
+            <div className="h5-monitor-bar">
+              <button
+                type="button"
+                className="h5-icon-button"
+                aria-label="重新连接"
+                onClick={() => {
+                  void qc.resetQueries({ queryKey: cameraLiveQuery(cid, device.id).queryKey })
+                }}
+              >
+                <Icon name="refresh" size={18} />
+              </button>
+              <button
+                type="button"
+                className="h5-icon-button"
+                aria-label="全屏"
+                onClick={() => {
+                  box.current?.requestFullscreen?.().catch(showFailure)
+                }}
+              >
+                <Icon name="fullscreen" size={18} />
+              </button>
+            </div>
             {(q.data.ptz || q.data.zoom) && (
               <Ptz key={`${cid}:${device.id}`} id={device.id} ptz={q.data.ptz} zoom={q.data.zoom} />
             )}
           </>
         )
       )}
-    </Card>
+    </div>
   )
 }
 
@@ -102,7 +100,7 @@ function Ezviz({ url, token }: { url: string; token: string }) {
           accessToken: token,
           width: box.clientWidth,
           height: (box.clientWidth * 9) / 16,
-          template: 'mobileLive',
+          template: 'simple',
           audio: false,
           language: 'zh',
           handleError: (e) => {
@@ -181,7 +179,8 @@ export function Ptz({ id, ptz, zoom }: { id: number; ptz: boolean; zoom: boolean
           </div>
         )}
       </div>
-      <div className="h5-ptz-speed" role="group" aria-label="速度">
+      <fieldset className="h5-ptz-speed">
+        <legend>速度</legend>
         {SPEEDS.map((item) => (
           <button
             key={item.value}
@@ -193,7 +192,7 @@ export function Ptz({ id, ptz, zoom }: { id: number; ptz: boolean; zoom: boolean
             {item.label}
           </button>
         ))}
-      </div>
+      </fieldset>
       <p className="h5-ptz-hint">{locked ? '云台调整中，稍候可继续控制…' : '按住方向键转动，松开停止'}</p>
       {uncertain !== null && (
         <div className="h5-ptz-alert">

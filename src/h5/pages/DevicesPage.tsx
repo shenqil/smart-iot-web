@@ -8,9 +8,9 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { listDevices } from '../api'
 import { DeviceBookmarkCard, DeviceListItem } from '../deviceCards'
-import { positiveId, readDeviceFilters } from '../filters'
+import { deviceFilterLabels, positiveId, readDeviceFilters } from '../filters'
 import { preferenceKey, useMobilePreferences } from '../preferences'
-import { Choice, Empty, Icon, MobileListView, Page, Sheet } from '../ui'
+import { Empty, FilterOptions, Icon, MobileListView, Page, Sheet } from '../ui'
 import DevicePage from './DevicePage'
 
 export default function DevicesPage() {
@@ -83,6 +83,14 @@ function DeviceList() {
       else p.delete(key)
       return p
     })
+  const clearFilters = () =>
+    setParams((old) => {
+      const next = new URLSearchParams()
+      const keyword = old.get('keyword')
+      if (keyword) next.set('keyword', keyword)
+      if (goal) next.set('goal', goal)
+      return next
+    })
   const devices = useMemo(
     () => [...new Map((query.data?.pages.flatMap((p) => p.records ?? []) ?? []).map((d) => [d.id, d])).values()],
     [query.data?.pages],
@@ -96,7 +104,11 @@ function DeviceList() {
   )
 
   const base = `/h5/${cid}`,
-    bookmarksFiltered = bookmarks.filter((d) => d.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+    bookmarksFiltered = bookmarks.filter((d) => d.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
+    filterLabels = deviceFilterLabels(filters, {
+      site: sites.data?.find((s) => s.id === filters.siteId)?.name,
+      type: filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : undefined,
+    })
   return (
     <Page
       title={
@@ -117,11 +129,13 @@ function DeviceList() {
         )
       }
     >
-      <SearchBar
-        value={search}
-        onChange={setSearch}
-        placeholder={isBookmarks ? '搜索已保存的设备名称' : '搜索名称、设备 SN'}
-      />
+      <div className="h5-device-search">
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder={isBookmarks ? '搜索已保存的设备名称' : '搜索名称、设备 SN'}
+        />
+      </div>
       {isBookmarks ? (
         <>
           <p className="h5-muted">
@@ -157,16 +171,16 @@ function DeviceList() {
         </>
       ) : (
         <>
-          <div className="h5-filter-summary">
-            <span>
-              {filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : '全部类型'}
-              {filters.capability ? ` · ${{ sensor: '采集', relay: '控制', camera: '视频' }[filters.capability]}` : ''}
-              {filters.hasAlarm ? ' · 有告警' : ''}
-            </span>
-            <Button size="mini" fill="none" onClick={() => setParams(goal ? { goal, capability: 'sensor' } : {})}>
-              清除筛选
-            </Button>
-          </div>
+          {filterLabels.length > 0 && (
+            <div className="h5-filter-summary">
+              {filterLabels.map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+              <button type="button" className="h5-icon-button" aria-label="清除筛选" onClick={clearFilters}>
+                <Icon name="close" size={16} />
+              </button>
+            </div>
+          )}
           <MobileListView
             items={devices}
             renderItem={(d) => (
@@ -193,46 +207,23 @@ function DeviceList() {
           />
         </>
       )}
-      <Sheet
-        title="设备范围与筛选"
-        visible={open}
-        close={() => setOpen(false)}
-        footer={
-          <Button block color="primary" onClick={() => setOpen(false)}>
-            查看筛选结果
-          </Button>
-        }
-      >
-        <Choice
+      <Sheet title="筛选" visible={open} close={() => setOpen(false)}>
+        <FilterOptions
           label="园区"
           value={filters.siteId ? String(filters.siteId) : ''}
           options={[
-            { label: '全部园区', value: '' },
+            { label: '全部', value: '' },
             ...(sites.data ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
           ]}
           onChange={(v) => setFilter('siteId', v)}
         />
-        <Choice
+        <FilterOptions
           label="类型"
           value={filters.deviceTypeId ? String(filters.deviceTypeId) : ''}
-          options={[
-            { label: '全部类型', value: '' },
-            ...types.list.map((t) => ({ label: t.name, value: String(t.id) })),
-          ]}
+          options={[{ label: '全部', value: '' }, ...types.list.map((t) => ({ label: t.name, value: String(t.id) }))]}
           onChange={(v) => setFilter('deviceTypeId', v)}
         />
-        <Choice
-          label="业务能力"
-          value={filters.capability}
-          options={[
-            { label: '全部', value: '' },
-            { label: '数据采集', value: 'sensor' },
-            { label: '远程控制', value: 'relay' },
-            { label: '视频监控', value: 'camera' },
-          ]}
-          onChange={(v) => setFilter('capability', v)}
-        />
-        <Choice
+        <FilterOptions
           label="告警"
           value={filters.hasAlarm ? 'true' : ''}
           options={[

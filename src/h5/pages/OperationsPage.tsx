@@ -11,7 +11,7 @@ import { fmtDateTime } from '@/lib/time'
 import { TimeFilter } from '../components/TimeRangeFilter'
 import { positiveId } from '../filters'
 import { useUrlFilters } from '../hooks/useUrlFilters'
-import { Card, Choice, Icon, MobileListView, Notice, Page, Pagination, Sheet, StatusTag } from '../ui'
+import { Card, FilterOptions, Icon, MobileListView, Notice, Page, Pagination, Sheet, StatusTag } from '../ui'
 
 const SOURCES: Record<string, string> = {
   manual: '手动',
@@ -141,45 +141,53 @@ export default function OperationsPage() {
           />
         }
       />
-      <Sheet
-        title="记录筛选"
-        visible={open}
-        close={() => setOpen(false)}
-        footer={
-          <Button block color="primary" onClick={() => setOpen(false)}>
-            查看筛选结果
-          </Button>
-        }
-      >
-        <Choice
+      <Sheet title="记录筛选" visible={open} close={() => setOpen(false)}>
+        <FilterOptions
           label="园区"
           value={q.siteId ? String(q.siteId) : ''}
           options={[
-            { label: '全部园区', value: '' },
+            { label: '全部', value: '' },
             ...(sites.data ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
           ]}
           onChange={(v) => patch({ siteId: v, deviceId: '' })}
         />
-        {q.deviceId && <Button onClick={() => patch({ deviceId: '' })}>清除设备范围 #{q.deviceId}</Button>}
-        <Choice
+        {q.deviceId && (
+          <FilterOptions
+            label="设备"
+            value="current"
+            options={[
+              { label: '全部', value: '' },
+              { label: `当前设备 #${q.deviceId}`, value: 'current' },
+            ]}
+            onChange={(v) => {
+              if (!v) patch({ deviceId: '' })
+            }}
+          />
+        )}
+        <FilterOptions
           label="来源"
-          value={q.source}
+          value={q.source ?? ''}
           options={[
             { label: '全部', value: '' },
             ...Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
           ]}
           onChange={(v) => patch({ source: v })}
         />
-        <Choice
+        <FilterOptions
           label="结果"
-          value={q.status}
+          value={q.status ?? ''}
           options={[
             { label: '全部', value: '' },
             ...Object.entries(STATUS).map(([value, label]) => ({ value, label })),
           ]}
           onChange={(v) => patch({ status: v })}
         />
-        <TimeFilter start={q.start} end={q.end} apply={(start, end) => patch({ start, end })} />
+        <TimeFilter
+          start={q.start}
+          end={q.end}
+          preset={params.get('range')}
+          apply={(start, end, range) => patch({ start, end, range })}
+        />
       </Sheet>
     </Page>
   )

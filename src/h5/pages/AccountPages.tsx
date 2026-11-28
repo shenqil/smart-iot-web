@@ -1,19 +1,25 @@
+import { scopedUnprocessedCountQuery } from '@shared/api/alarm'
 import { authKeys, logout } from '@shared/api/auth'
 import { appDeviceSummaryQuery } from '@shared/api/device'
 import { useDeviceTypes } from '@shared/api/dict'
 import { appSitesQuery } from '@shared/api/site'
+import { resetCompanyCache } from '@shared/queryClient'
 import { channelName, isVideoDeviceType } from '@shared/telemetry/lib/realtime'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Avatar, Button, Form, Input, List, ProgressBar } from 'antd-mobile'
 import { useEffect, useRef, useState } from 'react'
+import { Marker } from 'react-leaflet'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api, unwrap } from '@/api/client'
+import { deviceGlyphKind, deviceMarkerIcon, deviceMarkerTitle } from '@/components/map/markers'
+import { TdtMap } from '@/components/map/TdtMap'
 import { useCompanyId, useCurrentCompany, useMe, useMyCompanies } from '@/hooks/session'
-import { companyDenyReason } from '@/lib/portal'
+import { companyDenyReason, type MyCompany } from '@/lib/portal'
+import { isValidLngLat } from '@/lib/tianditu'
 import { dayjs, fmtDate, fmtDateTime } from '@/lib/time'
 import { useSession } from '@/stores/session'
-import { SitePreview } from '../components/SiteCard'
 import { appCompanyQuery, manageableCompanyQuery, mobileDeviceQuery } from '../api'
+import { SitePreview } from '../components/SiteCard'
 import { positiveId } from '../filters'
 import { preferenceKey, useMobilePreferences } from '../preferences'
 import {
@@ -22,13 +28,16 @@ import {
   mobileDialog as Dialog,
   Empty,
   Failure,
+  Icon,
   Loading,
   Page,
   SectionHeading,
+  Sheet,
   StatusTag,
   showFailure,
   mobileToast as Toast,
 } from '../ui'
+import { deviceUseLabel } from './DeviceMeta'
 
 export default function AccountPages() {
   const path = useLocation().pathname.split('/').at(-1)
@@ -44,50 +53,113 @@ export default function AccountPages() {
     <Me />
   )
 }
+function roleLabel(role: MyCompany['role'] | undefined) {
+  return role === 'admin' ? '企业管理员' : '企业成员'
+}
+
 function Me() {
   const cid = useCompanyId(),
     me = useMe(),
     company = useCurrentCompany(),
     companies = useMyCompanies(),
+    qc = useQueryClient(),
     navigate = useNavigate(),
+    [switching, setSwitching] = useState(false),
     entry = useMobilePreferences((s) => s.entries[preferenceKey(me.id, cid)]),
-    base = `/h5/${cid}`
+    base = `/h5/${cid}`,
+    ordered = [...companies].sort((a, b) => Number(b.companyId === cid) - Number(a.companyId === cid)),
+    canSwitch = companies.some((c) => c.accessible && c.companyId !== cid)
+  const choose = async (companyId: number) => {
+    setSwitching(false)
+    if (companyId === cid) return
+    await navigate(`/h5/${companyId}/home`, { replace: true })
+    resetCompanyCache('app', companyId)
+  }
   return (
     <Page title="我的" back={false}>
-      <div className="h5-account-hero">
-        <Avatar src={me.avatar || ''} style={{ '--size': '64px', '--border-radius': '22px' }} />
-        <h1>{me.nickname || me.username}</h1>
-        <p>{me.phone || '尚未填写手机号'}</p>
-        <Link to={`${base}/profile`}>编辑个人资料 ›</Link>
-      </div>
-      <Card>
-        <List>
-          <List.Item onClick={() => navigate(`${base}/devices?mode=favorites`)} extra={entry?.favorites.length ?? 0}>
-            我的关注
-          </List.Item>
-          <List.Item onClick={() => navigate(`${base}/devices?mode=recent`)}>最近访问</List.Item>
-          <List.Item onClick={() => navigate(`${base}/operations`)}>操作记录</List.Item>
-          <List.Item onClick={() => navigate(`${base}/password`)}>修改密码</List.Item>
-        </List>
+      <section className="h5-me-profile">
+        <Avatar src={me.avatar || ''} style={{ '--size': '64px', '--border-radius': '18px' }} />
+        <div className="h5-me-profile-text">
+          <h1>{me.nickname || me.username}</h1>
+          <p>{me.phone || '未填写手机号'}</p>
+        </div>
+        <div className="h5-me-profile-actions">
+          <Link className="h5-me-icon-button" to={`${base}/profile`} aria-label="编辑资料">
+            <Icon name="edit" size={20} />
+          </Link>
+          <Link className="h5-me-icon-button" to={`${base}/password`} aria-label="修改密码">
+            <Icon name="lock" size={20} />
+          </Link>
+        </div>
+      </section>
+      <Card className="h5-me-company-card">
+        <div className="h5-me-company-row">
+          <Link className="h5-company h5-me-company" to={`${base}/company-info`}>
+            <span className="h5-company-mark" aria-hidden="true">
+              {company?.logo ? <img src={company.logo} alt="" /> : (company?.name ?? '企').slice(0, 1)}
+            </span>
+            <div>
+              <small className="h5-me-kicker">当前企业</small>
+              <strong>{company?.name ?? '尚未加入企业'}</strong>
+              <small>
+                {company
+                  ? `${roleLabel(company.role)}${company.joinedAt ? ` · ${fmtDate(company.joinedAt)} 加入` : ''}`
+                  : '请选择可进入的企业'}
+              </small>
+            </div>
+          </Link>
+          <button
+            type="button"
+            className="h5-me-icon-button"
+            aria-label="切换企业"
+            aria-haspopup="dialog"
+            aria-expanded={switching}
+            onClick={() => {
+              setSwitching(true)
+              void qc.invalidateQueries({ queryKey: authKeys.companies })
+            }}
+          >
+            <Icon name="switch" size={20} />
+          </button>
+        </div>
       </Card>
-      <Card title="当前企业" extra={<Link to={`${base}/company-info`}>查看资料 ›</Link>}>
-        <h3>{company?.name}</h3>
-        <p className="h5-muted">
-          {company?.role === 'admin' ? '企业管理员' : '企业成员'}
-          {company?.joinedAt ? ` · ${fmtDate(company.joinedAt)} 加入` : ''}
-        </p>
-        <List>
-          {companies.map((c) => (
-            <List.Item
-              key={c.companyId}
-              disabled={!c.accessible}
-              onClick={() => navigate(`/h5/${c.companyId}/home`, { replace: true })}
-              extra={c.companyId === cid ? '当前' : c.accessible ? '切换' : companyDenyReason('app', c)}
-            >
-              {c.name}
-            </List.Item>
-          ))}
-        </List>
+      <Card title="常用">
+        <nav className="h5-me-menu" aria-label="常用">
+          <Link to={`${base}/devices?mode=favorites`}>
+            <span className="h5-me-menu-label">
+              <span className="h5-me-menu-icon" aria-hidden="true">
+                <Icon name="star" size={20} />
+              </span>
+              我的关注
+            </span>
+            <span className="h5-me-extra">
+              {entry?.favorites.length ?? 0}
+              <span aria-hidden="true">›</span>
+            </span>
+          </Link>
+          <Link to={`${base}/devices?mode=recent`}>
+            <span className="h5-me-menu-label">
+              <span className="h5-me-menu-icon" aria-hidden="true">
+                <Icon name="clock" size={20} />
+              </span>
+              最近访问
+            </span>
+            <span className="h5-me-extra" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+          <Link to={`${base}/operations`}>
+            <span className="h5-me-menu-label">
+              <span className="h5-me-menu-icon" aria-hidden="true">
+                <Icon name="record" size={20} />
+              </span>
+              操作记录
+            </span>
+            <span className="h5-me-extra" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </nav>
       </Card>
       <Button
         block
@@ -99,6 +171,37 @@ function Me() {
       >
         退出登录
       </Button>
+      <Sheet title="切换企业" visible={switching} close={() => setSwitching(false)}>
+        <div className="h5-company-options">
+          {ordered.map((c) => {
+            const current = c.companyId === cid
+            const reason = current ? null : companyDenyReason('app', c)
+            return (
+              <button
+                key={c.companyId}
+                type="button"
+                className={`h5-company h5-company-option${current ? ' is-current' : ''}`}
+                aria-current={current ? 'true' : undefined}
+                disabled={Boolean(reason)}
+                onClick={() => choose(c.companyId)}
+              >
+                <span className="h5-company-mark" aria-hidden="true">
+                  {c.logo ? <img src={c.logo} alt="" /> : c.name.slice(0, 1)}
+                </span>
+                <div>
+                  <strong>{c.name}</strong>
+                  <small>
+                    {roleLabel(c.role)}
+                    {c.joinedAt ? ` · ${fmtDate(c.joinedAt)} 加入` : ''}
+                  </small>
+                </div>
+                <em className="h5-company-option-state">{current ? '当前' : (reason ?? '进入')}</em>
+              </button>
+            )
+          })}
+        </div>
+        {!canSwitch && <p className="h5-muted h5-me-switch-note">当前账号没有其他可进入的企业</p>}
+      </Sheet>
     </Page>
   )
 }
@@ -436,8 +539,13 @@ function DeviceInfo() {
     [params] = useSearchParams(),
     id = positiveId(params.get('deviceId')),
     q = useQuery({ ...mobileDeviceQuery(cid, id ?? 0), enabled: !!id }),
+    alarms = useQuery({ ...scopedUnprocessedCountQuery(cid, { deviceId: id ?? 0 }), enabled: id != null }),
     d = q.data
   const isVideo = isVideoDeviceType(types.nameOf(d?.deviceTypeId))
+  const located = d != null && isValidLngLat(d.longitude, d.latitude)
+  const type = d?.deviceTypeId == null ? undefined : types.byId.get(d.deviceTypeId)
+  const alarmCount = alarms.data?.count ?? 0
+  const kind = deviceGlyphKind(type?.name)
   return (
     <Page title="设备资料">
       {!id ? (
@@ -451,14 +559,37 @@ function DeviceInfo() {
           <Card title={d.name}>
             <List>
               <List.Item extra={d.deviceSn}>设备 SN</List.Item>
-              <List.Item extra={d.status}>状态</List.Item>
+              <List.Item extra={deviceUseLabel(d.status) || d.status}>状态</List.Item>
               {!isVideo && <List.Item extra={`${d.readInterval} 秒`}>采集周期</List.Item>}
-              {!isVideo && <List.Item extra={`${d.sensors.length} 路`}>传感器</List.Item>}
-              {!isVideo && <List.Item extra={`${d.relays.length} 路`}>继电器</List.Item>}
-              <List.Item extra={d.longitude != null && d.latitude != null ? `${d.longitude}, ${d.latitude}` : '未配置'}>
-                位置
-              </List.Item>
             </List>
+            {located ? (
+              <section className="h5-location" aria-label="设备位置">
+                <TdtMap
+                  height="100%"
+                  center={[d.latitude ?? 0, d.longitude ?? 0]}
+                  zoom={16}
+                  showLayerControl={false}
+                  zoomControl={false}
+                >
+                  {(alarms.isSuccess || alarms.isError) && (
+                    <Marker
+                      position={[d.latitude ?? 0, d.longitude ?? 0]}
+                      icon={deviceMarkerIcon({
+                        name: d.name,
+                        online: d.online,
+                        alarms: alarmCount,
+                        kind,
+                        iconUrl: type?.iconUrl || undefined,
+                        theme: 'light',
+                      })}
+                      title={deviceMarkerTitle({ name: d.name, online: d.online, alarms: alarmCount, kind })}
+                    />
+                  )}
+                </TdtMap>
+              </section>
+            ) : (
+              <p className="h5-muted">位置未配置</p>
+            )}
             <p>{d.description || '暂无设备介绍'}</p>
             {!isVideo && !!d.sensors.length && (
               <>

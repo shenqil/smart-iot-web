@@ -197,44 +197,6 @@
   color: var(--h5-primary);
 }
 
-.h5-alarm-preview {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 14px 0;
-  border-bottom: 1px solid #edf2ef;
-}
-
-.h5-alarm-preview:last-child {
-  border: 0;
-  padding-bottom: 0;
-}
-
-.h5-alarm-preview > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.h5-alarm-preview strong {
-  font-size: 13px;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 550;
-}
-
-.h5-alarm-preview small {
-  display: block;
-  color: #85998f;
-  margin-top: 7px;
-  font-size: 11px;
-}
-
-.h5-alarm-preview .h5-level {
-  flex: none;
-}
-
 .h5-type-legend > a,
 .h5-type-legend .adm-collapse-panel-content a {
   display: flex;

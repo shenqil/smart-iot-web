@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { comparisonDate, parseBizTime, validateRange } from './analysisRange'
-import { positiveId, readDeviceFilters } from './filters'
+import { deviceFilterLabels, positiveId, readDeviceFilters } from './filters'
 import { preferenceKey, useMobilePreferences } from './preferences'
 import { mobileEquivalent } from './routing'
 
@@ -28,6 +28,16 @@ describe('H5 URL 与筛选', () => {
     expect(readDeviceFilters(new URLSearchParams('capability=oops'))).toMatchObject({
       capability: undefined,
     })
+  })
+  it('仅园区筛选时仍给出可清除条件', () => {
+    expect(deviceFilterLabels({ siteId: 2 }, {})).toEqual(['当前园区'])
+    expect(deviceFilterLabels({}, {})).toEqual([])
+    expect(
+      deviceFilterLabels(
+        { siteId: 2, deviceTypeId: 4, capability: 'camera', hasAlarm: true },
+        { site: '东区', type: '视频监控' },
+      ),
+    ).toEqual(['东区', '视频监控', '视频', '有告警'])
   })
 })
 describe('本地偏好隔离', () => {

@@ -9,6 +9,7 @@ import AnalysisPanel from './AnalysisPanel'
 
 vi.mock('@shared/telemetry/history', () => ({
   downloadHistory: vi.fn(async () => ({ frames: 0, records: [] })),
+  downloadHistoryExport: vi.fn(async () => new Uint8Array()),
   HISTORY_POINTS: 2000,
   toSeries: () => new Map(),
   mergeWindow: (_base: [number, number][], detail: [number, number][]) => detail,
@@ -61,7 +62,7 @@ describe('分析条件草稿', () => {
   it('编辑时间不会重新下载，取消保留已应用范围', async () => {
     const router = setup('history')
     await waitFor(() => expect(downloadHistory).toHaveBeenCalledTimes(1))
-    fireEvent.click(screen.getByRole('button', { name: '时间 / 通道 ›' }))
+    fireEvent.click(screen.getByRole('button', { name: '分析条件' }))
     await screen.findByLabelText('开始时间')
     fireEvent.change(screen.getByLabelText('开始时间'), {
       target: { value: bizNow().subtract(1, 'hour').format('YYYY-MM-DDTHH:mm') },
@@ -74,7 +75,7 @@ describe('分析条件草稿', () => {
   it('确认后才应用时间并发起新查询', async () => {
     const router = setup('history')
     await waitFor(() => expect(downloadHistory).toHaveBeenCalledTimes(1))
-    fireEvent.click(screen.getByRole('button', { name: '时间 / 通道 ›' }))
+    fireEvent.click(screen.getByRole('button', { name: '分析条件' }))
     await screen.findByLabelText('开始时间')
     const start = bizNow().subtract(1, 'hour').format('YYYY-MM-DDTHH:mm')
     fireEvent.change(screen.getByLabelText('开始时间'), { target: { value: start } })
@@ -86,7 +87,7 @@ describe('分析条件草稿', () => {
   })
   it('环比叠加切换只修改草稿，取消不改变 URL', async () => {
     const router = setup('comparison')
-    fireEvent.click(screen.getByRole('button', { name: '时间 / 通道 ›' }))
+    fireEvent.click(screen.getByRole('button', { name: '分析条件' }))
     await screen.findByText('叠加前一天')
     fireEvent.click(screen.getByText('叠加前一天'))
     expect(router.state.location.search).toBe('?deviceId=7')

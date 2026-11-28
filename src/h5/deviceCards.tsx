@@ -79,48 +79,6 @@ export function DeviceBookmarkCard({ bookmark }: { bookmark: DeviceBookmark }) {
     </div>
   )
 }
-export function DeviceReading({ device, typeName }: { device: AppDevice; typeName?: string }) {
-  const cid = useCompanyId(),
-    visible = useVisible(),
-    { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '120px', triggerOnce: true }),
-    sensor = byChannel(device.sensors)[0]
-  const isVideo = isVideoDeviceType(typeName)
-  const q = useQuery({
-      ...realtimeQuery(cid, device.deviceSn),
-      enabled: !isVideo && !!sensor && visible && inView,
-      refetchInterval: false,
-    }),
-    reading = !isVideo && sensor ? readSensor(sensor, q.data?.sensors) : null,
-    online = deviceOnline(device, q.data)
-  return (
-    <div ref={ref} className="h5-row-reading">
-      {reading ? (
-        <>
-          <span>{reading.name}</span>
-          <b>
-            {reading.text}
-            <small>{sensor?.unit}</small>
-          </b>
-          <small>
-            {q.isError
-              ? '刷新失败，保留上次读数'
-              : online === undefined
-                ? '在线状态未知'
-                : !online
-                  ? '最后上报值'
-                  : reading.state === 'empty'
-                    ? '等待设备上报'
-                    : '最近读数'}
-          </small>
-        </>
-      ) : isVideo ? (
-        '视频监控'
-      ) : (
-        `${device.relays.length} 路控制`
-      )}
-    </div>
-  )
-}
 export const DeviceListItem = memo(function DeviceListItem({
   device,
   typeName,
@@ -135,46 +93,60 @@ export const DeviceListItem = memo(function DeviceListItem({
   onFavorite: () => void
 }) {
   const cid = useCompanyId(),
-    rt = useQuery({ ...realtimeQuery(cid, device.deviceSn), enabled: false })
-  const isVideo = isVideoDeviceType(typeName)
+    visible = useVisible(),
+    { ref, inView } = useInView<HTMLElement>({ rootMargin: '120px' }),
+    sensor = byChannel(device.sensors)[0],
+    isVideo = isVideoDeviceType(typeName),
+    track = !isVideo && !!sensor
+  const q = useQuery({
+    ...realtimeQuery(cid, device.deviceSn),
+    enabled: visible && inView && track,
+  })
+  const reading = track && sensor ? readSensor(sensor, q.data?.sensors) : null
+  const shown = reading && reading.state !== 'empty' && reading.state !== 'invalid' ? reading : null
+  const note = !track
+    ? null
+    : q.isError
+      ? '刷新失败'
+      : !q.isFetched
+        ? null
+        : !reading || reading.state === 'empty'
+          ? '等待上报'
+          : reading.state === 'invalid'
+            ? '无读数'
+            : null
   return (
-    <article className="h5-device-item">
-      <div className="h5-device-item-head">
-        <Link to={to} className="h5-device-identity">
-          <span className="h5-device-glyph">
-            <Icon name={isVideo ? 'camera' : device.sensors.length ? 'sensor' : 'relay'} />
-          </span>
-          <div>
-            <strong>{device.name}</strong>
-            <small>
-              {typeName} · SN {device.deviceSn}
-            </small>
-          </div>
-        </Link>
-        <Button
-          fill="none"
-          className="h5-favorite-button"
-          aria-pressed={favorite}
-          aria-label={`${favorite ? '取消关注' : '关注'}${device.name}`}
-          onClick={onFavorite}
-        >
-          {favorite ? '★' : '☆'}
-        </Button>
-      </div>
-      <Link to={to} className="h5-device-item-body">
-        <div className="h5-tags">
-          <DeviceStatus online={deviceOnline(device, rt.data)} />
-          {device.status !== 'active' && (
-            <StatusTag tone="warning">{device.status === 'fault' ? '故障' : '停用'}</StatusTag>
-          )}
-          {!isVideo && (
-            <span className="h5-muted">
-              {device.sensors.length} 路采集 · {device.relays.length} 路控制
-            </span>
-          )}
-        </div>
-        <DeviceReading device={device} typeName={typeName} />
+    <article ref={ref} className="h5-device-item">
+      <Link to={to} className="h5-device-main">
+        <strong>{device.name}</strong>
+        <small>
+          {typeName} · SN {device.deviceSn}
+          {shown ? (
+            <>
+              {' · '}
+              {shown.name}{' '}
+              <b>
+                {shown.text}
+                {sensor?.unit}
+              </b>
+            </>
+          ) : null}
+          {note ? ` · ${note}` : null}
+        </small>
       </Link>
+      <DeviceStatus online={deviceOnline(device, q.data)} />
+      {device.status !== 'active' && (
+        <StatusTag tone="warning">{device.status === 'fault' ? '故障' : '停用'}</StatusTag>
+      )}
+      <Button
+        fill="none"
+        className="h5-favorite-button"
+        aria-pressed={favorite}
+        aria-label={`${favorite ? '取消关注' : '关注'}${device.name}`}
+        onClick={onFavorite}
+      >
+        <Icon name={favorite ? 'starFill' : 'star'} size={20} />
+      </Button>
     </article>
   )
 })

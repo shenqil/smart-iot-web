@@ -24,10 +24,7 @@ export const unprocessedAlarmCountQuery = (companyId: number) =>
  * 未处理告警普查。每台设备最多 100，园区数是设备数之和。
  * siteId 只统计这一座园区；levels 为 true 时每个园区带上四级。不带 siteId 时 60s 刷新，带上时 30s。
  */
-export const unprocessedAlarmCountsQuery = (
-  companyId: number,
-  scope: { siteId?: number; levels?: boolean } = {},
-) =>
+export const unprocessedAlarmCountsQuery = (companyId: number, scope: { siteId?: number; levels?: boolean } = {}) =>
   queryOptions({
     queryKey: ['app', companyId, 'alarms', 'unprocessed-counts', scope.siteId ?? 0, scope.levels ? 1 : 0],
     queryFn: () =>
@@ -84,12 +81,20 @@ export interface AlarmQuery {
   pageSize: number
 }
 
+/** 告警列表一页。cursor 不传时从最新一条开始。 */
+export const fetchAlarmPage = (companyId: number, q: AlarmQuery, signal?: AbortSignal) =>
+  unwrap(api.GET('/api/v1/app/alarms', { params: { header: companyHeader(companyId), query: q }, signal }))
+
+/** 下一页游标。没有更多，或游标为空时停住。 */
+export function nextAlarmCursor(page: { hasMore: boolean; nextCursor?: string }) {
+  return page.hasMore && page.nextCursor ? page.nextCursor : undefined
+}
+
 /** 告警列表 (不返回总数，hasMore 决定能否翻下一页)，60s 刷新 */
 export const alarmsQuery = (companyId: number, q: AlarmQuery) =>
   queryOptions({
     queryKey: ['app', companyId, 'alarms', 'list', q],
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/api/v1/app/alarms', { params: { header: companyHeader(companyId), query: q }, signal })),
+    queryFn: ({ signal }) => fetchAlarmPage(companyId, q, signal),
     placeholderData: keepPreviousData,
     refetchInterval: 60_000,
   })

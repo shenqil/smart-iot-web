@@ -34,7 +34,13 @@ function setup() {
     [
       {
         path: '/h5/:companyId',
-        element: <RelayPanel device={device} realtime={{ online: true, relays: [0] } as never} />,
+        element: (
+          <RelayPanel
+            device={device}
+            realtime={{ online: true, relays: [0] } as never}
+            recordsTo="/h5/3/operations?deviceId=7"
+          />
+        ),
       },
     ],
     { initialEntries: ['/h5/3'] },

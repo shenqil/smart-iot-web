@@ -43,6 +43,41 @@ export function Sheet({
     </Popup>
   )
 }
+/** 同一层点选。单选传 value，多选传 values，点中的值交给 onChange。 */
+export function FilterOptions({
+  label,
+  value,
+  values,
+  options,
+  onChange,
+}: {
+  label: string
+  value?: string
+  values?: readonly string[]
+  options: { label: string; value: string }[]
+  onChange: (value: string) => void
+}) {
+  const selected = values ?? (value != null ? [value] : [])
+  return (
+    <fieldset className="h5-filter-group">
+      <legend>{label}</legend>
+      <div className="h5-filter-options">
+        {options.map((option) => (
+          <button
+            key={option.value || `${label}-all`}
+            type="button"
+            aria-pressed={selected.includes(option.value)}
+            className={selected.includes(option.value) ? 'is-current' : undefined}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 export function Choice({
   label,
   value,

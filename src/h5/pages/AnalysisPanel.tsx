@@ -9,12 +9,12 @@ import {
   toSeries,
 } from '@shared/telemetry/history'
 import { HistoryWorker } from '@shared/telemetry/history/historyWorker'
-import { channelColor, groupByUnit } from '@shared/telemetry/lib/channelColor'
+import { channelColor } from '@shared/telemetry/lib/channelColor'
 import { dailySeries, hourlySeries } from '@shared/telemetry/lib/comparison'
 import { byChannel, channelName } from '@shared/telemetry/lib/realtime'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Checkbox } from 'antd-mobile'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { errorText } from '@/api/errors'
 import { useCompanyId } from '@/hooks/session'
@@ -22,11 +22,30 @@ import { type ECharts, type ECOption, echarts, useECharts } from '@/hooks/useECh
 import { decimalsOf } from '@/lib/resolution'
 import { BIZ_TZ, bizNow, dayjs } from '@/lib/time'
 import { comparisonDate, parseBizTime, validateRange } from '../analysisRange'
-import { Card, Choice, mobileDialog as Dialog, Empty, Failure, Sheet, showFailure, mobileToast as Toast } from '../ui'
+import {
+  Card,
+  mobileDialog as Dialog,
+  Empty,
+  Failure,
+  FilterOptions,
+  Icon,
+  Sheet,
+  showFailure,
+  mobileToast as Toast,
+} from '../ui'
 
 type Series = Map<number, [number, number][]>
 type Phase = 'loading' | 'ready' | 'error' | 'canceled'
-export default function AnalysisPanel({ device, mode }: { device: AppDevice; mode: 'history' | 'comparison' }) {
+export default function AnalysisPanel({
+  device,
+  mode,
+  onFilter,
+}: {
+  device: AppDevice
+  mode: 'history' | 'comparison'
+  /** 把筛选按钮交给顶栏；不传时按钮留在面板里，供测试使用。 */
+  onFilter?: (node: ReactNode) => void
+}) {
   const [params, setParams] = useSearchParams(),
     sensors = byChannel(device.sensors),
     [open, setOpen] = useState(false)
@@ -50,7 +69,8 @@ export default function AnalysisPanel({ device, mode }: { device: AppDevice; mod
     date = comparisonDate(params.get('date')),
     month = comparisonDate(params.get('month'), true),
     overlay = params.get('overlay') !== 'false'
-  const [draftPeriod, setDraftPeriod] = useState(period),
+  const [historyPreset, setHistoryPreset] = useState('custom'),
+    [draftPeriod, setDraftPeriod] = useState(period),
     [draftDate, setDraftDate] = useState(date),
     [draftMonth, setDraftMonth] = useState(month),
     [draftOverlay, setDraftOverlay] = useState(overlay)
@@ -93,50 +113,41 @@ export default function AnalysisPanel({ device, mode }: { device: AppDevice; mod
         : p === '7d'
           ? now.subtract(6, 'day').startOf('day')
           : p === '31d'
-            ? now.subtract(31, 'day')
+            ? now.subtract(30, 'day').startOf('day')
             : now.startOf('day')
     if (a.isBefore(earliestDate())) a = earliestDate()
     setStart(a.format('YYYY-MM-DDTHH:mm'))
     setEnd(now.format('YYYY-MM-DDTHH:mm'))
   }
+  const openSheet = () => {
+    setDraftPeriod(period)
+    setDraftDate(date)
+    setDraftMonth(month)
+    setDraftOverlay(overlay)
+    setDraft(valid)
+    setHistoryPreset('custom')
+    setStart(rangeStart)
+    setEnd(rangeEnd)
+    setOpen(true)
+  }
+  const openSheetRef = useRef(openSheet)
+  openSheetRef.current = openSheet
+  useEffect(() => {
+    if (!onFilter) return
+    onFilter(
+      <Button fill="none" aria-label="分析条件" onClick={() => openSheetRef.current()}>
+        <Icon name="filter" />
+      </Button>,
+    )
+    return () => onFilter(null)
+  }, [onFilter])
   return (
     <>
-      <Card
-        title={mode === 'history' ? '历史曲线' : period === 'day' ? '日环比' : '月环比'}
-        extra={
-          <Button
-            size="small"
-            fill="none"
-            onClick={() => {
-              setDraftPeriod(period)
-              setDraftDate(date)
-              setDraftMonth(month)
-              setDraftOverlay(overlay)
-              setDraft(valid)
-              setStart(rangeStart)
-              setEnd(rangeEnd)
-              setOpen(true)
-            }}
-          >
-            时间 / 通道 ›
-          </Button>
-        }
-      >
-        <p className="h5-muted">
-          {mode === 'history'
-            ? `${rangeStart.replace('T', ' ')} — ${rangeEnd.replace('T', ' ')}`
-            : period === 'day'
-              ? `${date} 与前一天`
-              : `${month} 与上月`}{' '}
-          · {BIZ_TZ}
-        </p>
-        <p>
-          {sensors
-            .filter((s) => valid.includes(s.channel))
-            .map(channelName)
-            .join('、') || '未选择通道'}
-        </p>
-      </Card>
+      {onFilter ? null : (
+        <Button fill="none" aria-label="分析条件" onClick={openSheet}>
+          <Icon name="filter" />
+        </Button>
+      )}
       {mode === 'history' ? (
         <History device={device} channels={valid} start={rangeStart} end={rangeEnd} />
       ) : (
@@ -154,44 +165,49 @@ export default function AnalysisPanel({ device, mode }: { device: AppDevice; mod
       >
         {mode === 'history' ? (
           <>
-            <Choice
-              label="快捷时间"
-              value="custom"
+            <FilterOptions
+              label="时间"
+              value={historyPreset}
               options={[
-                { label: '自定义', value: 'custom' },
-                { label: '最近 1 小时', value: '1h' },
+                { label: '1 小时', value: '1h' },
                 { label: '今天', value: 'today' },
-                { label: '最近 7 天', value: '7d' },
-                { label: '最近 31 天', value: '31d' },
+                { label: '7 天', value: '7d' },
+                { label: '31 天', value: '31d' },
+                { label: '自定义', value: 'custom' },
               ]}
               onChange={(v) => {
+                setHistoryPreset(v)
                 if (v !== 'custom') preset(v)
               }}
             />
-            <label className="h5-field">
-              开始时间
-              <input
-                type="datetime-local"
-                value={start}
-                min={earliestDate().format('YYYY-MM-DDTHH:mm')}
-                max={bizNow().format('YYYY-MM-DDTHH:mm')}
-                onChange={(e) => setStart(e.target.value)}
-              />
-            </label>
-            <label className="h5-field">
-              结束时间
-              <input
-                type="datetime-local"
-                value={end}
-                max={bizNow().format('YYYY-MM-DDTHH:mm')}
-                onChange={(e) => setEnd(e.target.value)}
-              />
-            </label>
+            {historyPreset === 'custom' && (
+              <>
+                <label className="h5-field">
+                  开始时间
+                  <input
+                    type="datetime-local"
+                    value={start}
+                    min={earliestDate().format('YYYY-MM-DDTHH:mm')}
+                    max={bizNow().format('YYYY-MM-DDTHH:mm')}
+                    onChange={(e) => setStart(e.target.value)}
+                  />
+                </label>
+                <label className="h5-field">
+                  结束时间
+                  <input
+                    type="datetime-local"
+                    value={end}
+                    max={bizNow().format('YYYY-MM-DDTHH:mm')}
+                    onChange={(e) => setEnd(e.target.value)}
+                  />
+                </label>
+              </>
+            )}
           </>
         ) : (
           <>
-            <Choice
-              label="对比维度"
+            <FilterOptions
+              label="对比"
               value={draftPeriod}
               options={[
                 { label: '日环比', value: 'day' },
@@ -229,16 +245,20 @@ export default function AnalysisPanel({ device, mode }: { device: AppDevice; mod
             </Checkbox>
           </>
         )}
-        <p className="h5-muted">选择传感器通道</p>
-        <Checkbox.Group value={draft.map(String)} onChange={(v) => setDraft(v.map(Number))}>
-          <div className="h5-choice-list">
-            {sensors.map((s) => (
-              <Checkbox key={s.channel} value={String(s.channel)}>
-                {channelName(s)}（{s.unit || '无单位'}）
-              </Checkbox>
-            ))}
-          </div>
-        </Checkbox.Group>
+        <FilterOptions
+          label="传感器"
+          values={draft.map(String)}
+          options={sensors.map((sensor) => ({
+            label: `${channelName(sensor)} · ${sensor.channel}`,
+            value: String(sensor.channel),
+          }))}
+          onChange={(value) => {
+            const channel = Number(value)
+            setDraft((current) =>
+              current.includes(channel) ? current.filter((item) => item !== channel) : [...current, channel],
+            )
+          }}
+        />
       </Sheet>
     </>
   )
@@ -288,6 +308,7 @@ function History({
       setMessage(error)
       return () => {
         alive.current = false
+        disposed = true
       }
     }
     const run = async () => {
@@ -433,13 +454,16 @@ function History({
         <Empty title="当前时间范围暂无历史数据" />
       ) : (
         <>
-          <div className="h5-notice">{count.toLocaleString()} 条原始记录 · 不同单位分图 · 缺失不补零</div>
-          {groupByUnit(selected).map((g) => (
-            <Card key={g.unit} title={g.unit || '无单位通道'}>
+          <div className="h5-notice">{count.toLocaleString()} 条原始记录 · 缺失不补零</div>
+          {selected.map((sensor) => (
+            <Card
+              key={sensor.channel}
+              title={`${channelName(sensor)} · 通道 ${sensor.channel}${sensor.unit ? `（${sensor.unit}）` : ''}`}
+            >
               <HistoryChart
-                sensors={g.sensors}
+                sensors={[sensor]}
                 all={device.sensors}
-                unit={g.unit}
+                unit={sensor.unit}
                 series={series}
                 range={range}
                 zoom={zoom}
@@ -510,8 +534,8 @@ function HistoryChart({
     () => ({
       animation: false,
       color: sensors.map((s) => channelColor(all, s.channel)),
-      grid: { left: 8, right: 12, top: 44, bottom: 46, containLabel: true },
-      legend: { type: 'scroll', top: 0, textStyle: { fontSize: 11 } },
+      grid: { left: 8, right: 12, top: sensors.length > 1 ? 44 : 12, bottom: 46, containLabel: true },
+      legend: sensors.length > 1 ? { type: 'scroll', top: 0, textStyle: { fontSize: 11 } } : { show: false },
       tooltip: {
         trigger: 'axis',
         renderMode: 'richText',
@@ -578,7 +602,7 @@ function HistoryChart({
   return (
     <div
       ref={ref}
-      className="h5-chart"
+      className={sensors.length > 1 ? 'h5-chart' : 'h5-chart is-single'}
       role="img"
       aria-label={`${sensors.map(channelName).join('、')}历史曲线，单位${unit || '无'}，可缩放与点击读数`}
     />
@@ -656,7 +680,7 @@ function Comparison({
                   : dailySeries(previousMonth.data?.records, s.channel, prevMonth)
                 : null
             return (
-              <Card key={s.channel} title={`${channelName(s)}${s.unit ? `（${s.unit}）` : ''}`}>
+              <Card key={s.channel} title={`${channelName(s)} · 通道 ${s.channel}${s.unit ? `（${s.unit}）` : ''}`}>
                 <CompareChart
                   categories={categories}
                   current={cur}

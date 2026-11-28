@@ -24,22 +24,25 @@ import {
 import { realtimeKey, realtimeQuery } from '@shared/telemetry/realtime/api'
 import { RelayGlyph } from '@shared/telemetry/realtime/ChannelGlyph'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Switch } from 'antd-mobile'
+import { Switch } from 'antd-mobile'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
 import { useNow } from '@/hooks/useNow'
 import { fmtDateTime } from '@/lib/time'
 import { mobileDeviceQuery } from '../api'
-import { Card, mobileDialog as Dialog, Failure, showFailure, mobileToast as Toast } from '../ui'
+import { Card, mobileDialog as Dialog, Failure, Icon, showFailure, mobileToast as Toast } from '../ui'
 
 export default function MobileRelayPanel({
   device,
   realtime,
   realtimeError = false,
+  recordsTo,
 }: {
   device: AppDevice
   realtime?: Realtime
   realtimeError?: boolean
+  recordsTo: string
 }) {
   const cid = useCompanyId(),
     qc = useQueryClient(),
@@ -165,7 +168,7 @@ export default function MobileRelayPanel({
     if (takeover && link) {
       const ok = await Dialog.confirm({
         title: `手动${next ? '开启' : '关闭'}「${channelName(relay)}」？`,
-        content: `该继电器受${autoControlText(link)}自动控制。手动操作后将接管自动控制 (联动与定时暂停，期间定时执行记为失败)，直到点击"恢复自动"。`,
+        content: `当前由${autoControlText(link).trim()}自动控制。接管后暂停联动和定时，直到恢复自动。`,
         confirmText: `接管并${next ? '开启' : '关闭'}`,
         cancelText: '取消',
       })
@@ -186,7 +189,7 @@ export default function MobileRelayPanel({
     // 开启操作二次确认 (与 PC 逻辑一致)
     const ok = await Dialog.confirm({
       title: `开启「${channelName(relay)}」？`,
-      content: '请确保现场安全与设备状态正常。命令下发后以设备回报为准。',
+      content: '确认现场安全后再开启。',
       confirmText: '开启',
       cancelText: '取消',
     })
@@ -207,7 +210,7 @@ export default function MobileRelayPanel({
     try {
       const ok = await Dialog.confirm({
         title: '恢复自动控制？',
-        content: '解除手动接管，恢复联动与定时；不会直接改变当前开关状态。',
+        content: '恢复联动和定时，不改变当前开关。',
         confirmText: '恢复自动',
         cancelText: '取消',
       })
@@ -228,21 +231,19 @@ export default function MobileRelayPanel({
   return (
     <Card
       title={
-        <span className="flex items-center gap-1.5">
-          继电器控制
-          <span className="text-xs font-normal text-muted">{relays.length} 路</span>
-        </span>
+        <>
+          控制<small>{relays.length} 路</small>
+        </>
       }
       extra={
-        <div className="flex items-center gap-2">
-          {realtime?.relaysAt && (
-            <span className="text-xs text-muted" title={fmtDateTime(realtime.relaysAt)}>
-              更新于 {agoText(realtime.relaysAt, now)}
-            </span>
-          )}
-          <Button
-            size="mini"
-            fill="none"
+        <span className="h5-card-actions">
+          <Link to={recordsTo} className="h5-icon-button" aria-label="记录">
+            <Icon name="record" size={18} />
+          </Link>
+          <button
+            type="button"
+            className="h5-icon-button"
+            aria-label="刷新"
             onClick={async () => {
               try {
                 await Promise.all([
@@ -256,11 +257,16 @@ export default function MobileRelayPanel({
               }
             }}
           >
-            刷新
-          </Button>
-        </div>
+            <Icon name="refresh" size={18} />
+          </button>
+        </span>
       }
     >
+      {realtime?.relaysAt && (
+        <p className="h5-muted" title={fmtDateTime(realtime.relaysAt)}>
+          更新于 {agoText(realtime.relaysAt, now)}
+        </p>
+      )}
       {linksQuery.isError && (
         <Failure
           error={linksQuery.error}
@@ -345,6 +351,12 @@ export default function MobileRelayPanel({
                     <button
                       type="button"
                       onClick={() => showScheduleRules(relay, link)}
+                      title={link.next ? nextActionText(link.next) : undefined}
+                      aria-label={
+                        link.next
+                          ? `定时 ${link.schedules.length} 组，${nextActionText(link.next)}`
+                          : `定时 ${link.schedules.length} 组`
+                      }
                       className="inline-flex cursor-pointer items-center gap-1 rounded bg-cyan-50 px-1.5 py-0.5 text-[11px] font-medium text-cyan-700"
                     >
                       <ClockCircleOutlined className="text-[10px]" /> 定时 {link.schedules.length}

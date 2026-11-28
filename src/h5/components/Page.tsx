@@ -2,6 +2,7 @@ import { NavBar, Tabs } from 'antd-mobile'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
+import { Icon } from './Icon'
 
 const positions = new Map<string, number>()
 const remember = (key: string, value: number) => {
@@ -19,18 +20,24 @@ export function Page({
   right,
   onScroll,
   titleClick,
+  tabBar = 'top',
   header = true,
+  tools,
 }: {
   title: ReactNode
   children: ReactNode
-  tabs?: { key: string; title: string }[]
+  tabs?: { key: string; title: string; icon?: string }[]
   tab?: string
   onTab?: (v: string) => void
   back?: boolean
   right?: ReactNode
   onScroll?: (el: HTMLElement) => void
   titleClick?: () => void
+  /** 设备工作区页签固定在底部；告警等列表页签留在顶栏。 */
+  tabBar?: 'top' | 'bottom'
   header?: boolean
+  /** 跟页头一起固定，不参与正文滚动 */
+  tools?: ReactNode
 }) {
   const navigate = useNavigate(),
     location = useLocation(),
@@ -38,6 +45,7 @@ export function Page({
     me = useMe()
   const ref = useRef<HTMLElement>(null),
     content = useRef<HTMLDivElement>(null),
+    headerRef = useRef<HTMLElement>(null),
     key = `${me.id}:${cid}:${location.pathname}${location.search}`
   useLayoutEffect(() => {
     const el = ref.current,
@@ -89,10 +97,25 @@ export function Page({
       last = getScrollY()
     }
 
+    const syncChrome = () => {
+      const page = el.closest('.h5-page')
+      const height = headerRef.current?.offsetHeight ?? 0
+      if (page instanceof HTMLElement && height > 0) page.style.setProperty('--h5-chrome-offset', `${height}px`)
+    }
     restore()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(restore)
+    syncChrome()
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            syncChrome()
+            restore()
+          })
     observer?.observe(body)
+    if (headerRef.current) observer?.observe(headerRef.current)
 
+    const onViewport = () => syncChrome()
+    window.visualViewport?.addEventListener('resize', onViewport)
     window.addEventListener('scroll', record, { passive: true })
     el.addEventListener('scroll', record)
     window.addEventListener('wheel', takeOver, { passive: true })
@@ -110,6 +133,7 @@ export function Page({
       remember(key, last)
       if (rafId) cancelAnimationFrame(rafId)
       observer?.disconnect()
+      window.visualViewport?.removeEventListener('resize', onViewport)
       window.removeEventListener('scroll', record)
       el.removeEventListener('scroll', record)
       window.removeEventListener('wheel', takeOver)
@@ -124,10 +148,11 @@ export function Page({
       el.removeEventListener('keydown', takeOver)
     }
   }, [key, onScroll])
+  const bottomTabs = tabBar === 'bottom' && !!tabs?.length
   return (
-    <div className={`h5-page${header ? '' : ' h5-page-bare'}`}>
+    <div className={`h5-page${header ? '' : ' h5-page-bare'}${bottomTabs ? ' has-bottom-tabs' : ''}`}>
       {header && (
-        <header className="h5-chrome">
+        <header className="h5-chrome" ref={headerRef}>
           <NavBar
             back={back ? undefined : null}
             onBack={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/h5/${cid}/home`))}
@@ -136,19 +161,32 @@ export function Page({
             {titleClick ? (
               <button type="button" className="h5-title h5-title-switch" onClick={titleClick}>
                 {title}
-                <span aria-hidden="true">⌄</span>
+                <Icon name="caret" size={14} />
               </button>
             ) : (
               <span className="h5-title">{title}</span>
             )}
           </NavBar>
-          {!!tabs?.length && (
+          {!!tabs?.length && tabBar === 'top' && (
             <Tabs activeKey={tab} onChange={onTab}>
               {tabs.map((t) => (
-                <Tabs.Tab key={t.key} title={t.title} />
+                <Tabs.Tab
+                  key={t.key}
+                  title={
+                    t.icon ? (
+                      <span className="h5-tab-label">
+                        <Icon name={t.icon} size={16} />
+                        {t.title}
+                      </span>
+                    ) : (
+                      t.title
+                    )
+                  }
+                />
               ))}
             </Tabs>
           )}
+          {tools}
         </header>
       )}
       <main
@@ -161,6 +199,22 @@ export function Page({
           {children}
         </div>
       </main>
+      {bottomTabs && (
+        <nav className="h5-workspace-bar" aria-label="设备页面">
+          {tabs?.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={item.key === tab ? 'is-current' : undefined}
+              aria-current={item.key === tab ? 'page' : undefined}
+              onClick={() => onTab?.(item.key)}
+            >
+              {item.icon ? <Icon name={item.icon} size={20} /> : null}
+              {item.title}
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   )
 }

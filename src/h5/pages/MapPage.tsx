@@ -49,7 +49,9 @@ export default function MapPage() {
     ...located.map((device) => [device.latitude ?? 0, device.longitude ?? 0] as [number, number]),
   ]
   const [selection, setSelection] = useState<{ siteId: number; deviceId: number } | null>(null)
-  const selected = selection?.siteId === site?.id ? rows.find((device) => device.id === selection.deviceId) : undefined
+  const picked = selection
+  const selected =
+    picked && picked.siteId === site?.id ? rows.find((device) => device.id === picked.deviceId) : undefined
 
   useEffect(() => {
     if (requested != null || !sites.data?.length) return

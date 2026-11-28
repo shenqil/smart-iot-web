@@ -1,25 +1,31 @@
-import { type AlarmQuery, alarmDetailQuery, alarmsQuery, processAlarms } from '@shared/api/alarm'
+import {
+  type AlarmQuery,
+  type AlarmView,
+  alarmDetailQuery,
+  fetchAlarmPage,
+  nextAlarmCursor,
+  processAlarms,
+} from '@shared/api/alarm'
 import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Button, Checkbox, SearchBar, TextArea } from 'antd-mobile'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
-import { fmtDateTime } from '@/lib/time'
+import { BIZ_TZ, bizNow, dayjs, fmtDateTime } from '@/lib/time'
 import { TimeFilter } from '../components/TimeRangeFilter'
 import { positiveId } from '../filters'
 import { useUrlFilters } from '../hooks/useUrlFilters'
 import {
   Card,
-  Choice,
   DetailList,
   Failure,
+  FilterOptions,
   Icon,
   Loading,
   MobileListView,
   Page,
-  Pagination,
   Sheet,
   StatusTag,
   showFailure,
@@ -34,15 +40,112 @@ const TYPES: Record<string, string> = {
   fault: '故障',
   relay_failed: '定时开关失败',
 }
+function fmtAlarmTime(v: string | null | undefined) {
+  if (!v) return '—'
+  const t = dayjs(v).tz(BIZ_TZ)
+  const now = bizNow()
+  if (t.isSame(now, 'day')) return t.format('HH:mm')
+  if (t.isSame(now.subtract(1, 'day'), 'day')) return `昨天 ${t.format('HH:mm')}`
+  if (t.year() === now.year()) return t.format('MM-DD HH:mm')
+  return t.format('YYYY-MM-DD HH:mm')
+}
+
+function alarmListFilters(params: URLSearchParams): Omit<AlarmQuery, 'cursor'> {
+  const processedRaw = params.get('processed') ?? ''
+  const processed = ['true', 'all'].includes(processedRaw) ? processedRaw : 'false'
+  const level = Number(params.get('level'))
+  const type = params.get('type')
+  const siteId = positiveId(params.get('siteId'))
+  const deviceId = positiveId(params.get('deviceId'))
+  const keyword = params.get('keyword')?.trim() ?? ''
+  const start = params.get('start') || undefined
+  const end = params.get('end') || undefined
+  return {
+    ...(siteId ? { siteId } : {}),
+    ...(deviceId ? { deviceId } : {}),
+    ...(level >= 1 && level <= 4 ? { level } : {}),
+    ...(type && type in TYPES ? { type: type as AlarmQuery['type'] } : {}),
+    ...(processed === 'all' ? {} : { processed: processed as 'true' | 'false' }),
+    ...(keyword ? { keyword } : {}),
+    ...(start ? { start } : {}),
+    ...(end ? { end } : {}),
+    pageSize: 20,
+  }
+}
+
 export default function AlarmsPage() {
   const { alarmId } = useParams()
   return alarmId ? <AlarmDetail id={Number(alarmId)} /> : <AlarmList />
+}
+function AlarmRow({
+  alarm,
+  to,
+  multi,
+  checked,
+  showStatus,
+  onCheck,
+  onProcess,
+}: {
+  alarm: AlarmView
+  to: string
+  multi: boolean
+  checked: boolean
+  showStatus: boolean
+  onCheck: (checked: boolean) => void
+  onProcess: () => void
+}) {
+  const title = alarm.description || '设备告警'
+  const when = alarm.lastAlarmAt || alarm.createdAt
+  const meta = [
+    alarm.deviceName,
+    `SN ${alarm.deviceSn}`,
+    TYPES[alarm.type] ?? alarm.type,
+    alarm.alarmCount > 1 ? `${alarm.alarmCount}次` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const body = (
+    <>
+      <span className="h5-alarm-mark" aria-hidden />
+      <span className="h5-alarm-main">
+        <strong>{title}</strong>
+        <small>
+          <span className="h5-alarm-level">{LEVELS[alarm.level] ?? `级别${alarm.level}`}</span>
+          {meta ? ` · ${meta}` : ''}
+        </small>
+      </span>
+    </>
+  )
+  return (
+    <article className={`h5-alarm-item level-${alarm.level}`}>
+      {multi && !alarm.processed && <Checkbox checked={checked} onChange={onCheck} aria-label={`选择${title}`} />}
+      {multi && !alarm.processed ? (
+        <button type="button" className="h5-alarm-open" onClick={() => onCheck(!checked)}>
+          {body}
+        </button>
+      ) : (
+        <Link className="h5-alarm-open" to={to}>
+          {body}
+        </Link>
+      )}
+      <div className="h5-alarm-side">
+        <time dateTime={when}>{fmtAlarmTime(when)}</time>
+        {!alarm.processed && !multi && (
+          <Button size="mini" fill="none" onClick={onProcess}>
+            处理
+          </Button>
+        )}
+        {alarm.processed && showStatus && <small>已处理</small>}
+        {alarm.processed && !showStatus && alarm.processorName && <small>{alarm.processorName}</small>}
+      </div>
+    </article>
+  )
 }
 function AlarmList() {
   const cid = useCompanyId(),
     location = useLocation(),
     isTabActive = location.pathname.endsWith('/alarms'),
-    { params, setParams, patch, goCursor } = useUrlFilters(),
+    { params, patch } = useUrlFilters(),
     processed = ['true', 'all'].includes(params.get('processed') ?? '') ? (params.get('processed') ?? 'false') : 'false'
   const sites = useQuery(appSitesQuery(cid)),
     [filter, setFilter] = useState(false),
@@ -50,56 +153,64 @@ function AlarmList() {
     [selected, setSelected] = useState<number[]>([]),
     [processing, setProcessing] = useState<number[] | null>(null),
     [text, setText] = useState(params.get('keyword') ?? '')
-  const keyword = params.get('keyword') ?? '',
-    signature = params.toString(),
-    cursor = params.get('cursor') || undefined,
-    level = Number(params.get('level')),
-    type = params.get('type')
+  const keyword = params.get('keyword') ?? ''
   const listKey = new URLSearchParams(params)
   listKey.delete('cursor')
   listKey.delete('page')
   const filterKey = listKey.toString()
-  const [history, setHistory] = useState<{ key: string; prev: string[] }>({ key: filterKey, prev: [] })
-  if (history.key !== filterKey) setHistory({ key: filterKey, prev: [] })
-  const currentQ: AlarmQuery = {
-    siteId: positiveId(params.get('siteId')),
-    deviceId: positiveId(params.get('deviceId')),
-    level: level >= 1 && level <= 4 ? level : undefined,
-    type: type && type in TYPES ? (type as AlarmQuery['type']) : undefined,
-    processed: processed === 'all' ? undefined : (processed as 'true' | 'false'),
-    keyword: keyword || undefined,
-    start: params.get('start') || undefined,
-    end: params.get('end') || undefined,
-    cursor,
-    pageSize: 20,
-  }
-  const qRef = useRef(currentQ)
-  if (isTabActive) {
-    qRef.current = currentQ
-  }
-  const q = isTabActive ? currentQ : qRef.current
-  const query = useQuery({ ...alarmsQuery(cid, q), enabled: isTabActive })
+  const liveFilters = alarmListFilters(params)
+  const filtersRef = useRef(liveFilters)
+  if (isTabActive) filtersRef.current = liveFilters
+  const filters = isTabActive ? liveFilters : filtersRef.current
+  const query = useInfiniteQuery({
+    queryKey: ['app', cid, 'alarms', 'mobile-list', filters],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      fetchAlarmPage(cid, { ...filters, ...(pageParam ? { cursor: pageParam } : {}) }, signal),
+    getNextPageParam: (last) => nextAlarmCursor(last),
+    enabled: isTabActive,
+    refetchInterval: isTabActive ? 60_000 : false,
+  })
+  const records = useMemo(() => {
+    const rows = query.data?.pages.flatMap((page) => page.records ?? []) ?? []
+    return [...new Map(rows.map((alarm) => [alarm.id, alarm])).values()]
+  }, [query.data?.pages])
   useEffect(() => {
     if (!isTabActive) return
     setText(keyword)
   }, [keyword, isTabActive])
-  // biome-ignore lint/correctness/useExhaustiveDependencies: selection belongs to the exact URL filter and page
+  // biome-ignore lint/correctness/useExhaustiveDependencies: selection belongs to the current filter, not loaded pages
   useEffect(() => {
     if (!isTabActive) return
     setSelected([])
     setMulti(false)
-  }, [signature, isTabActive])
+  }, [filterKey, isTabActive])
   useEffect(() => {
     if (!isTabActive || text === keyword) return
     const t = setTimeout(() => patch({ keyword: text.trim() }), 500)
     return () => clearTimeout(t)
   }, [text, keyword, patch, isTabActive])
-  const records = query.isPlaceholderData ? [] : (query.data?.records ?? []),
-    base = `/h5/${cid}`
+  const base = `/h5/${cid}`
+  const scope = filters.deviceId
+    ? `设备 #${filters.deviceId}`
+    : filters.siteId
+      ? (sites.data?.find((s) => s.id === filters.siteId)?.name ?? '当前园区')
+      : '全部园区'
+  const summary = [
+    scope,
+    filters.level ? (LEVELS[filters.level] ?? '') : '',
+    filters.type ? (TYPES[filters.type] ?? '') : '',
+    filters.start || filters.end ? '已选时间' : '',
+    '仅保留当月与上月',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const toggle = (id: number, checked: boolean) =>
+    setSelected((v) => (checked ? (v.includes(id) ? v : [...v, id]) : v.filter((item) => item !== id)))
   return (
     <Page
       title="告警"
-      back={false}
+      back={positiveId(params.get('deviceId')) != null}
       right={
         <Button fill="none" onClick={() => setFilter(true)} aria-label="筛选告警">
           <Icon name="filter" />
@@ -112,33 +223,30 @@ function AlarmList() {
       ]}
       tab={processed}
       onTab={(v) => patch({ processed: v })}
+      tools={
+        <div className="h5-chrome-tools">
+          <SearchBar placeholder="设备 SN、名称或描述" value={text} onChange={setText} />
+          <div className="h5-row">
+            <small className="h5-muted">{summary}</small>
+            <Button
+              size="small"
+              fill="none"
+              onClick={() => {
+                setSelected([])
+                setMulti((v) => !v)
+              }}
+              disabled={!records.some((a) => !a.processed)}
+            >
+              {multi ? '退出多选' : '多选处理'}
+            </Button>
+          </div>
+        </div>
+      }
     >
-      <SearchBar placeholder="设备 SN、名称或描述" value={text} onChange={setText} />
-      <div className="h5-row">
-        <small className="h5-muted">
-          {q.deviceId
-            ? `设备 #${q.deviceId}`
-            : q.siteId
-              ? sites.data?.find((s) => s.id === q.siteId)?.name
-              : '全部园区'}{' '}
-          · 仅保留当月与上月
-        </small>
-        <Button
-          size="small"
-          fill="none"
-          onClick={() => {
-            setSelected([])
-            setMulti((v) => !v)
-          }}
-          disabled={!records.some((a) => !a.processed)}
-        >
-          {multi ? '退出多选' : '多选处理'}
-        </Button>
-      </div>
       <MobileListView
         items={records}
         keyExtractor={(a) => a.id}
-        isPending={query.isPending || query.isPlaceholderData}
+        isPending={query.isPending}
         isError={query.isError}
         error={query.error}
         onRetry={() => {
@@ -148,63 +256,28 @@ function AlarmList() {
           setSelected([])
           await query.refetch()
         }}
+        hasMore={!!query.hasNextPage}
+        loadMore={
+          records.length
+            ? async () => {
+                await query.fetchNextPage()
+              }
+            : undefined
+        }
         emptyTitle="暂无匹配告警"
         renderItem={(a) => (
-          <Card key={a.id} className="h5-record-card">
-            <div className="h5-row">
-              <div className="h5-tags">
-                <StatusTag tone={a.level === 1 ? 'danger' : a.level === 2 ? 'warning' : 'info'}>
-                  {LEVELS[a.level] ?? `级别${a.level}`}
-                </StatusTag>
-                <StatusTag>{a.processed ? '已处理' : '未处理'}</StatusTag>
-              </div>
-              {multi && !a.processed && (
-                <Checkbox
-                  checked={selected.includes(a.id)}
-                  onChange={(checked) => setSelected((v) => (checked ? [...v, a.id] : v.filter((id) => id !== a.id)))}
-                  aria-label={`选择${a.description}`}
-                />
-              )}
-            </div>
-            <Link className="h5-alarm-title" to={`${base}/alarms/${a.id}`}>
-              {a.description || '设备告警'} ›
-            </Link>
-            <small>
-              {a.deviceName} · SN {a.deviceSn} · {TYPES[a.type]}
-            </small>
-            <small className="h5-muted">触发于 {fmtDateTime(a.createdAt)}</small>
-            {!a.processed && !multi && (
-              <Button size="small" fill="outline" onClick={() => setProcessing([a.id])}>
-                处理
-              </Button>
-            )}
-            {a.processed && (
-              <small className="h5-muted">
-                {a.processorName} · {fmtDateTime(a.processedAt)}
-              </small>
-            )}
-          </Card>
-        )}
-        footer={
-          <Pagination
-            page={history.prev.length + 1}
-            hasMore={!!query.data?.hasMore && !!query.data?.nextCursor && !query.isError && !query.isPlaceholderData}
-            canPrev={history.prev.length > 0 || !!cursor}
-            busy={query.isFetching}
-            onPrev={() => {
-              const prev = history.prev.at(-1)
-              setHistory((h) => ({ ...h, prev: h.prev.slice(0, -1) }))
-              goCursor(prev || undefined)
-            }}
-            onNext={() => {
-              const next = query.data?.nextCursor
-              if (!next || query.isPlaceholderData) return
-              setHistory((h) => ({ ...h, prev: [...h.prev, cursor ?? ''] }))
-              goCursor(next)
-            }}
+          <AlarmRow
+            alarm={a}
+            to={`${base}/alarms/${a.id}`}
+            multi={multi}
+            checked={selected.includes(a.id)}
+            showStatus={processed === 'all'}
+            onCheck={(checked) => toggle(a.id, checked)}
+            onProcess={() => setProcessing([a.id])}
           />
-        }
+        )}
       />
+      {multi && <div className="h5-batch-spacer" />}
       {multi && (
         <div className="h5-batch-bar">
           <span>已选 {selected.length} 条</span>
@@ -213,49 +286,50 @@ function AlarmList() {
           </Button>
         </div>
       )}
-      <Sheet
-        title="告警筛选"
-        visible={filter}
-        close={() => setFilter(false)}
-        footer={
-          <Button block color="primary" onClick={() => setFilter(false)}>
-            查看筛选结果
-          </Button>
-        }
-      >
-        <Choice
+      <Sheet title="告警筛选" visible={filter} close={() => setFilter(false)}>
+        <FilterOptions
           label="园区"
-          value={q.siteId ? String(q.siteId) : ''}
+          value={filters.siteId ? String(filters.siteId) : ''}
           options={[
-            { label: '全部园区', value: '' },
+            { label: '全部', value: '' },
             ...(sites.data ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
           ]}
           onChange={(v) => patch({ siteId: v, deviceId: '' })}
         />
-        {q.deviceId && (
-          <Button block onClick={() => patch({ deviceId: '' })}>
-            清除当前设备范围 #{q.deviceId}
-          </Button>
+        {filters.deviceId && (
+          <FilterOptions
+            label="设备"
+            value="current"
+            options={[
+              { label: '全部', value: '' },
+              { label: `当前设备 #${filters.deviceId}`, value: 'current' },
+            ]}
+            onChange={(v) => {
+              if (!v) patch({ deviceId: '' })
+            }}
+          />
         )}
-        <Choice
+        <FilterOptions
           label="级别"
-          value={q.level ? String(q.level) : ''}
+          value={filters.level ? String(filters.level) : ''}
           options={[
             { label: '全部', value: '' },
             ...Object.entries(LEVELS).map(([value, label]) => ({ value, label })),
           ]}
           onChange={(v) => patch({ level: v })}
         />
-        <Choice
+        <FilterOptions
           label="类型"
-          value={q.type}
+          value={filters.type ?? ''}
           options={[{ label: '全部', value: '' }, ...Object.entries(TYPES).map(([value, label]) => ({ value, label }))]}
           onChange={(v) => patch({ type: v })}
         />
-        <TimeFilter start={q.start} end={q.end} apply={(start, end) => patch({ start, end })} />
-        <Button block onClick={() => setParams(q.siteId ? { siteId: String(q.siteId) } : {})}>
-          清除筛选
-        </Button>
+        <TimeFilter
+          start={filters.start}
+          end={filters.end}
+          preset={params.get('range')}
+          apply={(start, end, range) => patch({ start, end, range })}
+        />
       </Sheet>
       <ProcessSheet
         ids={processing}

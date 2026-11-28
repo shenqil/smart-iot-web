@@ -8,6 +8,10 @@
   .h5-scroll {
     padding: 22px 22px calc(var(--h5-bottom-height) + 28px);
   }
+  .h5-chrome-tools {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
   .h5-distribution {
     gap: 40px;
   }
@@ -19,6 +23,10 @@
 @media (max-width: 360px) {
   .h5-scroll {
     padding: 12px 10px calc(var(--h5-bottom-height) + 16px);
+  }
+  .h5-chrome-tools {
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .h5-card {
     border-radius: 16px;

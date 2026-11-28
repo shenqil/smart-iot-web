@@ -2,6 +2,7 @@ import { ConfigProvider, Dialog, Toast } from 'antd-mobile'
 import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { type ReactNode, useEffect } from 'react'
 import { bindNotify, type NoticeDialog } from '@/shared/notify'
+import { useVisualViewport } from './hooks/useVisualViewport'
 import './styles/index.css'
 import './react19-mobile'
 
@@ -64,6 +65,7 @@ function FeedbackBridge() {
 }
 
 export default function MobileProviders({ children }: { children: ReactNode }) {
+  useVisualViewport()
   return (
     <ConfigProvider locale={zhCN}>
       <div className="mobile-root">
