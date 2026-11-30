@@ -9,21 +9,9 @@ import AnalysisPanel from './AnalysisPanel'
 
 vi.mock('@shared/telemetry/history', () => ({
   downloadHistory: vi.fn(async () => ({ frames: 0, records: [] })),
-  downloadHistoryExport: vi.fn(async () => new Uint8Array()),
   HISTORY_POINTS: 2000,
   toSeries: () => new Map(),
   mergeWindow: (_base: [number, number][], detail: [number, number][]) => detail,
-}))
-vi.mock('@shared/telemetry/history/historyWorker', () => ({
-  HistoryWorker: class {
-    async load() {
-      return { count: 0 }
-    }
-    async sample() {
-      return { series: [] }
-    }
-    terminate() {}
-  },
 }))
 vi.mock('@shared/telemetry/comparison/api', () => ({
   dailyComparisonQuery: (_c: number, _d: number, date: string) => ({

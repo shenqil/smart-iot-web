@@ -237,24 +237,6 @@
   height: 200px;
 }
 
-.h5-export-actions {
-  position: sticky;
-  bottom: var(--h5-bottom-height, 0px);
-  z-index: 5;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 14px;
-  background: #f6faf7ed;
-  backdrop-filter: blur(12px);
-}
-
-.h5-export-actions > .adm-button {
-  flex: 1;
-}
-
 .h5-site-strip {
   display: flex;
   gap: 8px;

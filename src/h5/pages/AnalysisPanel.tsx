@@ -1,14 +1,7 @@
 import type { AppDevice } from '@shared/api/device'
 import { dailyComparisonQuery, monthlyComparisonQuery } from '@shared/telemetry/comparison/api'
 import { earliestDate } from '@shared/telemetry/export/timeRange'
-import {
-  downloadHistory,
-  downloadHistoryExport,
-  HISTORY_POINTS,
-  mergeWindow,
-  toSeries,
-} from '@shared/telemetry/history'
-import { HistoryWorker } from '@shared/telemetry/history/historyWorker'
+import { downloadHistory, HISTORY_POINTS, mergeWindow, toSeries } from '@shared/telemetry/history'
 import { channelColor } from '@shared/telemetry/lib/channelColor'
 import { dailySeries, hourlySeries } from '@shared/telemetry/lib/comparison'
 import { byChannel, channelName } from '@shared/telemetry/lib/realtime'
@@ -19,20 +12,9 @@ import { useSearchParams } from 'react-router'
 import { errorText } from '@/api/errors'
 import { useCompanyId } from '@/hooks/session'
 import { type ECharts, type ECOption, echarts, useECharts } from '@/hooks/useECharts'
-import { decimalsOf } from '@/lib/resolution'
 import { BIZ_TZ, bizNow, dayjs } from '@/lib/time'
 import { comparisonDate, parseBizTime, validateRange } from '../analysisRange'
-import {
-  Card,
-  mobileDialog as Dialog,
-  Empty,
-  Failure,
-  FilterOptions,
-  Icon,
-  Sheet,
-  showFailure,
-  mobileToast as Toast,
-} from '../ui'
+import { Card, Empty, Failure, FilterOptions, Icon, Sheet, mobileToast as Toast } from '../ui'
 
 type Series = Map<number, [number, number][]>
 type Phase = 'loading' | 'ready' | 'error' | 'canceled'
@@ -280,11 +262,8 @@ function History({
     [count, setCount] = useState(0),
     [reload, setReload] = useState(0),
     [series, setSeries] = useState<Series>(new Map()),
-    [zoom, setZoom] = useState<[number, number] | null>(null),
-    [exporting, setExporting] = useState(false)
+    [zoom, setZoom] = useState<[number, number] | null>(null)
   const ctrl = useRef<AbortController | null>(null),
-    alive = useRef(true),
-    exportVersion = useRef(0),
     overview = useRef<ReturnType<typeof toSeries>>(new Map())
   const range = useMemo(
     () => [parseBizTime(start).valueOf(), parseBizTime(end).valueOf()] as [number, number],
@@ -292,7 +271,6 @@ function History({
   )
   // biome-ignore lint/correctness/useExhaustiveDependencies: reload intentionally starts a fresh download
   useEffect(() => {
-    alive.current = true
     const controller = new AbortController()
     ctrl.current = controller
     let disposed = false
@@ -300,16 +278,11 @@ function History({
     setSeries(new Map())
     setZoom(null)
     setCount(0)
-    setExporting(false)
-    exportVersion.current++
     const error = validateRange(start, end)
     if (error) {
       setPhase('error')
       setMessage(error)
-      return () => {
-        alive.current = false
-        disposed = true
-      }
+      return
     }
     const run = async () => {
       try {
@@ -339,8 +312,6 @@ function History({
     void run()
     return () => {
       disposed = true
-      alive.current = false
-      exportVersion.current++
       controller.abort()
     }
   }, [cid, device.id, start, end, reload])
@@ -380,58 +351,8 @@ function History({
     }
   }, [phase, zoom, cid, device.deviceSn])
   const cancel = () => {
-    exportVersion.current++
     ctrl.current?.abort()
-    setExporting(false)
     setPhase('canceled')
-  }
-  const doExport = async () => {
-    if (phase !== 'ready' || !count || !channels.length) return
-    const version = ++exportVersion.current
-    const worker = new HistoryWorker()
-    setExporting(true)
-    try {
-      const bytes = await downloadHistoryExport({
-        companyId: cid,
-        deviceSn: device.deviceSn,
-        start: dayjs.tz(start, BIZ_TZ).format(),
-        end: dayjs.tz(end, BIZ_TZ).format(),
-        signal: ctrl.current?.signal,
-      })
-      await worker.load(
-        bytes,
-        device.sensors.map((sensor) => sensor.channel),
-      )
-      const r = await worker.csv(
-        byChannel(device.sensors)
-          .filter((s) => channels.includes(s.channel))
-          .map((s) => ({
-            channel: s.channel,
-            header: `${channelName(s)}${s.unit ? ` (${s.unit})` : ''}`,
-            decimals: decimalsOf(s.resolution),
-          })),
-        BIZ_TZ,
-      )
-      if (!alive.current || version !== exportVersion.current) return
-      const url = URL.createObjectURL(r.blob),
-        a = document.createElement('a')
-      a.href = url
-      a.download =
-        `${device.name}_${device.deviceSn}_${start.replace(/\D/g, '')}-${end.replace(/\D/g, '')}.csv`.replace(
-          /[\\/:*?"<>|]/g,
-          '_',
-        )
-      document.body.append(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 60000)
-      Toast.show('已发起下载；微信内如无法保存，请在浏览器中打开')
-    } catch (e) {
-      if (alive.current && version === exportVersion.current) showFailure(e)
-    } finally {
-      worker.terminate()
-      if (alive.current && version === exportVersion.current) setExporting(false)
-    }
   }
   const selected = byChannel(device.sensors).filter((s) => channels.includes(s.channel))
   return (
@@ -479,31 +400,6 @@ function History({
           )}
         </>
       )}
-      <div className="h5-export-actions">
-        <Button
-          block
-          color="primary"
-          disabled={phase !== 'ready' || !count || !channels.length}
-          loading={exporting}
-          onClick={async () => {
-            if (
-              await Dialog.confirm({
-                title: '导出原始明细 CSV？',
-                content: `${device.name}\n${start.replace('T', ' ')} — ${end.replace('T', ' ')}\n${selected.map(channelName).join('、')}\n导出完整查询范围，包含未降采样的原始记录。`,
-              })
-            ) {
-              await doExport()
-            }
-          }}
-        >
-          导出原始明细 CSV
-        </Button>
-        {exporting && (
-          <Button block onClick={cancel}>
-            取消导出
-          </Button>
-        )}
-      </div>
     </>
   )
 }
