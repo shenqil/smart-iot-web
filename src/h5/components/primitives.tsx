@@ -97,32 +97,3 @@ export function DetailList({ items }: { items: { label: string; value: ReactNode
     </dl>
   )
 }
-export function Pagination({
-  page,
-  hasMore,
-  busy,
-  canPrev = page > 1,
-  onPrev,
-  onNext,
-}: {
-  page: number
-  hasMore: boolean
-  busy: boolean
-  canPrev?: boolean
-  onPrev: () => void
-  onNext: () => void
-}) {
-  return (
-    <nav className="h5-pagination" aria-label="列表分页">
-      <Button fill="outline" size="small" disabled={!canPrev || busy} onClick={onPrev}>
-        上一页
-      </Button>
-      <span>
-        第 <b>{page}</b> 页
-      </span>
-      <Button fill="outline" size="small" disabled={!hasMore || busy} onClick={onNext}>
-        下一页
-      </Button>
-    </nav>
-  )
-}

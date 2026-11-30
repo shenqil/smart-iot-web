@@ -51,12 +51,20 @@ export interface OperationQuery {
   pageSize: number
 }
 
-/** 继电器操作记录 (不返回总数，hasMore 决定能否翻下一页) */
+/** 操作记录一页。cursor 不传时从最新一条开始。 */
+export const fetchOperationsPage = (companyId: number, q: OperationQuery, signal?: AbortSignal) =>
+  unwrap(api.GET('/api/v1/app/operations', { params: { header: companyHeader(companyId), query: q }, signal }))
+
+/** 下一页游标。没有更多，或游标为空时停住。 */
+export function nextOperationCursor(page: { hasMore: boolean; nextCursor?: string }) {
+  return page.hasMore && page.nextCursor ? page.nextCursor : undefined
+}
+
+/** 继电器操作记录。不返回总数，hasMore 表示后面还有记录。 */
 export const operationsQuery = (companyId: number, q: OperationQuery) =>
   queryOptions({
     queryKey: ['app', companyId, 'operations', 'list', q],
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/api/v1/app/operations', { params: { header: companyHeader(companyId), query: q }, signal })),
+    queryFn: ({ signal }) => fetchOperationsPage(companyId, q, signal),
     placeholderData: keepPreviousData,
   })
 

@@ -9,7 +9,7 @@ export function deviceUseLabel(status: string | undefined) {
   return ''
 }
 
-/** 顶栏已经放了设备名和在线状态。这里放园区、序列号、启停，以及各页签都能走到的告警和记录。 */
+/** 顶栏已经放了设备名和在线状态。序列号固定在顶栏下方，告警、记录、关注和详情放在同一行。 */
 export function DeviceMeta({
   siteName,
   deviceSn,
@@ -30,9 +30,13 @@ export function DeviceMeta({
   recordsTo: string
 }) {
   const use = deviceUseLabel(status)
+  const note = [siteName, use].filter(Boolean).join(' · ')
   return (
     <div className="h5-device-meta">
-      <p>{[siteName, `SN ${deviceSn}`, use].filter(Boolean).join(' · ')}</p>
+      <p>
+        <span className="h5-device-sn">SN {deviceSn}</span>
+        {note && <span className="h5-device-sn-note">{note}</span>}
+      </p>
       <div className="h5-device-actions">
         <Link to={alarmsTo} className="h5-icon-button" aria-label="告警">
           <Icon name="alarms" size={20} />

@@ -14,7 +14,6 @@ export {
   Failure,
   Loading,
   Notice,
-  Pagination,
   SectionHeading,
   StatusTag,
 } from './components/primitives'

@@ -7,26 +7,29 @@ import { dailySeries, hourlySeries } from '@shared/telemetry/lib/comparison'
 import { byChannel, channelName } from '@shared/telemetry/lib/realtime'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Checkbox } from 'antd-mobile'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { errorText } from '@/api/errors'
 import { useCompanyId } from '@/hooks/session'
 import { type ECharts, type ECOption, echarts, useECharts } from '@/hooks/useECharts'
 import { BIZ_TZ, bizNow, dayjs } from '@/lib/time'
 import { comparisonDate, parseBizTime, validateRange } from '../analysisRange'
-import { Card, Empty, Failure, FilterOptions, Icon, Sheet, mobileToast as Toast } from '../ui'
+import { Card, Empty, Failure, FilterOptions, Icon, Loading, Sheet, mobileToast as Toast } from '../ui'
 
 type Series = Map<number, [number, number][]>
-type Phase = 'loading' | 'ready' | 'error' | 'canceled'
+type Phase = 'loading' | 'ready' | 'error'
 export default function AnalysisPanel({
   device,
   mode,
   onFilter,
+  bindRefresh,
 }: {
   device: AppDevice
   mode: 'history' | 'comparison'
   /** 把筛选按钮交给顶栏；不传时按钮留在面板里，供测试使用。 */
   onFilter?: (node: ReactNode) => void
+  /** 登记历史曲线的下拉刷新。离开历史页时传 null。 */
+  bindRefresh?: (run: (() => Promise<void>) | null) => void
 }) {
   const [params, setParams] = useSearchParams(),
     sensors = byChannel(device.sensors),
@@ -131,7 +134,7 @@ export default function AnalysisPanel({
         </Button>
       )}
       {mode === 'history' ? (
-        <History device={device} channels={valid} start={rangeStart} end={rangeEnd} />
+        <History device={device} channels={valid} start={rangeStart} end={rangeEnd} bindRefresh={bindRefresh} />
       ) : (
         <Comparison device={device} channels={valid} period={period} date={date} month={month} overlay={overlay} />
       )}
@@ -250,41 +253,43 @@ function History({
   channels,
   start,
   end,
+  bindRefresh,
 }: {
   device: AppDevice
   channels: number[]
   start: string
   end: string
+  bindRefresh?: (run: (() => Promise<void>) | null) => void
 }) {
   const cid = useCompanyId(),
     [phase, setPhase] = useState<Phase>('loading'),
     [message, setMessage] = useState(''),
     [count, setCount] = useState(0),
-    [reload, setReload] = useState(0),
     [series, setSeries] = useState<Series>(new Map()),
     [zoom, setZoom] = useState<[number, number] | null>(null)
-  const ctrl = useRef<AbortController | null>(null),
-    overview = useRef<ReturnType<typeof toSeries>>(new Map())
+  const overview = useRef<ReturnType<typeof toSeries>>(new Map())
+  const ctrl = useRef<AbortController | null>(null)
   const range = useMemo(
     () => [parseBizTime(start).valueOf(), parseBizTime(end).valueOf()] as [number, number],
     [start, end],
   )
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reload intentionally starts a fresh download
-  useEffect(() => {
-    const controller = new AbortController()
-    ctrl.current = controller
-    let disposed = false
-    setPhase('loading')
-    setSeries(new Map())
-    setZoom(null)
-    setCount(0)
-    const error = validateRange(start, end)
-    if (error) {
-      setPhase('error')
-      setMessage(error)
-      return
-    }
-    const run = async () => {
+  const load = useCallback(
+    async (quiet: boolean) => {
+      ctrl.current?.abort()
+      const controller = new AbortController()
+      ctrl.current = controller
+      if (!quiet) {
+        setPhase('loading')
+        setSeries(new Map())
+        setCount(0)
+      }
+      setZoom(null)
+      const invalid = validateRange(start, end)
+      if (invalid) {
+        setPhase('error')
+        setMessage(invalid)
+        return
+      }
       try {
         const sample = await downloadHistory({
           companyId: cid,
@@ -294,27 +299,28 @@ function History({
           points: HISTORY_POINTS,
           signal: controller.signal,
         })
-        if (disposed) return
+        if (controller.signal.aborted) return
         const next = toSeries(sample)
         overview.current = next
         setSeries(next)
         setCount(sample.frames)
         setPhase('ready')
       } catch (e) {
-        if (disposed) return
-        if (controller.signal.aborted) setPhase('canceled')
-        else {
-          setMessage(errorText(e))
-          setPhase('error')
-        }
+        if (controller.signal.aborted) return
+        setMessage(errorText(e))
+        setPhase('error')
       }
-    }
-    void run()
-    return () => {
-      disposed = true
-      controller.abort()
-    }
-  }, [cid, device.id, start, end, reload])
+    },
+    [cid, device.deviceSn, start, end],
+  )
+  useEffect(() => {
+    void load(false)
+    return () => ctrl.current?.abort()
+  }, [load])
+  useEffect(() => {
+    bindRefresh?.(() => load(true))
+    return () => bindRefresh?.(null)
+  }, [bindRefresh, load])
   useEffect(() => {
     if (phase !== 'ready') return
     if (!zoom) {
@@ -350,27 +356,13 @@ function History({
       request.abort()
     }
   }, [phase, zoom, cid, device.deviceSn])
-  const cancel = () => {
-    ctrl.current?.abort()
-    setPhase('canceled')
-  }
   const selected = byChannel(device.sensors).filter((s) => channels.includes(s.channel))
   return (
     <>
       {phase === 'loading' ? (
-        <Card title="正在加载曲线">
-          <Button block onClick={cancel}>
-            取消
-          </Button>
-        </Card>
+        <Loading />
       ) : phase === 'error' ? (
-        <Failure error={new Error(message)} retry={() => setReload((v) => v + 1)} />
-      ) : phase === 'canceled' ? (
-        <Card title="任务已取消">
-          <Button block onClick={() => setReload((v) => v + 1)}>
-            重新加载
-          </Button>
-        </Card>
+        <Failure error={new Error(message)} retry={() => void load(false)} />
       ) : !count ? (
         <Empty title="当前时间范围暂无历史数据" />
       ) : (
@@ -543,12 +535,15 @@ function Comparison({
           },
           (_, i) => `${i + 1}日`,
         )
+  const pending = current.isPending
   return (
     <>
-      <p className="h5-notice">
-        {period === 'day' ? '每小时收到的第一帧快照' : '每天 12:00 起收到的第一帧快照'}
-        ，不是平均值。缺失与月份多出的日号均不补零。
-      </p>
+      {!pending && !current.isError && (
+        <p className="h5-notice">
+          {period === 'day' ? '每小时收到的第一帧快照' : '每天 12:00 起收到的第一帧快照'}
+          ，不是平均值。缺失与月份多出的日号均不补零。
+        </p>
+      )}
       {current.isError ? (
         <Failure
           error={current.error}
@@ -556,10 +551,8 @@ function Comparison({
             void current.refetch()
           }}
         />
-      ) : current.isPending ? (
-        <Card title="正在加载对比数据">
-          <p role="status">请稍候…</p>
-        </Card>
+      ) : pending ? (
+        <Loading />
       ) : !current.data?.records?.length ? (
         <Empty title="当前周期暂无快照数据" />
       ) : (

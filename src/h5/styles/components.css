@@ -372,6 +372,10 @@
   color: var(--h5-primary);
 }
 
+.h5-app a.h5-icon-button {
+  color: var(--h5-primary);
+}
+
 .h5-icon-button.is-on {
   color: #ae8c46;
 }
@@ -422,17 +426,6 @@
   font-size: 13px;
   line-height: 1.9;
   gap: 10px;
-}
-
-.h5-pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  margin: 20px 0;
-  font-size: 12px;
-  color: #7f9887;
-  padding: 12px 0 20px;
 }
 
 .h5-batch-bar {
@@ -1198,12 +1191,6 @@
   font-weight: 600;
   display: block;
   overflow-wrap: anywhere;
-}
-
-.h5-pagination .adm-button {
-  min-height: 44px;
-  min-width: 88px;
-  background: var(--h5-surface);
 }
 
 .h5-site-copy .adm-progress-bar {

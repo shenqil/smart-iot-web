@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, NETWORK_ERROR } from '@/api/errors'
-import { interpretControl, mergeRelayLinks, type RelayAutomation, type RelayLinkage, type RelayOp } from './api'
+import {
+  interpretControl,
+  mergeRelayLinks,
+  nextOperationCursor,
+  type RelayAutomation,
+  type RelayLinkage,
+  type RelayOp,
+} from './api'
 
 const op = (p: Partial<RelayOp>): RelayOp =>
   ({
@@ -14,6 +21,14 @@ const op = (p: Partial<RelayOp>): RelayOp =>
     actualState: 1,
     ...p,
   }) as RelayOp
+
+describe('nextOperationCursor', () => {
+  it('还有记录时给出游标，没有更多或游标为空时停住', () => {
+    expect(nextOperationCursor({ hasMore: true, nextCursor: '20' })).toBe('20')
+    expect(nextOperationCursor({ hasMore: false, nextCursor: '20' })).toBeUndefined()
+    expect(nextOperationCursor({ hasMore: true })).toBeUndefined()
+  })
+})
 
 describe('interpretControl', () => {
   it('成功：显示设备回报状态', () => {

@@ -1,9 +1,9 @@
-import { type OperationQuery, operationsQuery } from '@shared/api/relay'
+import { fetchOperationsPage, nextOperationCursor, type OperationQuery } from '@shared/api/relay'
 import { appSitesQuery } from '@shared/api/site'
 import { opDisplayStatus } from '@shared/telemetry/lib/realtime'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Button, SearchBar } from 'antd-mobile'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
 import { useNow } from '@/hooks/useNow'
@@ -11,7 +11,7 @@ import { fmtDateTime } from '@/lib/time'
 import { TimeFilter } from '../components/TimeRangeFilter'
 import { positiveId } from '../filters'
 import { useUrlFilters } from '../hooks/useUrlFilters'
-import { Card, FilterOptions, Icon, MobileListView, Notice, Page, Pagination, Sheet, StatusTag } from '../ui'
+import { Card, FilterOptions, Icon, MobileListView, Notice, Page, Sheet, StatusTag } from '../ui'
 
 const SOURCES: Record<string, string> = {
   manual: '手动',
@@ -21,35 +21,47 @@ const SOURCES: Record<string, string> = {
   release: '恢复自动',
 }
 const STATUS: Record<string, string> = { pending: '执行中', success: '成功', failed: '失败', timeout: '未应答' }
+
+function operationFilters(params: URLSearchParams): Omit<OperationQuery, 'cursor'> {
+  const source = params.get('source')
+  const status = params.get('status')
+  const siteId = positiveId(params.get('siteId'))
+  const deviceId = positiveId(params.get('deviceId'))
+  const keyword = params.get('keyword')?.trim() ?? ''
+  const start = params.get('start') || undefined
+  const end = params.get('end') || undefined
+  return {
+    pageSize: 20,
+    ...(siteId ? { siteId } : {}),
+    ...(deviceId ? { deviceId } : {}),
+    ...(source && source in SOURCES ? { source: source as OperationQuery['source'] } : {}),
+    ...(status && status in STATUS ? { status: status as OperationQuery['status'] } : {}),
+    ...(keyword ? { keyword } : {}),
+    ...(start ? { start } : {}),
+    ...(end ? { end } : {}),
+  }
+}
+
 export default function OperationsPage() {
   const cid = useCompanyId(),
-    { params, patch, goCursor } = useUrlFilters(),
+    { params, patch } = useUrlFilters(),
     [open, setOpen] = useState(false),
     [search, setSearch] = useState(params.get('keyword') ?? ''),
-    sites = useQuery(appSitesQuery(cid)),
-    cursor = params.get('cursor') || undefined
-  const source = params.get('source'),
-    status = params.get('status'),
-    keyword = params.get('keyword') ?? ''
-  const listKey = new URLSearchParams(params)
-  listKey.delete('cursor')
-  listKey.delete('page')
-  const filterKey = listKey.toString()
-  const [history, setHistory] = useState<{ key: string; prev: string[] }>({ key: filterKey, prev: [] })
-  if (history.key !== filterKey) setHistory({ key: filterKey, prev: [] })
-  const q: OperationQuery = {
-    cursor,
-    pageSize: 20,
-    siteId: positiveId(params.get('siteId')),
-    deviceId: positiveId(params.get('deviceId')),
-    source: source && source in SOURCES ? (source as OperationQuery['source']) : undefined,
-    status: status && status in STATUS ? (status as OperationQuery['status']) : undefined,
-    keyword: keyword || undefined,
-    start: params.get('start') || undefined,
-    end: params.get('end') || undefined,
-  }
-  const query = useQuery(operationsQuery(cid, q)),
-    now = useNow(10_000)
+    sites = useQuery(appSitesQuery(cid))
+  const keyword = params.get('keyword') ?? ''
+  const filters = operationFilters(params)
+  const query = useInfiniteQuery({
+    queryKey: ['app', cid, 'operations', 'mobile-list', filters],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      fetchOperationsPage(cid, { ...filters, ...(pageParam ? { cursor: pageParam } : {}) }, signal),
+    getNextPageParam: (last) => nextOperationCursor(last),
+  })
+  const records = useMemo(() => {
+    const rows = query.data?.pages.flatMap((page) => page.records ?? []) ?? []
+    return [...new Map(rows.map((record) => [record.id, record])).values()]
+  }, [query.data?.pages])
+  const now = useNow(10_000)
   useEffect(() => {
     setSearch(keyword)
   }, [keyword])
@@ -74,9 +86,9 @@ export default function OperationsPage() {
     >
       <Notice>同一设备的操作记录在授权范围内共享 · 保留当月与上月</Notice>
       <MobileListView
-        items={query.data?.records ?? []}
+        items={records}
         keyExtractor={(r) => r.id}
-        isPending={query.isPending || query.isPlaceholderData}
+        isPending={query.isPending}
         isError={query.isError}
         error={query.error}
         onRetry={() => {
@@ -85,6 +97,14 @@ export default function OperationsPage() {
         onRefresh={async () => {
           await query.refetch()
         }}
+        hasMore={!!query.hasNextPage}
+        loadMore={
+          records.length
+            ? async () => {
+                await query.fetchNextPage()
+              }
+            : undefined
+        }
         emptyTitle="暂无操作记录"
         renderItem={(r) => (
           <Card key={r.id} className="h5-record-card">
@@ -125,43 +145,24 @@ export default function OperationsPage() {
             <Link to={`/h5/${cid}/devices?deviceId=${r.deviceId}`}>关联设备 ›</Link>
           </Card>
         )}
-        footer={
-          <Pagination
-            page={history.prev.length + 1}
-            hasMore={!!query.data?.hasMore && !!query.data?.nextCursor && !query.isError && !query.isPlaceholderData}
-            canPrev={history.prev.length > 0 || !!cursor}
-            busy={query.isFetching}
-            onPrev={() => {
-              const prev = history.prev.at(-1)
-              setHistory((h) => ({ ...h, prev: h.prev.slice(0, -1) }))
-              goCursor(prev || undefined)
-            }}
-            onNext={() => {
-              const next = query.data?.nextCursor
-              if (!next || query.isPlaceholderData) return
-              setHistory((h) => ({ ...h, prev: [...h.prev, cursor ?? ''] }))
-              goCursor(next)
-            }}
-          />
-        }
       />
       <Sheet title="记录筛选" visible={open} close={() => setOpen(false)}>
         <FilterOptions
           label="园区"
-          value={q.siteId ? String(q.siteId) : ''}
+          value={filters.siteId ? String(filters.siteId) : ''}
           options={[
             { label: '全部', value: '' },
             ...(sites.data ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
           ]}
           onChange={(v) => patch({ siteId: v, deviceId: '' })}
         />
-        {q.deviceId && (
+        {filters.deviceId && (
           <FilterOptions
             label="设备"
             value="current"
             options={[
               { label: '全部', value: '' },
-              { label: `当前设备 #${q.deviceId}`, value: 'current' },
+              { label: `当前设备 #${filters.deviceId}`, value: 'current' },
             ]}
             onChange={(v) => {
               if (!v) patch({ deviceId: '' })
@@ -170,7 +171,7 @@ export default function OperationsPage() {
         )}
         <FilterOptions
           label="来源"
-          value={q.source ?? ''}
+          value={filters.source ?? ''}
           options={[
             { label: '全部', value: '' },
             ...Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
@@ -179,7 +180,7 @@ export default function OperationsPage() {
         />
         <FilterOptions
           label="结果"
-          value={q.status ?? ''}
+          value={filters.status ?? ''}
           options={[
             { label: '全部', value: '' },
             ...Object.entries(STATUS).map(([value, label]) => ({ value, label })),
@@ -187,8 +188,8 @@ export default function OperationsPage() {
           onChange={(v) => patch({ status: v })}
         />
         <TimeFilter
-          start={q.start}
-          end={q.end}
+          start={filters.start}
+          end={filters.end}
           preset={params.get('range')}
           apply={(start, end, range) => patch({ start, end, range })}
         />

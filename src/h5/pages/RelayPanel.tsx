@@ -21,38 +21,42 @@ import {
   type Realtime,
   relayBlockedReason,
 } from '@shared/telemetry/lib/realtime'
-import { realtimeKey, realtimeQuery } from '@shared/telemetry/realtime/api'
+import { realtimeKey } from '@shared/telemetry/realtime/api'
 import { RelayGlyph } from '@shared/telemetry/realtime/ChannelGlyph'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Switch } from 'antd-mobile'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
 import { useNow } from '@/hooks/useNow'
 import { fmtDateTime } from '@/lib/time'
-import { mobileDeviceQuery } from '../api'
-import { Card, mobileDialog as Dialog, Failure, Icon, showFailure, mobileToast as Toast } from '../ui'
+import { Card, mobileDialog as Dialog, Failure, showFailure, mobileToast as Toast } from '../ui'
 
 export default function MobileRelayPanel({
   device,
   realtime,
   realtimeError = false,
-  recordsTo,
+  refreshTick = 0,
 }: {
   device: AppDevice
   realtime?: Realtime
   realtimeError?: boolean
-  recordsTo: string
+  /** 下拉刷新完成后加一，用来清掉这次控制留下的锁定提示。 */
+  refreshTick?: number
 }) {
   const cid = useCompanyId(),
     qc = useQueryClient(),
     now = useNow(10_000),
     linksQuery = useQuery({ ...relayLinksQuery(cid, device.id), enabled: device.relays.length > 0 }),
     [denied, setDenied] = useState(''),
+    [deniedTick, setDeniedTick] = useState(refreshTick),
     [busy, setBusy] = useState<ReadonlySet<number>>(new Set()),
     busyRef = useRef(new Set<number>()),
     alive = useRef(true),
     timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  if (refreshTick !== deniedTick) {
+    setDeniedTick(refreshTick)
+    setDenied('')
+  }
 
   useEffect(() => {
     alive.current = true
@@ -69,7 +73,7 @@ export default function MobileRelayPanel({
 
   const blocked =
     (realtimeError
-      ? '实时状态获取失败，请刷新后控制'
+      ? '实时状态获取失败，下拉刷新后再控制'
       : relayBlockedReason(device, realtime?.online ?? device.online)) || denied
 
   const relays = byChannel(device.relays)
@@ -234,32 +238,6 @@ export default function MobileRelayPanel({
         <>
           控制<small>{relays.length} 路</small>
         </>
-      }
-      extra={
-        <span className="h5-card-actions">
-          <Link to={recordsTo} className="h5-icon-button" aria-label="记录">
-            <Icon name="record" size={18} />
-          </Link>
-          <button
-            type="button"
-            className="h5-icon-button"
-            aria-label="刷新"
-            onClick={async () => {
-              try {
-                await Promise.all([
-                  qc.fetchQuery({ ...mobileDeviceQuery(cid, device.id), staleTime: 0 }),
-                  qc.fetchQuery({ ...realtimeQuery(cid, device.deviceSn), staleTime: 0 }),
-                  qc.invalidateQueries({ queryKey: relayLinksKey(cid, device.id) }),
-                ])
-                if (alive.current) setDenied('')
-              } catch (e) {
-                showFailure(e)
-              }
-            }}
-          >
-            <Icon name="refresh" size={18} />
-          </button>
-        </span>
       }
     >
       {realtime?.relaysAt && (
