@@ -58,34 +58,54 @@ body {
   font-weight: 500;
 }
 .mobile-login {
+  container-type: size;
   background: radial-gradient(ellipse at 90% 0, #d9efe3, transparent 60%), #f5f9f6;
 }
 .mobile-login .mobile-topbar {
   background: transparent;
 }
 .mobile-login .mobile-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   max-width: 440px;
   width: 100%;
-  margin: auto;
+  margin: 0 auto;
   padding: 20px 24px calc(30px + env(safe-area-inset-bottom));
 }
 .mobile-login-art {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   color: #418a70;
   margin: 12px 0 28px;
 }
 .mobile-login-art svg {
   display: block;
+  flex: 1 1 130px;
+  min-height: 0;
   width: 100%;
-  height: 130px;
+  height: auto;
+  max-height: 130px;
   opacity: 0.7;
 }
 .mobile-login-art span {
+  flex: none;
   display: block;
   font-size: 10px;
   letter-spacing: 0.18em;
   text-align: center;
   color: #8faa9d;
   margin-top: 16px;
+}
+.mobile-login h2,
+.mobile-login-intro,
+.mobile-login-error,
+.mobile-login-form-wrap {
+  flex-shrink: 0;
 }
 .mobile-login h2 {
   font-size: 29px;
@@ -269,6 +289,27 @@ body {
 .mobile-login .adm-form-footer .adm-button:active {
   transform: scale(0.985);
   box-shadow: 0 4px 12px rgba(22, 118, 95, 0.2);
+}
+@container (max-height: 580px) {
+  .mobile-login-art {
+    display: none;
+  }
+}
+@container (max-height: 460px) {
+  .mobile-login h2,
+  .mobile-login-intro {
+    display: none;
+  }
+  .mobile-login .mobile-content {
+    padding: 8px 24px calc(12px + env(safe-area-inset-bottom));
+  }
+  .mobile-login .adm-form-item {
+    padding-bottom: 8px;
+  }
+  .mobile-login .mobile-input-box,
+  .mobile-login .adm-form-footer .adm-button {
+    height: 44px;
+  }
 }
 
 /* 浏览器自动填充与密码管理支持 */
