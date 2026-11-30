@@ -36,7 +36,7 @@ export function Page({
   /** 设备工作区页签固定在底部；告警等列表页签留在顶栏。 */
   tabBar?: 'top' | 'bottom'
   header?: boolean
-  /** 跟页头一起固定，不参与正文滚动 */
+  /** 跟吸顶页头放在一起 */
   tools?: ReactNode
 }) {
   const navigate = useNavigate(),
@@ -57,7 +57,15 @@ export function Page({
       lastCollapse = -1,
       rafId = 0
 
-    const getScrollY = () => el.scrollTop || 0
+    const obscured = () => {
+      const tab = el.closest('.h5-tab-container')
+      return tab instanceof HTMLElement && getComputedStyle(tab).display === 'none'
+    }
+    const getScrollY = () =>
+      Math.max(
+        typeof window !== 'undefined' ? window.scrollY || document.documentElement.scrollTop || 0 : 0,
+        el.scrollTop || 0,
+      )
 
     const collapse = () => {
       const val = Math.min(1, Math.max(0, getScrollY() / 120))
@@ -67,14 +75,19 @@ export function Page({
     }
 
     const restore = () => {
-      if (!pending || userInteracted) return
-      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
+      if (obscured() || !pending || userInteracted) return
+      const maxScroll = Math.max(
+        typeof document !== 'undefined' ? document.documentElement.scrollHeight - window.innerHeight : 0,
+        el.scrollHeight - el.clientHeight,
+      )
+      if (typeof window !== 'undefined') window.scrollTo(0, last)
       el.scrollTop = last
       collapse()
       if (maxScroll >= last) pending = false
     }
 
     const record = () => {
+      if (obscured()) return
       if (!pending) last = getScrollY()
       if (rafId) cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(() => {
@@ -84,6 +97,7 @@ export function Page({
     }
 
     const takeOver = () => {
+      if (obscured()) return
       userInteracted = true
       pending = false
       last = getScrollY()
@@ -108,6 +122,7 @@ export function Page({
 
     const onViewport = () => syncChrome()
     window.visualViewport?.addEventListener('resize', onViewport)
+    window.addEventListener('scroll', record, { passive: true })
     el.addEventListener('scroll', record)
     window.addEventListener('wheel', takeOver, { passive: true })
     window.addEventListener('touchstart', takeOver, { passive: true })
@@ -125,6 +140,7 @@ export function Page({
       if (rafId) cancelAnimationFrame(rafId)
       observer?.disconnect()
       window.visualViewport?.removeEventListener('resize', onViewport)
+      window.removeEventListener('scroll', record)
       el.removeEventListener('scroll', record)
       window.removeEventListener('wheel', takeOver)
       window.removeEventListener('touchstart', takeOver)

@@ -451,14 +451,10 @@
   font-size: 12px;
 }
 
-.h5-scroll:has(.h5-map-screen) {
-  container-type: size;
-}
-
 .h5-map-screen {
   display: flex;
   flex-direction: column;
-  min-height: 100cqh;
+  min-height: calc(100dvh - var(--h5-chrome-offset, 0px));
 }
 
 .h5-map {

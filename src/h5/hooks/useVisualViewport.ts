@@ -7,12 +7,15 @@ export function visualInsets(
   vv: { offsetTop: number; height: number; scale: number },
   innerHeight: number,
   typing: boolean,
+  scrollY = 0,
 ) {
   if (vv.scale !== 1) return { top: 0, bottom: 0, keyboard: 0 }
   const top = Math.max(0, Math.round(vv.offsetTop))
   const rawBottom = Math.max(0, Math.round(innerHeight - vv.offsetTop - vv.height))
-  // 软键盘不抬固定底栏。Safari 不缩小布局视口，改由页面高度让出这块区域。
+  // 软键盘不抬固定底栏。Safari 不缩小布局视口，改由页面底部留白把输入框滚上来。
   if (typing && rawBottom > KEYBOARD_GAP) return { top: 0, bottom: 0, keyboard: rawBottom }
+  // 停在顶部时，底边差值是浏览器工具栏；offsetTop 变大是下拉回弹，两边都不要跟。
+  if (scrollY <= 0) return { top: 0, bottom: top > 0 ? 0 : rawBottom, keyboard: 0 }
   return { top, bottom: rawBottom, keyboard: 0 }
 }
 
@@ -53,10 +56,11 @@ function scrollableAncestor(el: HTMLElement) {
 function revealFocusedField(vv: VisualViewport) {
   const active = document.activeElement
   if (!(active instanceof HTMLElement) || !typingInField()) return
-  const scroller = scrollableAncestor(active)
-  if (!scroller) return
   const delta = focusScrollDelta(active.getBoundingClientRect(), vv.offsetTop, vv.offsetTop + vv.height)
-  if (delta !== 0) scroller.scrollTop += delta
+  if (delta === 0) return
+  const scroller = scrollableAncestor(active)
+  if (scroller) scroller.scrollTop += delta
+  else window.scrollBy(0, delta)
 }
 
 /** 把视觉视口的顶边和底边写成 CSS 变量，供吸顶头和固定底栏使用。 */
@@ -71,7 +75,12 @@ export function useVisualViewport() {
     let lastKeyboard = ''
     const apply = () => {
       frame = 0
-      const next = visualInsets(vv, window.innerHeight, typingInField())
+      const next = visualInsets(
+        vv,
+        window.innerHeight,
+        typingInField(),
+        window.scrollY || document.documentElement.scrollTop || 0,
+      )
       const top = `${next.top}px`
       const bottom = `${next.bottom}px`
       const keyboard = `${next.keyboard}px`
@@ -97,12 +106,14 @@ export function useVisualViewport() {
     vv.addEventListener('resize', schedule)
     vv.addEventListener('scroll', schedule)
     window.addEventListener('resize', schedule)
+    window.addEventListener('scroll', schedule, { passive: true })
     document.addEventListener('focusin', schedule)
     return () => {
       if (frame) cancelAnimationFrame(frame)
       vv.removeEventListener('resize', schedule)
       vv.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      window.removeEventListener('scroll', schedule)
       document.removeEventListener('focusin', schedule)
       root.style.removeProperty('--vv-top')
       root.style.removeProperty('--vv-bottom')

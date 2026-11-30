@@ -11,7 +11,7 @@ describe('视觉视口偏差', () => {
   })
 
   it('上滑后浏览器区域变高，底栏跟到视觉底边', () => {
-    expect(visualInsets({ offsetTop: 0, height: 740, scale: 1 }, 800, false)).toEqual({
+    expect(visualInsets({ offsetTop: 0, height: 740, scale: 1 }, 800, false, 80)).toEqual({
       top: 0,
       bottom: 60,
       keyboard: 0,
@@ -19,9 +19,25 @@ describe('视觉视口偏差', () => {
   })
 
   it('视觉视口相对布局视口下移时，吸顶顶边跟着下移', () => {
-    expect(visualInsets({ offsetTop: 48.4, height: 700, scale: 1 }, 800, false)).toEqual({
+    expect(visualInsets({ offsetTop: 48.4, height: 700, scale: 1 }, 800, false, 80)).toEqual({
       top: 48,
       bottom: 52,
+      keyboard: 0,
+    })
+  })
+
+  it('停在顶部且工具栏可见时，底栏留出底边', () => {
+    expect(visualInsets({ offsetTop: 0, height: 740, scale: 1 }, 800, false, 0)).toEqual({
+      top: 0,
+      bottom: 60,
+      keyboard: 0,
+    })
+  })
+
+  it('停在顶部下拉时不把回弹当成工具栏', () => {
+    expect(visualInsets({ offsetTop: 48.4, height: 700, scale: 1 }, 800, false, 0)).toEqual({
+      top: 0,
+      bottom: 0,
       keyboard: 0,
     })
   })

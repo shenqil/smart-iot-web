@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
 import { Icon, OfflineBanner } from '../ui'
 import '../styles/h5.css'
+import { rememberTabScroll, tabScrollTarget } from './tabScroll'
 
 const ROOT_TABS = ['home', 'devices', 'alarms', 'me'] as const
 type RootTab = (typeof ROOT_TABS)[number]
@@ -19,44 +20,49 @@ export default function MobileLayout() {
     resetCompanyCache('app', cid)
   }, [cid])
 
-  const appRef = useRef<HTMLDivElement>(null)
   const page = location.pathname.split('/').at(-1) ?? 'home'
   const isRootTab = ROOT_TABS.includes(page as RootTab) && !new URLSearchParams(location.search).has('deviceId')
 
   // 保活各 Tab 视图节点 (DOM 与查询常驻)
   const tabsRef = useRef<Partial<Record<RootTab, ReactNode>>>({})
-  // 记录各 Tab 的独立滚动高度，切换时无缝还原
   const scrollPositions = useRef<Record<string, number>>({})
+  const latestScroll = useRef(0)
+  const restoring = useRef(false)
+  const route = useRef({ page, root: isRootTab })
 
   if (isRootTab && outlet) {
     tabsRef.current[page as RootTab] = outlet
   }
 
-  // 监听用户滚动，实时记录当前活跃 Tab 的偏移量
-  useEffect(() => {
-    if (!isRootTab) return
-    const el = appRef.current?.querySelector<HTMLElement>(`[data-tab="${page}"] .h5-scroll`)
-    if (!el) return
-    const onScroll = () => {
-      scrollPositions.current[page] = el.scrollTop
-    }
-    el.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      // 容器变成 display:none 后再读 scrollTop，WebKit 会得到 0，把滚动中记下的位置盖掉。
-      el.removeEventListener('scroll', onScroll)
-    }
-  }, [isRootTab, page])
+  // DOM 提交前读取。页面被 display:none 之后，文档滚动会被夹成 0。
+  rememberTabScroll(scrollPositions.current, route.current, { page, root: isRootTab }, latestScroll.current)
+  route.current = { page, root: isRootTab }
 
-  // Tab 切换时在 Paint 前同步还原对应 Tab 的滚动高度，杜绝白屏与二次跳动
+  useEffect(() => {
+    const onScroll = () => {
+      if (restoring.current) return
+      latestScroll.current = window.scrollY || document.documentElement.scrollTop || 0
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   useLayoutEffect(() => {
-    if (!isRootTab) return
-    const el = appRef.current?.querySelector<HTMLElement>(`[data-tab="${page}"] .h5-scroll`)
-    if (!el) return
-    el.scrollTop = scrollPositions.current[page] ?? 0
+    const y = tabScrollTarget(isRootTab, scrollPositions.current, page)
+    restoring.current = true
+    window.scrollTo(0, y)
+    latestScroll.current = y
+    const frame = requestAnimationFrame(() => {
+      restoring.current = false
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      restoring.current = false
+    }
   }, [isRootTab, page])
 
   return (
-    <div className={`h5-app ${isRootTab ? 'has-tabbar' : ''}`} key={cid} ref={appRef}>
+    <div className={`h5-app ${isRootTab ? 'has-tabbar' : ''}`} key={cid}>
       <OfflineBanner />
 
       {/* Tab 页面保活渲染区 */}

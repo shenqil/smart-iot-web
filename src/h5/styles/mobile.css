@@ -1,17 +1,34 @@
 @import "./tokens.css";
 html,
 body {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
   overscroll-behavior: none;
 }
-.mobile-root {
+/* 登录等短页锁在一屏里。工作台必须让文档滚动，浏览器才会在上下滑时收起、展开工具栏。 */
+html:not(:has(.h5-app)),
+body:not(:has(.h5-app)) {
   height: 100%;
-  min-height: 0;
   overflow: hidden;
+}
+html:has(.h5-app),
+body:has(.h5-app) {
+  height: auto;
+  overflow: visible;
+}
+.mobile-root {
+  min-height: 100%;
   color: var(--h5-text);
   background: var(--h5-background);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+.mobile-root:not(:has(.h5-app)) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.mobile-root:has(.h5-app) {
+  height: auto;
+  overflow: visible;
 }
 .mobile-page {
   height: calc(100% - var(--keyboard-inset, 0px));
