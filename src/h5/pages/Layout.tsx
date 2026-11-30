@@ -35,19 +35,24 @@ export default function MobileLayout() {
   // 监听用户滚动，实时记录当前活跃 Tab 的偏移量
   useEffect(() => {
     if (!isRootTab) return
+    const el = appRef.current?.querySelector<HTMLElement>(`[data-tab="${page}"] .h5-scroll`)
+    if (!el) return
     const onScroll = () => {
-      scrollPositions.current[page] = window.scrollY
+      scrollPositions.current[page] = el.scrollTop
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      // 容器变成 display:none 后再读 scrollTop，WebKit 会得到 0，把滚动中记下的位置盖掉。
+      el.removeEventListener('scroll', onScroll)
+    }
   }, [isRootTab, page])
 
   // Tab 切换时在 Paint 前同步还原对应 Tab 的滚动高度，杜绝白屏与二次跳动
   useLayoutEffect(() => {
-    if (isRootTab) {
-      const targetScroll = scrollPositions.current[page] ?? 0
-      window.scrollTo(0, targetScroll)
-    }
+    if (!isRootTab) return
+    const el = appRef.current?.querySelector<HTMLElement>(`[data-tab="${page}"] .h5-scroll`)
+    if (!el) return
+    el.scrollTop = scrollPositions.current[page] ?? 0
   }, [isRootTab, page])
 
   return (
@@ -62,6 +67,7 @@ export default function MobileLayout() {
           <div
             key={tabKey}
             className="h5-tab-container"
+            data-tab={tabKey}
             style={{ display: isRootTab && page === tabKey ? 'contents' : 'none' }}
           >
             {content}

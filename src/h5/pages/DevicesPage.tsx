@@ -18,7 +18,7 @@ export default function DevicesPage() {
   const id = positiveId(params.get('deviceId'))
   return (
     <>
-      <div style={{ display: id ? 'none' : 'block' }}>
+      <div className={id ? 'h5-page-slot is-hidden' : 'h5-page-slot'}>
         <DeviceList />
       </div>
       {id && <DevicePage key={id} id={id} />}
@@ -128,14 +128,16 @@ function DeviceList() {
           </Button>
         )
       }
+      tools={
+        <div className="h5-chrome-tools">
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder={isBookmarks ? '搜索已保存的设备名称' : '搜索名称、设备 SN'}
+          />
+        </div>
+      }
     >
-      <div className="h5-device-search">
-        <SearchBar
-          value={search}
-          onChange={setSearch}
-          placeholder={isBookmarks ? '搜索已保存的设备名称' : '搜索名称、设备 SN'}
-        />
-      </div>
       {isBookmarks ? (
         <>
           <p className="h5-muted">

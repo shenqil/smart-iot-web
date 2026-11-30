@@ -469,13 +469,29 @@
   font-size: 12px;
 }
 
+.h5-scroll:has(.h5-map-screen) {
+  container-type: size;
+}
+
+.h5-map-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100cqh;
+}
+
 .h5-map {
-  height: calc(100dvh - 168px);
+  position: relative;
+  flex: 1 1 auto;
   min-height: 360px;
   overflow: hidden;
   border-radius: var(--h5-radius);
   border: 1px solid #d8e7dc;
   margin-top: 12px;
+}
+
+.h5-map-canvas {
+  position: absolute;
+  inset: 0;
 }
 
 .h5-video video {

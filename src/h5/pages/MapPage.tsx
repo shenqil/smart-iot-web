@@ -68,90 +68,94 @@ export default function MapPage() {
         <Empty title="暂无园区" />
       ) : (
         <>
-          <Choice
-            label="园区"
-            value={site ? String(site.id) : ''}
-            options={sites.data.map((item) => ({ label: item.name, value: String(item.id) }))}
-            onChange={(value) => setParams({ siteId: value }, { replace: true })}
-          />
-          {siteMissing ? (
-            <Empty title="没有这个园区" />
-          ) : devices.isPending ? (
-            <Loading />
-          ) : devices.isError ? (
-            <Failure error={devices.error} retry={() => void devices.refetch()} />
-          ) : (
-            <>
-              <p className="h5-muted">
-                {rows.length} 台设备 · 可定位 {located.length} 台 · 无坐标 {unlocated.length} 台
-              </p>
-              {!points.length && !center ? (
-                <Empty title={rows.length ? '这些设备还没有坐标' : '这个园区还没有可显示的位置'} />
-              ) : (
-                <div className="h5-map" key={site?.id}>
-                  <TdtMap height="100%" center={center} zoom={center ? 16 : 4}>
-                    <Fences areas={areas} />
-                    {located.map((device) => {
-                      const type = device.deviceTypeId == null ? undefined : types.byId.get(device.deviceTypeId)
-                      const kind = deviceGlyphKind(type?.name)
-                      const alarms = alarmsOf.get(device.id) ?? 0
-                      return (
-                        <Marker
-                          key={device.id}
-                          position={[device.latitude ?? 0, device.longitude ?? 0]}
-                          icon={deviceMarkerIcon({
-                            name: device.name,
-                            online: device.online,
-                            alarms,
-                            kind,
-                            iconUrl: type?.iconUrl || undefined,
-                            theme: 'light',
-                          })}
-                          title={deviceMarkerTitle({ name: device.name, online: device.online, alarms, kind })}
-                          eventHandlers={{
-                            click: () => site && setSelection({ siteId: site.id, deviceId: device.id }),
-                          }}
-                        />
-                      )
-                    })}
-                    <Frame points={points} center={center} />
-                  </TdtMap>
-                </div>
-              )}
-              {selected && site && (
-                <Card
-                  title={selected.name}
-                  extra={
-                    <Button size="mini" fill="none" onClick={() => setSelection(null)}>
-                      关闭
-                    </Button>
-                  }
-                >
-                  <p>
-                    {types.nameOf(selected.deviceTypeId)} · {selected.deviceSn} · {selected.online ? '在线' : '离线'}
-                    {(alarmsOf.get(selected.id) ?? 0) > 0 ? ` · ${alarmsOf.get(selected.id)} 条未处理告警` : ''}
-                  </p>
-                  <DeviceLinks cid={cid} siteId={site.id} device={selected} />
-                </Card>
-              )}
-              {unlocated.length > 0 && site && (
-                <Card title="未设置坐标">
-                  {unlocated.map((device) => (
-                    <div className="h5-list-link" key={device.id}>
-                      <div>
-                        {device.name}
-                        <small className="h5-muted">
-                          {' '}
-                          {types.nameOf(device.deviceTypeId)} · {device.deviceSn}
-                          {(alarmsOf.get(device.id) ?? 0) > 0 ? ` · ${alarmsOf.get(device.id)} 条未处理告警` : ''}
-                        </small>
-                      </div>
-                      <DeviceLinks cid={cid} siteId={site.id} device={device} />
+          <div className="h5-map-screen">
+            <Choice
+              label="园区"
+              value={site ? String(site.id) : ''}
+              options={sites.data.map((item) => ({ label: item.name, value: String(item.id) }))}
+              onChange={(value) => setParams({ siteId: value }, { replace: true })}
+            />
+            {siteMissing ? (
+              <Empty title="没有这个园区" />
+            ) : devices.isPending ? (
+              <Loading />
+            ) : devices.isError ? (
+              <Failure error={devices.error} retry={() => void devices.refetch()} />
+            ) : (
+              <>
+                <p className="h5-muted">
+                  {rows.length} 台设备 · 可定位 {located.length} 台 · 无坐标 {unlocated.length} 台
+                </p>
+                {!points.length && !center ? (
+                  <Empty title={rows.length ? '这些设备还没有坐标' : '这个园区还没有可显示的位置'} />
+                ) : (
+                  <div className="h5-map" key={site?.id}>
+                    <div className="h5-map-canvas">
+                      <TdtMap height="100%" center={center} zoom={center ? 16 : 4}>
+                        <Fences areas={areas} />
+                        {located.map((device) => {
+                          const type = device.deviceTypeId == null ? undefined : types.byId.get(device.deviceTypeId)
+                          const kind = deviceGlyphKind(type?.name)
+                          const alarms = alarmsOf.get(device.id) ?? 0
+                          return (
+                            <Marker
+                              key={device.id}
+                              position={[device.latitude ?? 0, device.longitude ?? 0]}
+                              icon={deviceMarkerIcon({
+                                name: device.name,
+                                online: device.online,
+                                alarms,
+                                kind,
+                                iconUrl: type?.iconUrl || undefined,
+                                theme: 'light',
+                              })}
+                              title={deviceMarkerTitle({ name: device.name, online: device.online, alarms, kind })}
+                              eventHandlers={{
+                                click: () => site && setSelection({ siteId: site.id, deviceId: device.id }),
+                              }}
+                            />
+                          )
+                        })}
+                        <Frame points={points} center={center} />
+                      </TdtMap>
                     </div>
-                  ))}
-                </Card>
-              )}
-            </>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          {!siteMissing && !devices.isPending && !devices.isError && selected && site && (
+            <Card
+              title={selected.name}
+              extra={
+                <Button size="mini" fill="none" onClick={() => setSelection(null)}>
+                  关闭
+                </Button>
+              }
+            >
+              <p>
+                {types.nameOf(selected.deviceTypeId)} · {selected.deviceSn} · {selected.online ? '在线' : '离线'}
+                {(alarmsOf.get(selected.id) ?? 0) > 0 ? ` · ${alarmsOf.get(selected.id)} 条未处理告警` : ''}
+              </p>
+              <DeviceLinks cid={cid} siteId={site.id} device={selected} />
+            </Card>
+          )}
+          {!siteMissing && !devices.isPending && !devices.isError && unlocated.length > 0 && site && (
+            <Card title="未设置坐标">
+              {unlocated.map((device) => (
+                <div className="h5-list-link" key={device.id}>
+                  <div>
+                    {device.name}
+                    <small className="h5-muted">
+                      {' '}
+                      {types.nameOf(device.deviceTypeId)} · {device.deviceSn}
+                      {(alarmsOf.get(device.id) ?? 0) > 0 ? ` · ${alarmsOf.get(device.id)} 条未处理告警` : ''}
+                    </small>
+                  </div>
+                  <DeviceLinks cid={cid} siteId={site.id} device={device} />
+                </div>
+              ))}
+            </Card>
           )}
         </>
       )}

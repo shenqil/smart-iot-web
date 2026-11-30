@@ -66,9 +66,13 @@ export default function OperationsPage() {
           <Icon name="filter" />
         </Button>
       }
+      tools={
+        <div className="h5-chrome-tools">
+          <SearchBar placeholder="设备 SN、操作人" value={search} onChange={setSearch} />
+        </div>
+      }
     >
       <Notice>同一设备的操作记录在授权范围内共享 · 保留当月与上月</Notice>
-      <SearchBar placeholder="设备 SN、操作人" value={search} onChange={setSearch} />
       <MobileListView
         items={query.data?.records ?? []}
         keyExtractor={(r) => r.id}

@@ -227,7 +227,7 @@
 
 .h5-device-search {
   position: sticky;
-  top: calc(var(--vv-top, 0px) + var(--h5-chrome-offset, 44px + env(safe-area-inset-top)));
+  top: 0;
   z-index: 12;
   margin: 0 0 12px;
   padding-bottom: 8px;
@@ -761,11 +761,15 @@
 .h5-sheet {
   border-radius: 24px 24px 0 0;
   background: var(--h5-background);
-  max-height: 88dvh;
+  max-height: calc(88dvh - var(--keyboard-inset, 0px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.h5-sheet.adm-popup-body-position-bottom {
+  bottom: var(--keyboard-inset, 0px);
 }
 
 .h5-sheet-header {
@@ -1293,8 +1297,8 @@
 }
 
 .h5-offline-banner {
-  position: sticky;
-  top: 0;
+  position: relative;
+  flex: none;
   z-index: 100;
   display: flex;
   align-items: center;

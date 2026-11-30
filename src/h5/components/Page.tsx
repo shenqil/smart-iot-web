@@ -57,11 +57,7 @@ export function Page({
       lastCollapse = -1,
       rafId = 0
 
-    const getScrollY = () =>
-      Math.max(
-        typeof window !== 'undefined' ? window.scrollY || document.documentElement.scrollTop || 0 : 0,
-        el.scrollTop || 0,
-      )
+    const getScrollY = () => el.scrollTop || 0
 
     const collapse = () => {
       const val = Math.min(1, Math.max(0, getScrollY() / 120))
@@ -72,11 +68,7 @@ export function Page({
 
     const restore = () => {
       if (!pending || userInteracted) return
-      const maxScroll = Math.max(
-        typeof document !== 'undefined' ? document.documentElement.scrollHeight - window.innerHeight : 0,
-        el.scrollHeight - el.clientHeight,
-      )
-      if (typeof window !== 'undefined') window.scrollTo(0, last)
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight)
       el.scrollTop = last
       collapse()
       if (maxScroll >= last) pending = false
@@ -116,7 +108,6 @@ export function Page({
 
     const onViewport = () => syncChrome()
     window.visualViewport?.addEventListener('resize', onViewport)
-    window.addEventListener('scroll', record, { passive: true })
     el.addEventListener('scroll', record)
     window.addEventListener('wheel', takeOver, { passive: true })
     window.addEventListener('touchstart', takeOver, { passive: true })
@@ -134,7 +125,6 @@ export function Page({
       if (rafId) cancelAnimationFrame(rafId)
       observer?.disconnect()
       window.visualViewport?.removeEventListener('resize', onViewport)
-      window.removeEventListener('scroll', record)
       el.removeEventListener('scroll', record)
       window.removeEventListener('wheel', takeOver)
       window.removeEventListener('touchstart', takeOver)
