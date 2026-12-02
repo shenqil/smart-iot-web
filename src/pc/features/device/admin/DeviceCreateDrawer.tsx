@@ -26,7 +26,7 @@ export function DeviceCreateDrawer({
   const deviceTypeId = Form.useWatch('deviceTypeId', form)
   const isVideo = isVideoDeviceType(deviceTypeId != null ? types.byId.get(deviceTypeId)?.name : undefined)
 
-  const submit = async ({ location, ...v }: FormValues) => {
+  const submit = async ({ location, sync, ...v }: FormValues) => {
     const d = await adminDeviceApi.create({
       ...v,
       sensorChannels: v.sensorChannels ?? 16,
@@ -34,6 +34,15 @@ export function DeviceCreateDrawer({
       readInterval: v.readInterval ?? 60,
       deviceSn: v.deviceSn.trim(),
       name: v.name.trim(),
+      ...(!isVideo && sync?.enabled
+        ? {
+            sync: {
+              enabled: true,
+              provider: sync.provider ?? 'xph',
+              remoteDeviceId: sync.remoteDeviceId?.trim() ?? '',
+            },
+          }
+        : {}),
       ...fromLngLat(location),
     })
     qc.invalidateQueries({ queryKey: adminDeviceKeys.all })

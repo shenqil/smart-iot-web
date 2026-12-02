@@ -1,7 +1,9 @@
-import { Form, Input, InputNumber, Radio, Select } from 'antd'
+import { Form, Input, InputNumber, Radio, Select, Switch } from 'antd'
 import { OssUpload } from '@/components/form/OssUpload'
 import { LocationPicker } from '@/components/map/LocationPicker'
 import { useDeviceTypes } from '@/features/dict/api'
+
+export const SYNC_PROVIDER_OPTIONS = [{ value: 'xph', label: '新普惠 (xph)' }] as const
 
 /** 设备基本信息字段 (登记与修改共用；SN 与通道数只在登记时填写) */
 /** showFault：设备已被系统标记为损坏时显示 (不可选) 的"损坏"选项，人工只能改为启用 / 停用 */
@@ -17,6 +19,8 @@ export function BasicFields({
   onDeviceTypeChange?: (id: number | null | undefined) => void
 }) {
   const types = useDeviceTypes()
+  const form = Form.useFormInstance()
+  const syncEnabled = Form.useWatch(['sync', 'enabled'], form)
   return (
     <>
       <Form.Item
@@ -53,6 +57,41 @@ export function BasicFields({
           </Form.Item>
         )}
       </div>
+      {!isVideo && (
+        <div className="mb-4 rounded-lg border border-black/8 bg-black/[0.015] p-3">
+          <Form.Item
+            name={['sync', 'enabled']}
+            label="外部数据同步"
+            valuePropName="checked"
+            className={syncEnabled ? 'mb-3' : 'mb-0'}
+            tooltip="开启后平台将按采集间隔自动从第三方平台拉取最新数据并入库，无需设备主动 TCP 上报"
+          >
+            <Switch checkedChildren="开启" unCheckedChildren="关闭" />
+          </Form.Item>
+          {syncEnabled && (
+            <div className="grid grid-cols-2 gap-x-4">
+              <Form.Item
+                name={['sync', 'provider']}
+                label="同步厂家"
+                initialValue="xph"
+                className="mb-0"
+                rules={[{ required: true, message: '请选择同步厂家' }]}
+              >
+                <Select options={[...SYNC_PROVIDER_OPTIONS]} />
+              </Form.Item>
+              <Form.Item
+                name={['sync', 'remoteDeviceId']}
+                label="第三方设备 ID"
+                className="mb-0"
+                tooltip="留空时默认使用设备 SN 请求第三方接口"
+                rules={[{ max: 64, message: '最多 64 个字符' }]}
+              >
+                <Input placeholder="留空默认使用设备 SN" />
+              </Form.Item>
+            </div>
+          )}
+        </div>
+      )}
       <Form.Item name="location" label="安装位置">
         <LocationPicker />
       </Form.Item>

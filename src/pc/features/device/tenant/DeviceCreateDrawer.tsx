@@ -41,7 +41,7 @@ export function DeviceCreateDrawer({
   const sites = useQuery({ ...tenantSitesAllQuery(cid), enabled: open })
   const noSite = sites.isSuccess && sites.data.length === 0
 
-  const submit = async ({ location, ...v }: FormValues) => {
+  const submit = async ({ location, sync, ...v }: FormValues) => {
     const d = await tenantDeviceApi(cid).create({
       ...v,
       sensorChannels: v.sensorChannels ?? 16,
@@ -49,6 +49,15 @@ export function DeviceCreateDrawer({
       readInterval: v.readInterval ?? 60,
       deviceSn: v.deviceSn.trim(),
       name: v.name.trim(),
+      ...(!isVideo && sync?.enabled
+        ? {
+            sync: {
+              enabled: true,
+              provider: sync.provider ?? 'xph',
+              remoteDeviceId: sync.remoteDeviceId?.trim() ?? '',
+            },
+          }
+        : {}),
       ...fromLngLat(location),
     })
     invalidateTenant(qc, cid, 'devices', 'sites', 'company')

@@ -2541,6 +2541,7 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+            sync?: components["schemas"]["DeviceSync"];
         };
         CreateDeviceReqBody1: {
             coverImage?: string;
@@ -2576,6 +2577,7 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "inactive";
+            sync?: components["schemas"]["DeviceSync"];
         };
         CreateDeviceScheduleReqBody: {
             /** Format: int64 */
@@ -2667,6 +2669,7 @@ export interface components {
             simCard: string;
             /** @enum {string} */
             status: "active" | "inactive" | "fault";
+            sync: components["schemas"]["DeviceSync"];
             /** Format: date-time */
             updatedAt: string;
         };
@@ -2695,6 +2698,12 @@ export interface components {
             simulation: components["schemas"]["SensorSimulation"];
             standardName: string;
             unit: string;
+        };
+        DeviceSync: {
+            enabled: boolean;
+            /** @enum {string} */
+            provider?: "xph";
+            remoteDeviceId?: string;
         };
         DeviceType: {
             /** Format: date-time */
@@ -3283,6 +3292,7 @@ export interface components {
             simCard?: string;
             /** @enum {string} */
             status?: "active" | "inactive";
+            sync?: components["schemas"]["DeviceSync"];
         };
         UpdateDeviceScheduleReqBody: {
             /** Format: int64 */

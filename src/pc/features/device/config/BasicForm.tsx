@@ -22,6 +22,11 @@ const toForm = (d: DeviceDetail): FormValues => ({
   macAddress: d.macAddress,
   simCard: d.simCard,
   status: d.status,
+  sync: {
+    enabled: d.sync?.enabled ?? false,
+    provider: d.sync?.provider ?? 'xph',
+    remoteDeviceId: d.sync?.remoteDeviceId ?? '',
+  },
 })
 
 /** 基本信息：接口为部分更新 (未传不修改)，提交时带上可修改字段；设备类型登记后不可修改，不随表单提交；清空的坐标显式传 null */
@@ -59,12 +64,21 @@ export function BasicForm({
             onDeviceTypeChange?.(changed.deviceTypeId)
           }
         }}
-        onFinish={async ({ location, status, deviceTypeId: _deviceTypeId, ...v }) => {
+        onFinish={async ({ location, status, deviceTypeId: _deviceTypeId, sync, ...v }) => {
           await onSave({
             ...v,
             readInterval: v.readInterval ?? device.readInterval ?? 60,
             // 损坏 (fault) 只能由系统设置：未改为启用 / 停用时不提交状态
             ...(status === 'fault' ? {} : { status }),
+            ...(!isVideo && (device.sync != null || sync?.enabled)
+              ? {
+                  sync: {
+                    enabled: Boolean(sync?.enabled),
+                    provider: sync?.provider ?? 'xph',
+                    remoteDeviceId: sync?.remoteDeviceId?.trim() ?? '',
+                  },
+                }
+              : {}),
             name: v.name.trim(),
             longitude: location ? location[0] : null,
             latitude: location ? location[1] : null,
