@@ -1,19 +1,17 @@
 import { cameraLiveQuery, PTZ } from '@shared/api/camera'
 import type { AppDevice } from '@shared/api/device'
 import { type Speed, usePtzControl } from '@shared/hooks/usePtzControl'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Button } from 'antd-mobile'
 import type { EZUIKitPlayer } from 'ezuikit-js'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCompanyId } from '@/hooks/session'
-import { Failure, Icon, Loading, showFailure, useVisible } from '../ui'
+import { Failure, Loading, showFailure, useVisible } from '../ui'
 
 export default function VideoPanel({ device }: { device: AppDevice }) {
   const cid = useCompanyId(),
-    qc = useQueryClient(),
     visible = useVisible(),
-    q = useQuery({ ...cameraLiveQuery(cid, device.id), enabled: visible }),
-    box = useRef<HTMLDivElement>(null)
+    q = useQuery({ ...cameraLiveQuery(cid, device.id), enabled: visible })
   return (
     <div className="h5-monitor">
       {q.isPending ? (
@@ -28,7 +26,7 @@ export default function VideoPanel({ device }: { device: AppDevice }) {
       ) : (
         q.data && (
           <>
-            <div ref={box} className="h5-video">
+            <div className="h5-video">
               {visible ? (
                 q.data.provider === 'ezviz' ? (
                   <Ezviz url={q.data.url} token={q.data.accessToken ?? ''} />
@@ -39,34 +37,12 @@ export default function VideoPanel({ device }: { device: AppDevice }) {
                     autoPlay
                     muted
                     playsInline
-                    onError={() => showFailure(new Error('直播地址无法播放，请重连或检查浏览器支持的编码'))}
+                    onError={() => showFailure(new Error('直播地址无法播放，请检查浏览器是否支持该视频编码'))}
                   />
                 )
               ) : (
                 <p>页面已隐藏，暂停视频取流</p>
               )}
-            </div>
-            <div className="h5-monitor-bar">
-              <button
-                type="button"
-                className="h5-icon-button"
-                aria-label="重新连接"
-                onClick={() => {
-                  void qc.resetQueries({ queryKey: cameraLiveQuery(cid, device.id).queryKey })
-                }}
-              >
-                <Icon name="refresh" size={18} />
-              </button>
-              <button
-                type="button"
-                className="h5-icon-button"
-                aria-label="全屏"
-                onClick={() => {
-                  box.current?.requestFullscreen?.().catch(showFailure)
-                }}
-              >
-                <Icon name="fullscreen" size={18} />
-              </button>
             </div>
             {(q.data.ptz || q.data.zoom) && (
               <Ptz key={`${cid}:${device.id}`} id={device.id} ptz={q.data.ptz} zoom={q.data.zoom} />
@@ -100,16 +76,16 @@ function Ezviz({ url, token }: { url: string; token: string }) {
           accessToken: token,
           width: box.clientWidth,
           height: (box.clientWidth * 9) / 16,
-          template: 'simple',
+          template: 'mobileLive',
           audio: false,
           language: 'zh',
           handleError: (e) => {
-            if (!dead) setError(e?.msg || '播放失败，请重新连接')
+            if (!dead) setError(e?.msg || '播放失败')
           },
         })
         observer.observe(box)
       })
-      .catch(() => !dead && setError('播放器加载失败，请重新连接'))
+      .catch(() => !dead && setError('播放器加载失败'))
     return () => {
       dead = true
       observer.disconnect()

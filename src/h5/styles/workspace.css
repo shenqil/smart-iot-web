@@ -286,12 +286,6 @@
   color: #fff;
 }
 
-.h5-monitor-bar {
-  display: flex;
-  justify-content: flex-end;
-  margin: 2px 0 4px;
-}
-
 .h5-video {
   background: #122a25;
   border-radius: 14px;
@@ -508,13 +502,6 @@
 
 .h5-relay:last-child {
   padding-bottom: 0;
-}
-
-.h5-video:fullscreen {
-  display: grid;
-  place-items: center;
-  background: #000;
-  border-radius: 0;
 }
 
 .h5-location {
