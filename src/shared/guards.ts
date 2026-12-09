@@ -3,6 +3,7 @@ import { meQuery, myCompaniesQuery } from '@/shared/api/auth'
 import { isApiError } from '@/shared/api/errors'
 import { loadFrontendConfig } from '@/shared/api/sysconfig'
 import { canEnter, landingPath, type Portal } from '@/shared/lib/portal'
+import { isMiniProgram, relaunchMiniProgramLogin } from '@/shared/miniprogram'
 import { mobileEquivalent, prefersMobile } from '@/shared/routing'
 import { usePref } from '@/shared/stores/pref'
 import { hasValidSession, useSession } from '@/shared/stores/session'
@@ -15,11 +16,19 @@ const pathOf = (request: Request) => {
   return `${u.pathname}${u.search}`
 }
 
+function rejectUnauthenticated(request: Request): never {
+  useSession.getState().clear()
+  if (isMiniProgram()) {
+    relaunchMiniProgramLogin('expired')
+    throw new Response('登录已过期，请返回小程序重新登录', { status: 401 })
+  }
+  throw redirect(loginPath(pathOf(request)))
+}
+
 /** 取当前登录态 (me + 我的企业)，并加载前端系统配置 (失败不阻塞)；未登录或令牌失效时跳登录页 */
 export async function loadSession(request: Request) {
   if (!hasValidSession()) {
-    useSession.getState().clear()
-    throw redirect(loginPath(pathOf(request)))
+    rejectUnauthenticated(request)
   }
   try {
     const [me, companies] = await Promise.all([
@@ -30,8 +39,7 @@ export async function loadSession(request: Request) {
     return { me, companies }
   } catch (e) {
     if (isApiError(e) && e.status === 401) {
-      useSession.getState().clear()
-      throw redirect(loginPath(pathOf(request)))
+      rejectUnauthenticated(request)
     }
     throw e
   }

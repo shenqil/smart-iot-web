@@ -1,6 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { COMPANY_DENIED_CODES, errorText, isApiError, NETWORK_ERROR } from '@/api/errors'
 import { authKeys } from '@/features/auth/keys'
+import { backToMiniProgram, isMiniProgram, relaunchMiniProgramLogin } from '@/shared/miniprogram'
 import { useSession } from '@/stores/session'
 import { currentPath, entryPath, loginPath, navigateTo } from './navigation'
 import { notify } from './notify'
@@ -18,7 +19,9 @@ export function expireSession(message = '登录已过期，请重新登录') {
   const redirect = currentPath()
   useSession.getState().clear()
   notify.warning(message)
-  navigateTo(loginPath(redirect), { replace: true })
+  if (!isMiniProgram() || !relaunchMiniProgramLogin('expired')) {
+    navigateTo(loginPath(redirect), { replace: true })
+  }
   setTimeout(() => queryClient.clear(), 0)
 }
 
@@ -50,8 +53,11 @@ export function handleGlobalError(error: unknown, silent?: boolean) {
       notify.modal()?.warning({
         title: '当前企业不可用',
         content: error.message,
-        okText: '返回首页',
-        onOk: () => navigateTo(entryPath(), { replace: true }),
+        okText: isMiniProgram() ? '返回小程序' : '返回首页',
+        onOk: () => {
+          if (isMiniProgram() && backToMiniProgram()) return
+          navigateTo(entryPath(), { replace: true })
+        },
         afterClose: () => {
           companyDeniedOpen = false
         },

@@ -1,7 +1,8 @@
 import { NavBar, Tabs } from 'antd-mobile'
-import { type ReactNode, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
+import { backToMiniProgram, isMiniProgram } from '@/shared/miniprogram'
 import { Icon } from './Icon'
 
 const positions = new Map<string, number>()
@@ -42,7 +43,14 @@ export function Page({
   const navigate = useNavigate(),
     location = useLocation(),
     cid = useCompanyId(),
-    me = useMe()
+    me = useMe(),
+    embedded = isMiniProgram()
+
+  useEffect(() => {
+    if (embedded && typeof title === 'string' && title) {
+      document.title = title
+    }
+  }, [embedded, title])
   const ref = useRef<HTMLElement>(null),
     content = useRef<HTMLDivElement>(null),
     headerRef = useRef<HTMLElement>(null),
@@ -155,25 +163,38 @@ export function Page({
     }
   }, [key, onScroll])
   const bottomTabs = tabBar === 'bottom' && !!tabs?.length
+  const hasTopTabs = !!tabs?.length && tabBar === 'top'
+  const hasHistory = typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0
+  const showBack = back && (!embedded || hasHistory)
+  const showNavBar = header && (!embedded || showBack || Boolean(titleClick || right))
+  const showChrome = showNavBar || (header && (hasTopTabs || Boolean(tools)))
+
+  const handleBack = () => {
+    if (hasHistory) {
+      navigate(-1)
+      return
+    }
+    if (embedded && backToMiniProgram()) return
+    navigate(`/h5/${cid}/home`)
+  }
+
   return (
-    <div className={`h5-page${header ? '' : ' h5-page-bare'}${bottomTabs ? ' has-bottom-tabs' : ''}`}>
-      {header && (
+    <div className={`h5-page${showChrome ? '' : ' h5-page-bare'}${bottomTabs ? ' has-bottom-tabs' : ''}`}>
+      {showChrome && (
         <header className="h5-chrome" ref={headerRef}>
-          <NavBar
-            back={back ? undefined : null}
-            onBack={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/h5/${cid}/home`))}
-            right={right}
-          >
-            {titleClick ? (
-              <button type="button" className="h5-title h5-title-switch" onClick={titleClick}>
-                {title}
-                <Icon name="caret" size={14} />
-              </button>
-            ) : (
-              <span className="h5-title">{title}</span>
-            )}
-          </NavBar>
-          {!!tabs?.length && tabBar === 'top' && (
+          {showNavBar && (
+            <NavBar back={showBack ? undefined : null} onBack={handleBack} right={right}>
+              {titleClick ? (
+                <button type="button" className="h5-title h5-title-switch" onClick={titleClick}>
+                  {title}
+                  <Icon name="caret" size={14} />
+                </button>
+              ) : (
+                <span className="h5-title">{title}</span>
+              )}
+            </NavBar>
+          )}
+          {hasTopTabs && (
             <Tabs activeKey={tab} onChange={onTab}>
               {tabs.map((t) => (
                 <Tabs.Tab

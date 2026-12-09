@@ -3,9 +3,16 @@ import { MobileNotFound, MobileRouteError } from '@/h5/components/MobileRouteErr
 import { FullPageSpinner } from '@/shared/components/FullPageSpinner'
 import { companyGuard, mobileLandingLoader, mobileLoginLoader, rootLoader } from '@/shared/guards'
 import { registerNavigate } from '@/shared/navigation'
+import { h5HandoffLoader } from './handoff'
 
 /** H5 移动端路由总表：仅包含 H5 移动工作台业务页面与身份鉴权 */
 export const router = createBrowserRouter([
+  {
+    path: '/h5/handoff',
+    loader: h5HandoffLoader,
+    HydrateFallback: FullPageSpinner,
+    errorElement: <MobileRouteError />,
+  },
   {
     path: '/h5/login',
     loader: mobileLoginLoader,

@@ -3,6 +3,7 @@ import { TabBar } from 'antd-mobile'
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
+import { isMiniProgram } from '@/shared/miniprogram'
 import { Icon, OfflineBanner } from '../ui'
 import '../styles/h5.css'
 import { rememberTabScroll, tabScrollTarget } from './tabScroll'
@@ -14,14 +15,16 @@ export default function MobileLayout() {
   const cid = useCompanyId(),
     location = useLocation(),
     navigate = useNavigate(),
-    outlet = useOutlet()
+    outlet = useOutlet(),
+    embedded = isMiniProgram()
 
   useEffect(() => {
     resetCompanyCache('app', cid)
   }, [cid])
 
   const page = location.pathname.split('/').at(-1) ?? 'home'
-  const isRootTab = ROOT_TABS.includes(page as RootTab) && !new URLSearchParams(location.search).has('deviceId')
+  const isRootTab =
+    !embedded && ROOT_TABS.includes(page as RootTab) && !new URLSearchParams(location.search).has('deviceId')
 
   // 保活各 Tab 视图节点 (DOM 与查询常驻)
   const tabsRef = useRef<Partial<Record<RootTab, ReactNode>>>({})

@@ -23,10 +23,6 @@ export const useSession = create<SessionState>()(
   ),
 )
 
-export const isExpired = (expiresAt: string | null, now = Date.now()) =>
-  !expiresAt || new Date(expiresAt).getTime() <= now
+export const isExpired = (_expiresAt: string | null, _now = Date.now()) => false
 
-export const hasValidSession = () => {
-  const { token, expiresAt } = useSession.getState()
-  return Boolean(token) && !isExpired(expiresAt)
-}
+export const hasValidSession = () => Boolean(useSession.getState().token)

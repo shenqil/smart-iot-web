@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { api, unwrap } from '@/api/client'
 import { loginPath, navigateTo } from '@/app/navigation'
 import { queryClient } from '@/app/queryClient'
+import { isMiniProgram, relaunchMiniProgramLogin } from '@/shared/miniprogram'
 import { useSession } from '@/stores/session'
 import { authKeys } from './authKeys'
 
@@ -42,7 +43,9 @@ export function logout(): Promise<void> {
       }
     }
     useSession.getState().clear()
-    navigateTo(loginPath(), { replace: true })
+    if (!isMiniProgram() || !relaunchMiniProgramLogin('unauthorized')) {
+      navigateTo(loginPath(), { replace: true })
+    }
     // 等登录页渲染后再清缓存，避免仍挂载的页面因缓存清空重新请求
     setTimeout(() => queryClient.clear(), 0)
   })().finally(() => {

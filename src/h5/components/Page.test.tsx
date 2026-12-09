@@ -1,11 +1,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { clearMiniProgramEmbed, markMiniProgramEmbed } from '@/shared/miniprogram'
 import { Page } from './Page'
 
 vi.mock('@/hooks/session', () => ({ useCompanyId: () => 3, useMe: () => ({ id: 1 }) }))
 afterEach(() => {
   cleanup()
+  clearMiniProgramEmbed()
   vi.unstubAllGlobals()
 })
 describe('页面外壳', () => {
@@ -60,5 +62,35 @@ describe('页面外壳', () => {
     resize?.()
     expect(current.scrollTop).toBe(320)
     expect(current.style.getPropertyValue('--collapse')).toBe('1')
+  })
+
+  it('小程序内嵌模式下隐藏普通二级页顶栏并同步页面标题', () => {
+    markMiniProgramEmbed()
+    window.history.replaceState({ idx: 0 }, '', '/h5/3/operations')
+    const { container } = render(
+      <MemoryRouter initialEntries={['/h5/3/operations']}>
+        <Page title="操作记录">
+          <p>记录内容</p>
+        </Page>
+      </MemoryRouter>,
+    )
+    expect(container.querySelector('.adm-nav-bar')).not.toBeInTheDocument()
+    expect(document.title).toBe('操作记录')
+    expect(screen.getByRole('main')).toHaveTextContent('记录内容')
+  })
+
+  it('小程序内嵌模式下存在站内历史时保留返回按钮', () => {
+    markMiniProgramEmbed()
+    window.history.replaceState({ idx: 1 }, '', '/h5/3/profile')
+    const { container } = render(
+      <MemoryRouter initialEntries={['/h5/3/me', '/h5/3/profile']} initialIndex={1}>
+        <Page title="个人资料">
+          <p>资料表单</p>
+        </Page>
+      </MemoryRouter>,
+    )
+    expect(container.querySelector('.adm-nav-bar')).toBeInTheDocument()
+    expect(container.querySelector('.adm-nav-bar-back')).toBeInTheDocument()
+    window.history.replaceState(null, '', '/')
   })
 })

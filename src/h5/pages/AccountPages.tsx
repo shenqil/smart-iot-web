@@ -17,6 +17,7 @@ import { useCompanyId, useCurrentCompany, useMe, useMyCompanies } from '@/hooks/
 import { companyDenyReason, type MyCompany } from '@/lib/portal'
 import { isValidLngLat } from '@/lib/tianditu'
 import { dayjs, fmtDate, fmtDateTime } from '@/lib/time'
+import { backToMiniProgram, isMiniProgram } from '@/shared/miniprogram'
 import { useSession } from '@/stores/session'
 import { appCompanyQuery, manageableCompanyQuery, mobileDeviceQuery } from '../api'
 import { SitePreview } from '../components/SiteCard'
@@ -65,6 +66,7 @@ function Me() {
     qc = useQueryClient(),
     navigate = useNavigate(),
     [switching, setSwitching] = useState(false),
+    embedded = isMiniProgram(),
     entry = useMobilePreferences((s) => s.entries[preferenceKey(me.id, cid)]),
     base = `/h5/${cid}`,
     ordered = [...companies].sort((a, b) => Number(b.companyId === cid) - Number(a.companyId === cid)),
@@ -87,9 +89,11 @@ function Me() {
           <Link className="h5-me-icon-button" to={`${base}/profile`} aria-label="编辑资料">
             <Icon name="edit" size={20} />
           </Link>
-          <Link className="h5-me-icon-button" to={`${base}/password`} aria-label="修改密码">
-            <Icon name="lock" size={20} />
-          </Link>
+          {!embedded && (
+            <Link className="h5-me-icon-button" to={`${base}/password`} aria-label="修改密码">
+              <Icon name="lock" size={20} />
+            </Link>
+          )}
         </div>
       </section>
       <Card className="h5-me-company-card">
@@ -161,16 +165,18 @@ function Me() {
           </Link>
         </nav>
       </Card>
-      <Button
-        block
-        color="danger"
-        fill="none"
-        onClick={async () => {
-          if (await Dialog.confirm({ title: '退出登录', content: '确认退出当前账号？' })) await logout()
-        }}
-      >
-        退出登录
-      </Button>
+      {!embedded && (
+        <Button
+          block
+          color="danger"
+          fill="none"
+          onClick={async () => {
+            if (await Dialog.confirm({ title: '退出登录', content: '确认退出当前账号？' })) await logout()
+          }}
+        >
+          退出登录
+        </Button>
+      )}
       <Sheet title="切换企业" visible={switching} close={() => setSwitching(false)}>
         <div className="h5-company-options">
           {ordered.map((c) => {
@@ -352,6 +358,23 @@ function Password() {
     [form] = Form.useForm(),
     [busy, setBusy] = useState(false),
     lock = useRef(false)
+  if (isMiniProgram()) {
+    return (
+      <Page title="修改密码">
+        <Card>
+          <Empty title="暂不支持在此修改密码">请返回小程序管理您的账号安全设置</Empty>
+          <Button
+            block
+            onClick={() => {
+              backToMiniProgram()
+            }}
+          >
+            返回小程序
+          </Button>
+        </Card>
+      </Page>
+    )
+  }
   return (
     <Page title="修改密码">
       <Card>

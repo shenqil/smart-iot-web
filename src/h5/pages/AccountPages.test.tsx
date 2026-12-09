@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { clearMiniProgramEmbed, markMiniProgramEmbed } from '@/shared/miniprogram'
 import AccountPages from './AccountPages'
 
 const resetCompanyCache = vi.fn()
@@ -65,6 +66,7 @@ vi.mock('@/hooks/session', () => ({
 
 afterEach(() => {
   cleanup()
+  clearMiniProgramEmbed()
   resetCompanyCache.mockClear()
 })
 
@@ -111,5 +113,26 @@ describe('H5 我的', () => {
     setup()
     await user.click(screen.getByRole('link', { name: /武汉某某科技公司/ }))
     expect(await screen.findByText('企业资料页')).toBeInTheDocument()
+  })
+
+  it('小程序内嵌模式隐藏修改密码和退出登录，且禁止直接访问改密页', () => {
+    markMiniProgramEmbed()
+    setup()
+    expect(screen.queryByRole('link', { name: '修改密码' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '退出登录' })).not.toBeInTheDocument()
+
+    cleanup()
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/h5/1/password']}>
+          <Routes>
+            <Route path="/h5/:companyId/password" element={<AccountPages />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(screen.getByText('暂不支持在此修改密码')).toBeInTheDocument()
+    expect(screen.queryByLabelText('当前密码')).not.toBeInTheDocument()
   })
 })
