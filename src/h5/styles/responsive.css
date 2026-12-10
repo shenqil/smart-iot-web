@@ -13,11 +13,11 @@
     padding-right: 22px;
   }
   .h5-distribution {
-    gap: 40px;
+    gap: 20px;
   }
   .h5-type-ring {
-    width: 160px;
-    height: 160px;
+    width: 144px;
+    height: 144px;
   }
 }
 @media (max-width: 360px) {
@@ -51,9 +51,16 @@
     gap: 12px;
   }
   .h5-type-ring {
-    width: 104px;
-    height: 104px;
+    width: 108px;
+    height: 108px;
     padding: 11px;
+  }
+  .h5-type-legend {
+    gap: 6px;
+  }
+  .h5-type-legend > a {
+    gap: 5px;
+    padding: 6px 8px;
   }
   .h5-ring {
     width: 88px;

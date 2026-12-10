@@ -18,17 +18,18 @@ vi.mock('@/hooks/session', () => ({
   }),
   useMyCompanies: () => [{ name: '智慧农业', companyId: 3, accessible: true }],
 }))
+let mockSummary = {
+  deviceCount: 100,
+  siteCount: 4,
+  deviceTypes: [
+    { deviceTypeId: 1, count: 60 },
+    { deviceTypeId: 2, count: 40 },
+  ],
+}
 vi.mock('@shared/api/device', () => ({
   appDeviceSummaryQuery: () => ({
     queryKey: ['stats'],
-    queryFn: async () => ({
-      deviceCount: 100,
-      siteCount: 4,
-      deviceTypes: [
-        { deviceTypeId: 1, count: 60 },
-        { deviceTypeId: 2, count: 40 },
-      ],
-    }),
+    queryFn: async () => mockSummary,
   }),
 }))
 vi.mock('@shared/api/site', () => ({ appSitesQuery: () => ({ queryKey: ['sites'], queryFn: async () => [] }) }))
@@ -43,6 +44,14 @@ vi.mock('@shared/api/dict', () => ({
 }))
 afterEach(() => {
   cleanup()
+  mockSummary = {
+    deviceCount: 100,
+    siteCount: 4,
+    deviceTypes: [
+      { deviceTypeId: 1, count: 60 },
+      { deviceTypeId: 2, count: 40 },
+    ],
+  }
   mockTypeName = (id: number) => (id === 1 ? '气象站' : '土壤站')
 })
 function setup() {
@@ -70,5 +79,19 @@ describe('H5 首页', () => {
     expect(screen.getByText('气象站').closest('a')?.querySelector('i')).toHaveStyle({
       backgroundColor: deviceTypeColor(1),
     })
+  })
+
+  it('设备类型超过 5 种时全部直接展示，不折叠', async () => {
+    mockSummary = {
+      deviceCount: 70,
+      siteCount: 4,
+      deviceTypes: [1, 2, 3, 4, 5, 6, 7].map((id) => ({ deviceTypeId: id, count: 10 })),
+    }
+    mockTypeName = (id: number) => `类型${id}`
+    setup()
+    for (let id = 1; id <= 7; id += 1) {
+      expect(await screen.findByText(`类型${id}`)).toBeInTheDocument()
+    }
+    expect(screen.queryByText(/另外 \d+ 种类型/)).not.toBeInTheDocument()
   })
 })

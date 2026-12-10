@@ -113,13 +113,14 @@
 
 .h5-distribution {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
 
 .h5-type-ring {
-  width: 132px;
-  height: 132px;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
   padding: 13px;
   flex-shrink: 0;
@@ -133,75 +134,76 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .h5-type-ring strong {
-  font-size: 29px;
+  font-size: 28px;
   letter-spacing: -0.05em;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .h5-type-ring small {
-  font-size: 9px;
+  font-size: 10px;
   color: #81928d;
 }
 
 .h5-type-legend {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.h5-type-legend i,
-.h5-type-more a i {
-  width: 6px;
-  height: 6px;
+.h5-type-legend.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.h5-type-legend > a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #f7faf6;
+  border: 1px solid #e6efe4;
+  font-size: 12px;
+  color: var(--h5-text);
+}
+
+.h5-type-legend > a:active {
+  background: #edf5ea;
+}
+
+.h5-type-legend i {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: none;
 }
 
-.h5-type-legend span,
-.h5-type-more a span {
+.h5-type-legend span {
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.h5-type-legend b {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .h5-type-legend small {
-  width: 30px;
+  flex: none;
+  min-width: 28px;
   color: var(--h5-muted);
   text-align: right;
-  font-size: 10px;
-}
-
-.h5-type-more {
-  --border-top: 0;
-  --border-bottom: 0;
-  --border-inner: 0;
-}
-
-.h5-type-more a {
-  color: var(--h5-text);
-}
-
-.h5-type-more .adm-list-item,
-.h5-type-more .adm-list-item-content,
-.h5-type-more .adm-collapse-panel-content {
-  padding: 0;
-}
-
-.h5-type-more .adm-list-item-content-main {
   font-size: 11px;
-  padding: 8px 0;
-  color: var(--h5-primary);
-}
-
-.h5-type-legend > a,
-.h5-type-legend .adm-collapse-panel-content a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 34px;
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }

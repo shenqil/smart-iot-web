@@ -1,4 +1,4 @@
-import { Collapse, Grid } from 'antd-mobile'
+import { Grid } from 'antd-mobile'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 export function StatRing({ value, label, color = '#0f766e' }: { value: number | null; label: string; color?: string }) {
@@ -67,16 +67,7 @@ export function DistributionChart({
           <small>设备总数 / 台</small>
         </div>
       </div>
-      <div className="h5-type-legend">
-        {items.slice(0, 5).map(row)}
-        {items.length > 5 && (
-          <Collapse className="h5-type-more">
-            <Collapse.Panel key="types" title={`另外 ${items.length - 5} 种类型`}>
-              {items.slice(5).map(row)}
-            </Collapse.Panel>
-          </Collapse>
-        )}
-      </div>
+      <div className={items.length === 1 ? 'h5-type-legend is-single' : 'h5-type-legend'}>{items.map(row)}</div>
     </div>
   )
 }

@@ -8,7 +8,7 @@ import {
 } from '@shared/api/alarm'
 import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Checkbox, TextArea } from 'antd-mobile'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
@@ -50,9 +50,13 @@ function fmtAlarmTime(v: string | null | undefined) {
   return t.format('YYYY-MM-DD HH:mm')
 }
 
-function alarmListFilters(params: URLSearchParams): Omit<AlarmQuery, 'cursor'> {
-  const processedRaw = params.get('processed') ?? ''
-  const processed = ['true', 'all'].includes(processedRaw) ? processedRaw : 'false'
+type ProcessedTab = 'false' | 'true' | 'all'
+
+function parseProcessedTab(raw: string | null): ProcessedTab {
+  return raw === 'true' || raw === 'all' ? raw : 'false'
+}
+
+function alarmListFilters(params: URLSearchParams, processed: ProcessedTab): Omit<AlarmQuery, 'cursor'> {
   const level = Number(params.get('level'))
   const type = params.get('type')
   const siteId = positiveId(params.get('siteId'))
@@ -65,7 +69,7 @@ function alarmListFilters(params: URLSearchParams): Omit<AlarmQuery, 'cursor'> {
     ...(deviceId ? { deviceId } : {}),
     ...(level >= 1 && level <= 4 ? { level } : {}),
     ...(type && type in TYPES ? { type: type as AlarmQuery['type'] } : {}),
-    ...(processed === 'all' ? {} : { processed: processed as 'true' | 'false' }),
+    ...(processed === 'all' ? {} : { processed }),
     ...(keyword ? { keyword } : {}),
     ...(start ? { start } : {}),
     ...(end ? { end } : {}),
@@ -143,10 +147,14 @@ function AlarmRow({
 }
 function AlarmList() {
   const cid = useCompanyId(),
+    qc = useQueryClient(),
     location = useLocation(),
     isTabActive = location.pathname.endsWith('/alarms'),
     { params, patch } = useUrlFilters(),
-    processed = ['true', 'all'].includes(params.get('processed') ?? '') ? (params.get('processed') ?? 'false') : 'false'
+    [processed, setProcessed] = useState<ProcessedTab>('false')
+  useEffect(() => {
+    if (!isTabActive) setProcessed('false')
+  }, [isTabActive])
   const sites = useQuery(appSitesQuery(cid)),
     [filter, setFilter] = useState(false),
     [multi, setMulti] = useState(false),
@@ -157,8 +165,9 @@ function AlarmList() {
   const listKey = new URLSearchParams(params)
   listKey.delete('cursor')
   listKey.delete('page')
-  const filterKey = listKey.toString()
-  const liveFilters = alarmListFilters(params)
+  listKey.delete('processed')
+  const filterKey = `${processed}|${listKey.toString()}`
+  const liveFilters = alarmListFilters(params, processed)
   const filtersRef = useRef(liveFilters)
   if (isTabActive) filtersRef.current = liveFilters
   const filters = isTabActive ? liveFilters : filtersRef.current
@@ -220,7 +229,12 @@ function AlarmList() {
         { key: 'all', title: '全部' },
       ]}
       tab={processed}
-      onTab={(v) => patch({ processed: v })}
+      onTab={(v) => {
+        const next = parseProcessedTab(v)
+        if (next === processed) return
+        qc.removeQueries({ queryKey: ['app', cid, 'alarms', 'mobile-list'] })
+        setProcessed(next)
+      }}
       tools={
         <div className="h5-chrome-tools">
           <SearchFilterBar
