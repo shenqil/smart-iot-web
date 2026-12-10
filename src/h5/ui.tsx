@@ -17,5 +17,5 @@ export {
   SectionHeading,
   StatusTag,
 } from './components/primitives'
-export { Choice, FilterOptions, Sheet } from './components/selection'
+export { Choice, FilterOptions, SearchFilterBar, Sheet } from './components/selection'
 export { useVisible } from './hooks/useVisible'

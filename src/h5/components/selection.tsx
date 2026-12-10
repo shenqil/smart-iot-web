@@ -1,6 +1,7 @@
-import { Button, List, Picker, Popup } from 'antd-mobile'
+import { Button, List, Picker, Popup, SearchBar } from 'antd-mobile'
 import { type ReactNode, useId, useState } from 'react'
 import { mobileContainer } from './feedback'
+import { Icon } from './Icon'
 export function Sheet({
   title,
   visible,
@@ -8,6 +9,7 @@ export function Sheet({
   children,
   footer,
   dismissible = true,
+  className,
 }: {
   title: string
   visible: boolean
@@ -15,6 +17,7 @@ export function Sheet({
   children: ReactNode
   footer?: ReactNode
   dismissible?: boolean
+  className?: string
 }) {
   const id = useId()
   return (
@@ -28,7 +31,7 @@ export function Sheet({
         if (dismissible) close()
       }}
       destroyOnClose
-      bodyClassName="h5-sheet"
+      bodyClassName={className ? `h5-sheet ${className}` : 'h5-sheet'}
     >
       <div className="h5-sheet-header">
         <h2 id={id}>{title}</h2>
@@ -75,6 +78,38 @@ export function FilterOptions({
         ))}
       </div>
     </fieldset>
+  )
+}
+
+export function SearchFilterBar({
+  value,
+  onChange,
+  placeholder,
+  onFilter,
+  filterLabel = '筛选',
+  filterActive = false,
+}: {
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  onFilter?: () => void
+  filterLabel?: string
+  filterActive?: boolean
+}) {
+  return (
+    <div className="h5-search-row">
+      <SearchBar value={value} onChange={onChange} placeholder={placeholder} />
+      {onFilter && (
+        <button
+          type="button"
+          className={`h5-icon-button h5-search-filter-btn${filterActive ? ' is-active' : ''}`}
+          aria-label={filterLabel}
+          onClick={onFilter}
+        >
+          <Icon name="filter" size={20} />
+        </button>
+      )}
+    </div>
   )
 }
 

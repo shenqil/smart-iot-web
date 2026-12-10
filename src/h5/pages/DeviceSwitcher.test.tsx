@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -23,23 +23,33 @@ afterEach(() => {
   listDevices.mockReset()
 })
 
-function renderSwitcher() {
+function renderSwitcher(siteId?: number) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
       <MemoryRouter>{children}</MemoryRouter>
     </QueryClientProvider>
   )
-  return render(<DeviceSwitcher open close={() => {}} currentId={1} />, { wrapper })
+  return render(<DeviceSwitcher open close={() => {}} currentId={1} siteId={siteId} />, { wrapper })
 }
 
 describe('切换设备', () => {
-  it('没有园区时显示空状态，不转圈', async () => {
+  it('没有园区时仍可查询并列出企业全部设备', async () => {
     loadSites.mockResolvedValue([])
+    listDevices.mockResolvedValue({
+      records: [{ id: 9, name: '未分组水泵', deviceSn: 'U009', deviceTypeId: 1, online: true }],
+      page: 1,
+      pageSize: 20,
+      totalCount: 1,
+    })
     renderSwitcher()
-    expect(await screen.findByText('没有园区')).toBeInTheDocument()
-    expect(screen.queryByRole('status', { name: '加载中' })).not.toBeInTheDocument()
-    expect(listDevices).not.toHaveBeenCalled()
+    expect(await screen.findByText('未分组水泵')).toBeInTheDocument()
+    expect(screen.queryByRole('tablist', { name: '园区' })).not.toBeInTheDocument()
+    expect(listDevices).toHaveBeenCalledWith(
+      1,
+      { siteId: undefined, keyword: undefined, page: 1, pageSize: 20 },
+      expect.anything(),
+    )
   })
 
   it('园区加载失败时可以重试', async () => {
@@ -48,5 +58,45 @@ describe('切换设备', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('园区加载失败')
     expect(screen.queryByRole('status', { name: '加载中' })).not.toBeInTheDocument()
     expect(listDevices).not.toHaveBeenCalled()
+  })
+
+  it('左侧切换园区时联动右侧搜索框占位、统计与设备列表', async () => {
+    loadSites.mockResolvedValue([
+      { id: 10, name: '东区' },
+      { id: 20, name: '西区' },
+    ])
+    listDevices.mockImplementation(async (_cid, query) => {
+      if (query.siteId === 20) {
+        return {
+          records: [{ id: 2, name: '西区水泵', deviceSn: 'W001', deviceTypeId: 1, online: true }],
+          page: 1,
+          pageSize: 20,
+          totalCount: 1,
+        }
+      }
+      return {
+        records: [{ id: 1, name: '东区水泵', deviceSn: 'E001', deviceTypeId: 1, online: true }],
+        page: 1,
+        pageSize: 20,
+        totalCount: 1,
+      }
+    })
+
+    renderSwitcher(10)
+    expect(await screen.findByText('东区水泵')).toBeInTheDocument()
+    const input = screen.getByPlaceholderText('搜索「东区」设备')
+    fireEvent.change(input, { target: { value: 'E001' } })
+    expect(input).toHaveValue('E001')
+
+    fireEvent.click(screen.getByRole('tab', { name: '西区' }))
+    expect(await screen.findByText('西区水泵')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('搜索「西区」设备')).toHaveValue('')
+    await waitFor(() => {
+      expect(listDevices).toHaveBeenCalledWith(
+        1,
+        { siteId: 20, keyword: undefined, page: 1, pageSize: 20 },
+        expect.anything(),
+      )
+    })
   })
 })

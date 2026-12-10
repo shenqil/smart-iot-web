@@ -79,18 +79,25 @@ describe('页面外壳', () => {
     expect(screen.getByRole('main')).toHaveTextContent('记录内容')
   })
 
-  it('小程序内嵌模式下存在站内历史时保留返回按钮', () => {
+  it('小程序内嵌模式下存在站内历史、右侧按钮或可点击标题时也统一隐藏顶栏', () => {
     markMiniProgramEmbed()
     window.history.replaceState({ idx: 1 }, '', '/h5/3/profile')
     const { container } = render(
       <MemoryRouter initialEntries={['/h5/3/me', '/h5/3/profile']} initialIndex={1}>
-        <Page title="个人资料">
+        <Page
+          title={<span>自定义标题</span>}
+          pageTitle="设备详情"
+          titleClick={() => {}}
+          right={<button type="button">操作</button>}
+          tools={<div className="h5-chrome-tools">搜索栏</div>}
+        >
           <p>资料表单</p>
         </Page>
       </MemoryRouter>,
     )
-    expect(container.querySelector('.adm-nav-bar')).toBeInTheDocument()
-    expect(container.querySelector('.adm-nav-bar-back')).toBeInTheDocument()
+    expect(container.querySelector('.adm-nav-bar')).not.toBeInTheDocument()
+    expect(container.querySelector('.h5-chrome-tools')).toHaveTextContent('搜索栏')
+    expect(document.title).toBe('设备详情')
     window.history.replaceState(null, '', '/')
   })
 })

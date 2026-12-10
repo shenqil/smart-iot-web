@@ -28,6 +28,13 @@
     padding-left: 10px;
     padding-right: 10px;
   }
+  .h5-device-actions .h5-icon-button {
+    width: 34px;
+    height: 34px;
+  }
+  .h5-switch-sites {
+    width: 96px;
+  }
   .h5-card {
     border-radius: 16px;
   }

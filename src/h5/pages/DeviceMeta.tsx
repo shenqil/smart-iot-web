@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon'
 
@@ -9,40 +10,49 @@ export function deviceUseLabel(status: string | undefined) {
   return ''
 }
 
-/** 顶栏已经放了设备名和在线状态。序列号固定在顶栏下方，告警、记录、关注和详情放在同一行。 */
+/** 顶栏展示设备名与 SN；吸顶操作栏左侧展示在线与异常状态，右侧统一排布功能图标与切换入口。 */
 export function DeviceMeta({
-  siteName,
-  deviceSn,
+  online,
   status,
   favorite,
   onFavorite,
   detailTo,
   alarmsTo,
   recordsTo,
+  extraAction,
+  onSwitch,
 }: {
-  siteName?: string
-  deviceSn: string
+  online?: boolean
   status?: string
   favorite: boolean
   onFavorite: () => void
   detailTo: string
   alarmsTo: string
   recordsTo: string
+  extraAction?: ReactNode
+  onSwitch?: () => void
 }) {
-  const use = deviceUseLabel(status)
-  const note = [siteName, use].filter(Boolean).join(' · ')
+  const known = online !== undefined
+  const onlineLabel = !known ? '未知' : online ? '在线' : '离线'
+  const onlineIcon = !known ? 'unknown' : online ? 'online' : 'offline'
+  const abnormalUse = status === 'inactive' || status === 'fault' ? deviceUseLabel(status) : ''
   return (
     <div className="h5-device-meta">
-      <p>
-        <span className="h5-device-sn">SN {deviceSn}</span>
-        {note && <span className="h5-device-sn-note">{note}</span>}
-      </p>
+      <div className="h5-device-status-group">
+        <span className={`h5-device-online${online ? ' is-on' : ''}${known ? '' : ' is-unknown'}`}>
+          <Icon name={onlineIcon} size={14} />
+          <span>{onlineLabel}</span>
+        </span>
+        {abnormalUse && (
+          <span className={`h5-device-use-tag${status === 'fault' ? ' is-fault' : ''}`}>{abnormalUse}</span>
+        )}
+      </div>
       <div className="h5-device-actions">
         <Link to={alarmsTo} className="h5-icon-button" aria-label="告警">
-          <Icon name="alarms" size={20} />
+          <Icon name="alarms" size={19} />
         </Link>
         <Link to={recordsTo} className="h5-icon-button" aria-label="记录">
-          <Icon name="record" size={20} />
+          <Icon name="record" size={19} />
         </Link>
         <button
           type="button"
@@ -51,11 +61,20 @@ export function DeviceMeta({
           aria-label={favorite ? '已关注' : '关注'}
           onClick={onFavorite}
         >
-          <Icon name={favorite ? 'starFill' : 'star'} size={20} />
+          <Icon name={favorite ? 'starFill' : 'star'} size={19} />
         </button>
         <Link to={detailTo} className="h5-icon-button" aria-label="详情">
-          <Icon name="detail" size={20} />
+          <Icon name="detail" size={19} />
         </Link>
+        {extraAction}
+        {onSwitch && (
+          <>
+            <span className="h5-device-actions-divider" aria-hidden="true" />
+            <button type="button" className="h5-icon-button" aria-label="切换设备" onClick={onSwitch}>
+              <Icon name="switch" size={19} />
+            </button>
+          </>
+        )}
       </div>
     </div>
   )

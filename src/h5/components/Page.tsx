@@ -13,6 +13,7 @@ const remember = (key: string, value: number) => {
 }
 export function Page({
   title,
+  pageTitle,
   children,
   tabs,
   tab,
@@ -26,6 +27,8 @@ export function Page({
   tools,
 }: {
   title: ReactNode
+  /** 标题为自定义节点时，用于小程序同步原生导航栏标题与无障碍标签。 */
+  pageTitle?: string
   children: ReactNode
   tabs?: { key: string; title: string; icon?: string }[]
   tab?: string
@@ -44,17 +47,51 @@ export function Page({
     location = useLocation(),
     cid = useCompanyId(),
     me = useMe(),
-    embedded = isMiniProgram()
+    embedded = isMiniProgram(),
+    documentTitle = pageTitle ?? (typeof title === 'string' ? title : '')
 
   useEffect(() => {
-    if (embedded && typeof title === 'string' && title) {
-      document.title = title
+    if (embedded && documentTitle) {
+      document.title = documentTitle
     }
-  }, [embedded, title])
+  }, [embedded, documentTitle])
   const ref = useRef<HTMLElement>(null),
     content = useRef<HTMLDivElement>(null),
     headerRef = useRef<HTMLElement>(null),
     key = `${me.id}:${cid}:${location.pathname}${location.search}`
+  const bottomTabs = tabBar === 'bottom' && !!tabs?.length
+  const hasTopTabs = !!tabs?.length && tabBar === 'top'
+  const hasHistory = typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0
+  const showBack = back && !embedded
+  const showNavBar = header && !embedded
+  const showChrome = showNavBar || (header && (hasTopTabs || Boolean(tools)))
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const syncChrome = () => {
+      const page = el.closest('.h5-page')
+      const height = showChrome ? (headerRef.current?.offsetHeight ?? 0) : 0
+      if (page instanceof HTMLElement) {
+        if (height > 0) page.style.setProperty('--h5-chrome-offset', `${height}px`)
+        else page.style.removeProperty('--h5-chrome-offset')
+      }
+    }
+    syncChrome()
+    const observer =
+      typeof ResizeObserver === 'undefined' || !headerRef.current
+        ? null
+        : new ResizeObserver(() => {
+            syncChrome()
+          })
+    if (headerRef.current) observer?.observe(headerRef.current)
+    window.visualViewport?.addEventListener('resize', syncChrome)
+    return () => {
+      observer?.disconnect()
+      window.visualViewport?.removeEventListener('resize', syncChrome)
+    }
+  }, [showChrome])
+
   useLayoutEffect(() => {
     const el = ref.current,
       body = content.current
@@ -111,25 +148,15 @@ export function Page({
       last = getScrollY()
     }
 
-    const syncChrome = () => {
-      const page = el.closest('.h5-page')
-      const height = headerRef.current?.offsetHeight ?? 0
-      if (page instanceof HTMLElement && height > 0) page.style.setProperty('--h5-chrome-offset', `${height}px`)
-    }
     restore()
-    syncChrome()
     const observer =
       typeof ResizeObserver === 'undefined'
         ? null
         : new ResizeObserver(() => {
-            syncChrome()
             restore()
           })
     observer?.observe(body)
-    if (headerRef.current) observer?.observe(headerRef.current)
 
-    const onViewport = () => syncChrome()
-    window.visualViewport?.addEventListener('resize', onViewport)
     window.addEventListener('scroll', record, { passive: true })
     el.addEventListener('scroll', record)
     window.addEventListener('wheel', takeOver, { passive: true })
@@ -147,7 +174,6 @@ export function Page({
       remember(key, last)
       if (rafId) cancelAnimationFrame(rafId)
       observer?.disconnect()
-      window.visualViewport?.removeEventListener('resize', onViewport)
       window.removeEventListener('scroll', record)
       el.removeEventListener('scroll', record)
       window.removeEventListener('wheel', takeOver)
@@ -162,12 +188,6 @@ export function Page({
       el.removeEventListener('keydown', takeOver)
     }
   }, [key, onScroll])
-  const bottomTabs = tabBar === 'bottom' && !!tabs?.length
-  const hasTopTabs = !!tabs?.length && tabBar === 'top'
-  const hasHistory = typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0
-  const showBack = back && (!embedded || hasHistory)
-  const showNavBar = header && (!embedded || showBack || Boolean(titleClick || right))
-  const showChrome = showNavBar || (header && (hasTopTabs || Boolean(tools)))
 
   const handleBack = () => {
     if (hasHistory) {
@@ -219,7 +239,7 @@ export function Page({
       <main
         className="h5-scroll"
         ref={ref}
-        aria-label={typeof title === 'string' ? title : '页面内容'}
+        aria-label={documentTitle || '页面内容'}
         onScroll={(e) => onScroll?.(e.currentTarget)}
       >
         <div className="h5-content" ref={content}>

@@ -1,6 +1,5 @@
 import { useDeviceTypes } from '@shared/api/dict'
 import { relayLinksKey } from '@shared/api/relay'
-import { appSitesQuery } from '@shared/api/site'
 import { byChannel, isVideoDeviceType, readSensor } from '@shared/telemetry/lib/realtime'
 import { realtimeQuery } from '@shared/telemetry/realtime/api'
 import { useReadingTrail } from '@shared/telemetry/realtime/useReadingTrail'
@@ -11,7 +10,7 @@ import { useSearchParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { useNow } from '@/hooks/useNow'
 import { mobileDeviceQuery } from '../api'
-import { DeviceStatus, deviceOnline } from '../components/DeviceStatus'
+import { deviceOnline } from '../components/DeviceStatus'
 import { positiveId } from '../filters'
 import { preferenceKey, useMobilePreferences } from '../preferences'
 import { Empty, Failure, Loading, LocalErrorBoundary, Notice, Page, useVisible } from '../ui'
@@ -35,8 +34,7 @@ export default function DevicePage({ id }: { id: number }) {
     visible = useVisible(),
     device = useQuery({ ...mobileDeviceQuery(cid, id, siteId), enabled: visible, refetchInterval: 30_000 }),
     d = device.data
-  const sites = useQuery(appSitesQuery(cid)),
-    types = useDeviceTypes(),
+  const types = useDeviceTypes(),
     [switching, setSwitching] = useState(false),
     [filterAction, setFilterAction] = useState<ReactNode>(null)
   const isVideo = isVideoDeviceType(types.nameOf(d?.deviceTypeId))
@@ -92,28 +90,23 @@ export default function DevicePage({ id }: { id: number }) {
     await Promise.all(jobs)
     setRefreshTick((tick) => tick + 1)
   }
+  const pageTitle = d ? `${d.name} (${d.deviceSn})` : '设备'
   return (
     <Page
-      title={
-        <>
-          <span className="h5-title-label">{d?.name ?? '设备'}</span>
-          <DeviceStatus online={online} />
-        </>
-      }
-      titleClick={() => setSwitching(true)}
-      right={active === 'history' || active === 'comparison' ? filterAction : undefined}
+      title={pageTitle}
       tools={
         d ? (
           <div className="h5-chrome-tools">
             <DeviceMeta
-              siteName={siteId ? (sites.data?.find((site) => site.id === siteId)?.name ?? '当前园区') : undefined}
-              deviceSn={d.deviceSn}
+              online={online}
               status={d.status}
               favorite={!!fav}
               onFavorite={toggleFavorite}
               detailTo={detailTo}
               alarmsTo={`${base}/alarms?deviceId=${id}${scope}`}
               recordsTo={`${base}/operations?deviceId=${id}${scope}`}
+              extraAction={active === 'history' || active === 'comparison' ? filterAction : undefined}
+              onSwitch={() => setSwitching(true)}
             />
           </div>
         ) : undefined

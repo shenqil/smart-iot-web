@@ -2,7 +2,6 @@ import { fetchOperationsPage, nextOperationCursor, type OperationQuery } from '@
 import { appSitesQuery } from '@shared/api/site'
 import { opDisplayStatus } from '@shared/telemetry/lib/realtime'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Button, SearchBar } from 'antd-mobile'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
@@ -11,7 +10,7 @@ import { fmtDateTime } from '@/lib/time'
 import { TimeFilter } from '../components/TimeRangeFilter'
 import { positiveId } from '../filters'
 import { useUrlFilters } from '../hooks/useUrlFilters'
-import { Card, FilterOptions, Icon, MobileListView, Notice, Page, Sheet, StatusTag } from '../ui'
+import { Card, FilterOptions, MobileListView, Notice, Page, SearchFilterBar, Sheet, StatusTag } from '../ui'
 
 const SOURCES: Record<string, string> = {
   manual: '手动',
@@ -70,17 +69,22 @@ export default function OperationsPage() {
     const t = setTimeout(() => patch({ keyword: search.trim() }), 500)
     return () => clearTimeout(t)
   }, [keyword, search, patch])
+  const hasActiveFilter = Boolean(
+    filters.siteId || filters.deviceId || filters.source || filters.status || filters.start || filters.end,
+  )
   return (
     <Page
       title="操作记录"
-      right={
-        <Button fill="none" onClick={() => setOpen(true)} aria-label="筛选记录">
-          <Icon name="filter" />
-        </Button>
-      }
       tools={
         <div className="h5-chrome-tools">
-          <SearchBar placeholder="设备 SN、操作人" value={search} onChange={setSearch} />
+          <SearchFilterBar
+            placeholder="设备 SN、操作人"
+            value={search}
+            onChange={setSearch}
+            onFilter={() => setOpen(true)}
+            filterLabel="筛选记录"
+            filterActive={hasActiveFilter}
+          />
         </div>
       }
     >

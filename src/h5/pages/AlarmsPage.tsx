@@ -9,7 +9,7 @@ import {
 import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Button, Checkbox, SearchBar, TextArea } from 'antd-mobile'
+import { Button, Checkbox, TextArea } from 'antd-mobile'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
@@ -22,10 +22,10 @@ import {
   DetailList,
   Failure,
   FilterOptions,
-  Icon,
   Loading,
   MobileListView,
   Page,
+  SearchFilterBar,
   Sheet,
   StatusTag,
   showFailure,
@@ -205,17 +205,15 @@ function AlarmList() {
   ]
     .filter(Boolean)
     .join(' · ')
+  const hasActiveFilter = Boolean(
+    filters.siteId || filters.deviceId || filters.level || filters.type || filters.start || filters.end,
+  )
   const toggle = (id: number, checked: boolean) =>
     setSelected((v) => (checked ? (v.includes(id) ? v : [...v, id]) : v.filter((item) => item !== id)))
   return (
     <Page
       title="告警"
       back={positiveId(params.get('deviceId')) != null}
-      right={
-        <Button fill="none" onClick={() => setFilter(true)} aria-label="筛选告警">
-          <Icon name="filter" />
-        </Button>
-      }
       tabs={[
         { key: 'false', title: '未处理' },
         { key: 'true', title: '已处理' },
@@ -225,7 +223,14 @@ function AlarmList() {
       onTab={(v) => patch({ processed: v })}
       tools={
         <div className="h5-chrome-tools">
-          <SearchBar placeholder="设备 SN、名称或描述" value={text} onChange={setText} />
+          <SearchFilterBar
+            placeholder="设备 SN、名称或描述"
+            value={text}
+            onChange={setText}
+            onFilter={() => setFilter(true)}
+            filterLabel="筛选告警"
+            filterActive={hasActiveFilter}
+          />
           <div className="h5-row">
             <small className="h5-muted">{summary}</small>
             <Button

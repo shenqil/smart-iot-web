@@ -5,6 +5,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { useNavigate, useSearchParams } from 'react-router'
 import { errorText } from '@/api/errors'
 import { isPathAllowed } from '@/lib/portal'
+import { isMiniProgram } from '@/shared/miniprogram'
 
 function UserSvg() {
   return (
@@ -226,6 +227,11 @@ export default function MobileLoginPage() {
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
   const [error, setError] = useState('')
+  const embedded = isMiniProgram()
+
+  useEffect(() => {
+    if (embedded) document.title = '智能物联网'
+  }, [embedded])
 
   const syncAutofillValues = useCallback(() => {
     const uInput = document.getElementById('username') as HTMLInputElement | null
@@ -306,9 +312,11 @@ export default function MobileLoginPage() {
 
   return (
     <div className="mobile-page mobile-login">
-      <div className="mobile-topbar">
-        <NavBar back={null}>智能物联网</NavBar>
-      </div>
+      {!embedded && (
+        <div className="mobile-topbar">
+          <NavBar back={null}>智能物联网</NavBar>
+        </div>
+      )}
       <div className="mobile-content">
         <div className="mobile-login-art" aria-hidden="true">
           <svg viewBox="0 0 240 110" fill="none" aria-hidden="true">

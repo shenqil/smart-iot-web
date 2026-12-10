@@ -11,13 +11,14 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useSearchParams } from 'react-router'
 import { errorText } from '@/api/errors'
 import { useCompanyId } from '@/hooks/session'
-import { type ECharts, type ECOption, echarts, useECharts } from '@/hooks/useECharts'
+import { type ECharts, type ECOption, useECharts } from '@/hooks/useECharts'
 import { BIZ_TZ, bizNow, dayjs } from '@/lib/time'
 import { comparisonDate, parseBizTime, validateRange } from '../analysisRange'
 import { Card, Empty, Failure, FilterOptions, Icon, Loading, Sheet, mobileToast as Toast } from '../ui'
 
 type Series = Map<number, [number, number][]>
 type Phase = 'loading' | 'ready' | 'error'
+const EMPTY_POINTS: [number, number][] = []
 export default function AnalysisPanel({
   device,
   mode,
@@ -120,9 +121,9 @@ export default function AnalysisPanel({
   useEffect(() => {
     if (!onFilter) return
     onFilter(
-      <Button fill="none" aria-label="分析条件" onClick={() => openSheetRef.current()}>
-        <Icon name="filter" />
-      </Button>,
+      <button type="button" className="h5-icon-button" aria-label="分析条件" onClick={() => openSheetRef.current()}>
+        <Icon name="filter" size={19} />
+      </button>,
     )
     return () => onFilter(null)
   }, [onFilter])
@@ -265,9 +266,8 @@ function History({
     [phase, setPhase] = useState<Phase>('loading'),
     [message, setMessage] = useState(''),
     [count, setCount] = useState(0),
-    [series, setSeries] = useState<Series>(new Map()),
-    [zoom, setZoom] = useState<[number, number] | null>(null)
-  const overview = useRef<ReturnType<typeof toSeries>>(new Map())
+    [overview, setOverview] = useState<Series>(new Map()),
+    [reloadKey, setReloadKey] = useState(0)
   const ctrl = useRef<AbortController | null>(null)
   const range = useMemo(
     () => [parseBizTime(start).valueOf(), parseBizTime(end).valueOf()] as [number, number],
@@ -280,10 +280,9 @@ function History({
       ctrl.current = controller
       if (!quiet) {
         setPhase('loading')
-        setSeries(new Map())
+        setOverview(new Map())
         setCount(0)
       }
-      setZoom(null)
       const invalid = validateRange(start, end)
       if (invalid) {
         setPhase('error')
@@ -300,10 +299,9 @@ function History({
           signal: controller.signal,
         })
         if (controller.signal.aborted) return
-        const next = toSeries(sample)
-        overview.current = next
-        setSeries(next)
+        setOverview(toSeries(sample))
         setCount(sample.frames)
+        setReloadKey((k) => k + 1)
         setPhase('ready')
       } catch (e) {
         if (controller.signal.aborted) return
@@ -321,41 +319,6 @@ function History({
     bindRefresh?.(() => load(true))
     return () => bindRefresh?.(null)
   }, [bindRefresh, load])
-  useEffect(() => {
-    if (phase !== 'ready') return
-    if (!zoom) {
-      setSeries(overview.current)
-      return
-    }
-    const request = new AbortController()
-    let stale = false
-    void downloadHistory({
-      companyId: cid,
-      deviceSn: device.deviceSn,
-      start: dayjs(zoom[0]).tz(BIZ_TZ).format(),
-      end: dayjs(zoom[1]).tz(BIZ_TZ).format(),
-      points: HISTORY_POINTS,
-      signal: request.signal,
-    })
-      .then((sample) => {
-        if (stale) return
-        const detail = toSeries(sample)
-        const merged = new Map(overview.current)
-        for (const [channel, points] of detail) {
-          merged.set(channel, mergeWindow(overview.current.get(channel) ?? [], points, zoom[0], zoom[1]))
-        }
-        setSeries(merged)
-      })
-      .catch((e) => {
-        if (stale || request.signal.aborted) return
-        setPhase('error')
-        setMessage(errorText(e))
-      })
-    return () => {
-      stale = true
-      request.abort()
-    }
-  }, [phase, zoom, cid, device.deviceSn])
   const selected = byChannel(device.sensors).filter((s) => channels.includes(s.channel))
   return (
     <>
@@ -369,61 +332,127 @@ function History({
         <>
           <div className="h5-notice">{count.toLocaleString()} 条原始记录 · 缺失不补零</div>
           {selected.map((sensor) => (
-            <Card
-              key={sensor.channel}
-              title={`${channelName(sensor)} · 通道 ${sensor.channel}${sensor.unit ? `（${sensor.unit}）` : ''}`}
-            >
-              <HistoryChart
-                sensors={[sensor]}
-                all={device.sensors}
-                unit={sensor.unit}
-                series={series}
-                range={range}
-                zoom={zoom}
-                onZoom={setZoom}
-                group={`h5-history-${cid}-${device.id}`}
-              />
-            </Card>
+            <HistorySensorCard
+              key={`${sensor.channel}-${reloadKey}`}
+              cid={cid}
+              deviceSn={device.deviceSn}
+              sensor={sensor}
+              all={device.sensors}
+              overviewPoints={overview.get(sensor.channel) ?? EMPTY_POINTS}
+              range={range}
+            />
           ))}
-          {zoom && (
-            <Button block onClick={() => setZoom(null)}>
-              恢复完整时间范围
-            </Button>
-          )}
         </>
       )}
     </>
   )
 }
+function HistorySensorCard({
+  cid,
+  deviceSn,
+  sensor,
+  all,
+  overviewPoints,
+  range,
+}: {
+  cid: number
+  deviceSn: string
+  sensor: AppDevice['sensors'][number]
+  all: AppDevice['sensors']
+  overviewPoints: [number, number][]
+  range: [number, number]
+}) {
+  const [zoom, setZoom] = useState<[number, number] | null>(null)
+  const [points, setPoints] = useState<[number, number][]>(overviewPoints)
+  const [detailError, setDetailError] = useState('')
+
+  useEffect(() => {
+    if (!zoom) {
+      setPoints(overviewPoints)
+      setDetailError('')
+      return
+    }
+    const request = new AbortController()
+    let stale = false
+    setDetailError('')
+    void downloadHistory({
+      companyId: cid,
+      deviceSn,
+      start: dayjs(zoom[0]).tz(BIZ_TZ).format(),
+      end: dayjs(zoom[1]).tz(BIZ_TZ).format(),
+      points: HISTORY_POINTS,
+      signal: request.signal,
+    })
+      .then((sample) => {
+        if (stale) return
+        const detail = toSeries(sample).get(sensor.channel) ?? []
+        setPoints(mergeWindow(overviewPoints, detail, zoom[0], zoom[1]))
+      })
+      .catch((e) => {
+        if (stale || request.signal.aborted) return
+        setDetailError(errorText(e))
+      })
+    return () => {
+      stale = true
+      request.abort()
+    }
+  }, [zoom, cid, deviceSn, sensor.channel, overviewPoints])
+
+  return (
+    <Card
+      title={`${channelName(sensor)} · 通道 ${sensor.channel}${sensor.unit ? `（${sensor.unit}）` : ''}`}
+      extra={
+        zoom ? (
+          <Button size="mini" fill="none" onClick={() => setZoom(null)}>
+            重置范围
+          </Button>
+        ) : undefined
+      }
+    >
+      <HistoryChart
+        sensor={sensor}
+        all={all}
+        unit={sensor.unit}
+        points={points}
+        range={range}
+        zoom={zoom}
+        onZoom={setZoom}
+      />
+      {detailError && <p className="h5-warning">{detailError}</p>}
+    </Card>
+  )
+}
 function HistoryChart({
-  sensors,
+  sensor,
   all,
   unit,
-  series,
+  points,
   range,
   zoom,
   onZoom,
-  group,
 }: {
-  sensors: AppDevice['sensors']
+  sensor: AppDevice['sensors'][number]
   all: AppDevice['sensors']
   unit: string
-  series: Series
+  points: [number, number][]
   range: [number, number]
   zoom: [number, number] | null
   onZoom: (z: [number, number] | null) => void
-  group: string
 }) {
   const onZoomRef = useRef(onZoom),
-    rangeRef = useRef(range)
+    rangeRef = useRef(range),
+    zoomTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   onZoomRef.current = onZoom
   rangeRef.current = range
+  useEffect(() => {
+    if (!zoom) clearTimeout(zoomTimerRef.current)
+  }, [zoom])
   const option = useMemo<ECOption>(
     () => ({
       animation: false,
-      color: sensors.map((s) => channelColor(all, s.channel)),
-      grid: { left: 8, right: 12, top: sensors.length > 1 ? 44 : 12, bottom: 46, containLabel: true },
-      legend: sensors.length > 1 ? { type: 'scroll', top: 0, textStyle: { fontSize: 11 } } : { show: false },
+      color: [channelColor(all, sensor.channel)],
+      grid: { left: 8, right: 12, top: 12, bottom: 46, containLabel: true },
+      legend: { show: false },
       tooltip: {
         trigger: 'axis',
         renderMode: 'richText',
@@ -456,23 +485,22 @@ function HistoryChart({
         },
         { type: 'slider', filterMode: 'none', height: 20, bottom: 5, startValue: zoom?.[0], endValue: zoom?.[1] },
       ],
-      series: sensors.map((s) => ({
-        type: 'line',
-        name: channelName(s),
-        showSymbol: false,
-        connectNulls: false,
-        data: series.get(s.channel) ?? [],
-      })),
+      series: [
+        {
+          type: 'line',
+          name: channelName(sensor),
+          showSymbol: false,
+          connectNulls: false,
+          data: points,
+        },
+      ],
     }),
-    [sensors, all, unit, series, range, zoom],
+    [sensor, all, unit, points, range, zoom],
   )
   const { ref } = useECharts(option, (chart: ECharts) => {
-    chart.group = group
-    echarts.connect(group)
-    let timer: ReturnType<typeof setTimeout> | undefined
     chart.on('datazoom', () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => {
+      clearTimeout(zoomTimerRef.current)
+      zoomTimerRef.current = setTimeout(() => {
         const dz = (chart.getOption().dataZoom as { start?: number; end?: number }[])?.[0],
           a = rangeRef.current[0],
           b = rangeRef.current[1],
@@ -484,15 +512,15 @@ function HistoryChart({
       }, 250)
     })
     return () => {
-      clearTimeout(timer)
+      clearTimeout(zoomTimerRef.current)
     }
   })
   return (
     <div
       ref={ref}
-      className={sensors.length > 1 ? 'h5-chart' : 'h5-chart is-single'}
+      className="h5-chart is-single"
       role="img"
-      aria-label={`${sensors.map(channelName).join('、')}历史曲线，单位${unit || '无'}，可缩放与点击读数`}
+      aria-label={`${channelName(sensor)}历史曲线，单位${unit || '无'}，可缩放与点击读数`}
     />
   )
 }

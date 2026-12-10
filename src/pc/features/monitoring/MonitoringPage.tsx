@@ -7,7 +7,7 @@ import { format, type Sample, Trend, type Window } from './Trend'
 
 const latency = [
   ['HTTP API', 'http'],
-  ['NATS 请求方往返', 'nats'],
+  ['模块 RPC 耗时', 'rpc'],
   ['PostgreSQL 应用侧 SQL', 'db'],
   ['继电器下发至 ACK', 'relay'],
 ] as const

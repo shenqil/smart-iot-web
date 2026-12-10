@@ -2,7 +2,7 @@ import type { AppDevice } from '@shared/api/device'
 import { useDeviceTypes } from '@shared/api/dict'
 import { appSitesQuery } from '@shared/api/site'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Button, SearchBar } from 'antd-mobile'
+import { Button } from 'antd-mobile'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
@@ -10,7 +10,7 @@ import { listDevices } from '../api'
 import { DeviceBookmarkCard, DeviceListItem } from '../deviceCards'
 import { deviceFilterLabels, positiveId, readDeviceFilters } from '../filters'
 import { preferenceKey, useMobilePreferences } from '../preferences'
-import { Empty, FilterOptions, Icon, MobileListView, Page, Sheet } from '../ui'
+import { Empty, FilterOptions, Icon, MobileListView, Page, SearchFilterBar, Sheet } from '../ui'
 import DevicePage from './DevicePage'
 
 export default function DevicesPage() {
@@ -121,19 +121,15 @@ function DeviceList() {
               : '全部设备'
       }
       back={isBookmarks}
-      right={
-        !isBookmarks && (
-          <Button fill="none" onClick={() => setOpen(true)} aria-label="筛选设备">
-            <Icon name="filter" />
-          </Button>
-        )
-      }
       tools={
         <div className="h5-chrome-tools">
-          <SearchBar
+          <SearchFilterBar
             value={search}
             onChange={setSearch}
             placeholder={isBookmarks ? '搜索已保存的设备名称' : '搜索名称、设备 SN'}
+            onFilter={!isBookmarks ? () => setOpen(true) : undefined}
+            filterLabel="筛选设备"
+            filterActive={filterLabels.length > 0}
           />
         </div>
       }
