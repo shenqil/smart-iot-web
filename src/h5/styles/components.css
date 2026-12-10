@@ -606,6 +606,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.h5-devices-list .h5-device-item {
+  padding: 12px 4px 12px 12px;
+  gap: 6px;
+}
+
 .h5-list-item-wrapper:has(.h5-device-item) + .h5-list-item-wrapper:has(.h5-device-item) .h5-device-item {
   border-top: 1px solid var(--h5-line);
 }
@@ -1259,6 +1264,12 @@
   padding: 12px 4px;
 }
 
+.h5-state .adm-error-block-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .h5-state .adm-error-block-title {
   font-size: 14px;
   color: var(--h5-text);
@@ -1482,4 +1493,88 @@
 
 .h5-chrome-tools .h5-row .adm-button {
   flex: none;
+}
+
+.h5-devices-split {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  background: var(--h5-surface);
+}
+
+.h5-devices-sites {
+  flex: none;
+  width: 104px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #f3f7f4;
+  border-right: 1px solid var(--h5-line);
+  scrollbar-width: none;
+}
+
+.h5-devices-sites::-webkit-scrollbar {
+  display: none;
+}
+
+.h5-devices-sites-retry {
+  width: 100%;
+  padding: 12px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--h5-danger);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.h5-devices-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--h5-surface);
+}
+
+.h5-devices-pane-head {
+  flex: none;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--h5-line);
+  background: var(--h5-surface);
+}
+
+.h5-devices-pane-head .h5-switch-summary {
+  margin-top: 0;
+}
+
+.h5-devices-pane-head .h5-filter-summary {
+  margin: 8px 0 0;
+}
+
+.h5-devices-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.h5-devices-list .h5-list-view {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.h5-devices-list .h5-state {
+  margin: auto 0;
+}
+
+.h5-devices-list .h5-list-body:has(.h5-device-item) {
+  border: 0;
+  border-radius: 0;
+}
+
+.h5-devices-list .h5-list-item-wrapper:last-child {
+  border-bottom: 1px solid var(--h5-line);
 }

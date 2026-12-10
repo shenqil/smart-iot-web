@@ -25,6 +25,7 @@ export function Page({
   tabBar = 'top',
   header = true,
   tools,
+  className,
 }: {
   title: ReactNode
   /** 标题为自定义节点时，用于小程序同步原生导航栏标题与无障碍标签。 */
@@ -42,6 +43,7 @@ export function Page({
   header?: boolean
   /** 跟吸顶页头放在一起 */
   tools?: ReactNode
+  className?: string
 }) {
   const navigate = useNavigate(),
     location = useLocation(),
@@ -199,7 +201,9 @@ export function Page({
   }
 
   return (
-    <div className={`h5-page${showChrome ? '' : ' h5-page-bare'}${bottomTabs ? ' has-bottom-tabs' : ''}`}>
+    <div
+      className={`h5-page${showChrome ? '' : ' h5-page-bare'}${bottomTabs ? ' has-bottom-tabs' : ''}${className ? ` ${className}` : ''}`}
+    >
       {showChrome && (
         <header className="h5-chrome" ref={headerRef}>
           {showNavBar && (
