@@ -64,6 +64,32 @@ describe('页面外壳', () => {
     expect(current.style.getPropertyValue('--collapse')).toBe('1')
   })
 
+  it('scrollResetToken 递增时清除当前路由滚动记忆并回到顶部', () => {
+    const scrollTo = vi.fn()
+    vi.stubGlobal('scrollTo', scrollTo)
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/h5/3/fixture-reset?siteId=10']}>
+        <Page title="列表" scrollResetToken={0}>
+          <p>内容</p>
+        </Page>
+      </MemoryRouter>,
+    )
+    const main = screen.getByRole('main')
+    main.scrollTop = 260
+    fireEvent.scroll(main)
+    scrollTo.mockClear()
+
+    rerender(
+      <MemoryRouter initialEntries={['/h5/3/fixture-reset?siteId=10']}>
+        <Page title="列表" scrollResetToken={1}>
+          <p>内容</p>
+        </Page>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('main').scrollTop).toBe(0)
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
   it('小程序内嵌模式下隐藏普通二级页顶栏并同步页面标题', () => {
     markMiniProgramEmbed()
     window.history.replaceState({ idx: 0 }, '', '/h5/3/operations')

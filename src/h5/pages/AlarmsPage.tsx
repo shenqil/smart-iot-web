@@ -10,7 +10,7 @@ import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Checkbox, TextArea } from 'antd-mobile'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { BIZ_TZ, bizNow, dayjs, fmtDateTime } from '@/lib/time'
@@ -151,10 +151,11 @@ function AlarmList() {
     location = useLocation(),
     isTabActive = location.pathname.endsWith('/alarms'),
     { params, patch } = useUrlFilters(),
-    [processed, setProcessed] = useState<ProcessedTab>('false')
-  useEffect(() => {
-    if (!isTabActive) setProcessed('false')
-  }, [isTabActive])
+    urlProcessed = parseProcessedTab(params.get('processed')),
+    [processed, setProcessed] = useState<ProcessedTab>(urlProcessed)
+  useLayoutEffect(() => {
+    setProcessed(isTabActive ? urlProcessed : 'false')
+  }, [isTabActive, urlProcessed])
   const sites = useQuery(appSitesQuery(cid)),
     [filter, setFilter] = useState(false),
     [multi, setMulti] = useState(false),

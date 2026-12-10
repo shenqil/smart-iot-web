@@ -42,15 +42,15 @@ function DeviceList() {
     mode = params.get('mode'),
     goal = params.get('goal')
   const [search, setSearch] = useState(params.get('keyword') ?? ''),
-    [open, setOpen] = useState(false)
+    [open, setOpen] = useState(false),
+    [siteSwitchSeq, setSiteSwitchSeq] = useState(0)
   const types = useDeviceTypes(),
     sites = useQuery(appSitesQuery(cid)),
     entry = useMobilePreferences((s) => s.entries[preferenceKey(me.id, cid)])
   const [shown, setShown] = useState(20),
     bookmarks = (mode === 'favorites' ? entry?.favorites : entry?.recent) ?? [],
     isBookmarks = ['favorites', 'recent'].includes(mode ?? '')
-  const listRef = useRef<HTMLDivElement>(null)
-  const activeSiteRef = useRef<HTMLButtonElement>(null)
+  const sitesRef = useRef<HTMLDivElement>(null)
   const siteList = sites.data ?? []
   const hasSites = siteList.length > 0
   const currentSite = siteList.find((s) => s.id === filters.siteId)
@@ -69,8 +69,15 @@ function DeviceList() {
   }, [keyword, isTabActive])
   useEffect(() => {
     if (!isTabActive || isBookmarks || !sites.isSuccess) return
-    activeSiteRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [isTabActive, isBookmarks, sites.isSuccess])
+    const sidebar = sitesRef.current
+    const siteKey = filters.siteId == null ? 'all' : String(filters.siteId)
+    const item = sidebar?.querySelector<HTMLButtonElement>(`[data-site-key="${siteKey}"]`)
+    if (!item || !sidebar) return
+    const itemBounds = item.getBoundingClientRect()
+    const sidebarBounds = sidebar.getBoundingClientRect()
+    sidebar.scrollTop +=
+      Math.min(0, itemBounds.top - sidebarBounds.top) + Math.max(0, itemBounds.bottom - sidebarBounds.bottom)
+  }, [isTabActive, isBookmarks, sites.isSuccess, filters.siteId])
   useEffect(() => {
     if (!isTabActive || search === keyword) return
     const timer = setTimeout(() => {
@@ -104,7 +111,7 @@ function DeviceList() {
       },
       { replace: true },
     )
-    if (listRef.current) listRef.current.scrollTop = 0
+    setSiteSwitchSeq((n) => n + 1)
   }
   const clearFilters = () =>
     setParams((old) => {
@@ -141,6 +148,7 @@ function DeviceList() {
   return (
     <Page
       className={!isBookmarks ? 'h5-page-split' : undefined}
+      scrollResetToken={siteSwitchSeq}
       title={
         mode === 'favorites'
           ? '我的关注'
@@ -206,9 +214,9 @@ function DeviceList() {
       ) : (
         <div className="h5-devices-split">
           {(hasSites || sites.isError) && (
-            <div className="h5-devices-sites" role="tablist" aria-label="园区">
+            <div ref={sitesRef} className="h5-devices-sites" role="tablist" aria-label="园区">
               <button
-                ref={filters.siteId == null ? activeSiteRef : undefined}
+                data-site-key="all"
                 type="button"
                 role="tab"
                 aria-selected={filters.siteId == null}
@@ -233,7 +241,7 @@ function DeviceList() {
                   return (
                     <button
                       key={item.id}
-                      ref={active ? activeSiteRef : undefined}
+                      data-site-key={String(item.id)}
                       type="button"
                       role="tab"
                       aria-selected={active}
@@ -264,7 +272,7 @@ function DeviceList() {
                 </div>
               )}
             </div>
-            <div className="h5-devices-list" ref={listRef}>
+            <div className="h5-devices-list">
               <MobileListView
                 items={devices}
                 renderItem={(d) => (

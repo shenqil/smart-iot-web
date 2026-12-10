@@ -212,4 +212,88 @@ describe('设备列表页', () => {
     expect(await screen.findByText('未分组水泵')).toBeInTheDocument()
     expect(router.state.location.search).toBe('')
   })
+
+  it('切换园区时将选中园区滚入侧栏可视区并重置页面滚动位置', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    loadSites.mockResolvedValue([
+      { id: 10, name: '东区' },
+      { id: 20, name: '西区' },
+    ])
+    listDevices.mockResolvedValue({
+      records: [
+        {
+          id: 1,
+          name: '东区水泵',
+          deviceSn: 'E001',
+          deviceTypeId: 1,
+          online: true,
+          status: 'active',
+          sensors: [],
+          relays: [],
+        },
+      ],
+      page: 1,
+      pageSize: 20,
+      totalCount: 1,
+    })
+
+    try {
+      renderDevicesPage()
+      expect(await screen.findByText('东区水泵')).toBeInTheDocument()
+
+      const main = screen.getByRole('main')
+      const sidebar = screen.getByRole('tablist', { name: '园区' })
+      const westTab = screen.getByRole('tab', { name: '西区' })
+      vi.spyOn(sidebar, 'getBoundingClientRect').mockReturnValue({
+        top: 100,
+        bottom: 300,
+        left: 0,
+        right: 104,
+        width: 104,
+        height: 200,
+        x: 0,
+        y: 100,
+        toJSON: () => ({}),
+      })
+      vi.spyOn(westTab, 'getBoundingClientRect').mockReturnValue({
+        top: 280,
+        bottom: 340,
+        left: 0,
+        right: 104,
+        width: 104,
+        height: 60,
+        x: 0,
+        y: 280,
+        toJSON: () => ({}),
+      })
+
+      main.scrollTop = 420
+      fireEvent.scroll(main)
+      scrollTo.mockClear()
+
+      fireEvent.click(westTab)
+      await waitFor(() => {
+        expect(westTab).toHaveAttribute('aria-selected', 'true')
+        expect(sidebar.scrollTop).toBe(40)
+        expect(scrollTo).toHaveBeenCalledWith(0, 0)
+      })
+
+      main.scrollTop = 360
+      fireEvent.scroll(main)
+      fireEvent.click(screen.getByRole('tab', { name: '东区' }))
+      await waitFor(() => {
+        expect(screen.getByRole('tab', { name: '东区' })).toHaveAttribute('aria-selected', 'true')
+      })
+
+      scrollTo.mockClear()
+      fireEvent.click(westTab)
+      await waitFor(() => {
+        expect(westTab).toHaveAttribute('aria-selected', 'true')
+        expect(main.scrollTop).toBe(0)
+        expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+      })
+    } finally {
+      scrollTo.mockRestore()
+    }
+  })
 })

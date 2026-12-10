@@ -1496,16 +1496,21 @@
 }
 
 .h5-devices-split {
+  --h5-devices-sticky-top: calc(var(--vv-top, 0px) + var(--h5-chrome-offset, 0px));
   display: flex;
-  flex: 1 1 0;
+  flex: 1;
   min-width: 0;
   min-height: 0;
   background: var(--h5-surface);
 }
 
 .h5-devices-sites {
+  position: sticky;
+  top: var(--h5-devices-sticky-top);
+  align-self: flex-start;
   flex: none;
   width: 104px;
+  height: calc(var(--vv-height, 100dvh) - var(--h5-chrome-offset, 0px) - var(--h5-bottom-height));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: #f3f7f4;
@@ -1539,6 +1544,9 @@
 }
 
 .h5-devices-pane-head {
+  position: sticky;
+  top: var(--h5-devices-sticky-top);
+  z-index: 1;
   flex: none;
   padding: 10px 12px 8px;
   border-bottom: 1px solid var(--h5-line);
@@ -1554,14 +1562,13 @@
 }
 
 .h5-devices-list {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex: 1;
 }
 
 .h5-devices-list .h5-list-view {
-  min-height: 100%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }

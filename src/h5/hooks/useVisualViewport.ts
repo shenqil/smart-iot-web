@@ -19,6 +19,11 @@ export function visualInsets(
   return { top, bottom: rawBottom, keyboard: 0 }
 }
 
+/** 当前视觉视口可用于固定布局的高度（与 visualInsets 口径一致）。 */
+export function visualViewportHeight(insets: { top: number; bottom: number; keyboard: number }, innerHeight: number) {
+  return Math.max(0, Math.round(innerHeight - insets.top - insets.bottom - insets.keyboard))
+}
+
 /** 输入框被视觉视口挡住时，滚动容器需要补上的距离。正数向下滚，负数向上滚。 */
 export function focusScrollDelta(
   rect: { top: number; bottom: number },
@@ -73,6 +78,7 @@ export function useVisualViewport() {
     let lastTop = ''
     let lastBottom = ''
     let lastKeyboard = ''
+    let lastHeight = ''
     const apply = () => {
       frame = 0
       const next = visualInsets(
@@ -84,6 +90,7 @@ export function useVisualViewport() {
       const top = `${next.top}px`
       const bottom = `${next.bottom}px`
       const keyboard = `${next.keyboard}px`
+      const height = `${visualViewportHeight(next, window.innerHeight)}px`
       if (top !== lastTop) {
         lastTop = top
         root.style.setProperty('--vv-top', top)
@@ -95,6 +102,10 @@ export function useVisualViewport() {
       if (keyboard !== lastKeyboard) {
         lastKeyboard = keyboard
         root.style.setProperty('--keyboard-inset', keyboard)
+      }
+      if (height !== lastHeight) {
+        lastHeight = height
+        root.style.setProperty('--vv-height', height)
       }
       if (next.keyboard > 0) revealFocusedField(vv)
     }
@@ -118,6 +129,7 @@ export function useVisualViewport() {
       root.style.removeProperty('--vv-top')
       root.style.removeProperty('--vv-bottom')
       root.style.removeProperty('--keyboard-inset')
+      root.style.removeProperty('--vv-height')
     }
   }, [])
 }

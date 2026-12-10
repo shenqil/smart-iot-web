@@ -26,6 +26,7 @@ export function Page({
   header = true,
   tools,
   className,
+  scrollResetToken,
 }: {
   title: ReactNode
   /** 标题为自定义节点时，用于小程序同步原生导航栏标题与无障碍标签。 */
@@ -44,6 +45,8 @@ export function Page({
   /** 跟吸顶页头放在一起 */
   tools?: ReactNode
   className?: string
+  /** 递增时清除当前路由的滚动记忆并回到顶部 */
+  scrollResetToken?: number
 }) {
   const navigate = useNavigate(),
     location = useLocation(),
@@ -60,6 +63,7 @@ export function Page({
   const ref = useRef<HTMLElement>(null),
     content = useRef<HTMLDivElement>(null),
     headerRef = useRef<HTMLElement>(null),
+    prevResetToken = useRef(scrollResetToken),
     key = `${me.id}:${cid}:${location.pathname}${location.search}`
   const bottomTabs = tabBar === 'bottom' && !!tabs?.length
   const hasTopTabs = !!tabs?.length && tabBar === 'top'
@@ -98,9 +102,12 @@ export function Page({
     const el = ref.current,
       body = content.current
     if (!el || !body) return
+    const reset = scrollResetToken !== undefined && scrollResetToken !== prevResetToken.current
+    prevResetToken.current = scrollResetToken
+    if (reset) positions.delete(key)
     let pending = true,
       userInteracted = false,
-      last = positions.get(key) ?? 0,
+      last = reset ? 0 : (positions.get(key) ?? 0),
       lastCollapse = -1,
       rafId = 0
 
@@ -189,7 +196,7 @@ export function Page({
       el.removeEventListener('pointerdown', takeOver)
       el.removeEventListener('keydown', takeOver)
     }
-  }, [key, onScroll])
+  }, [key, onScroll, scrollResetToken])
 
   const handleBack = () => {
     if (hasHistory) {

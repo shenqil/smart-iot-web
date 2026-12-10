@@ -163,4 +163,43 @@ describe('告警页 Tab 切换', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms?deviceId=8')
     expect(screen.getByRole('tab', { name: '未处理' })).toHaveAttribute('aria-selected', 'true')
   })
+
+  it('旧链接携带 processed=true 时初始选中已处理 Tab 且进详情返回后仍保留', async () => {
+    vi.mocked(fetchAlarmPage).mockImplementation(async (_cid, q) => {
+      if (q.processed === 'true') return { records: [alarm(20, true, '已处理历史告警')], hasMore: false }
+      return { records: [alarm(21, false, '未处理告警')], hasMore: false }
+    })
+
+    setup('/h5/3/alarms?processed=true')
+
+    expect(await screen.findByText('已处理历史告警')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: '已处理' })).toHaveAttribute('aria-selected', 'true')
+
+    fireEvent.click(screen.getByText('已处理历史告警'))
+    expect(await screen.findByText('告警详情')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '返回上一页' }))
+    expect(await screen.findByText('已处理历史告警')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: '已处理' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('旧链接携带 processed=all 时初始选中全部 Tab 且进详情返回后仍保留', async () => {
+    vi.mocked(fetchAlarmPage).mockImplementation(async (_cid, q) => {
+      if (q.processed === undefined) return { records: [alarm(30, false, '全部历史告警')], hasMore: false }
+      return { records: [alarm(31, false, '仅未处理告警')], hasMore: false }
+    })
+
+    setup('/h5/3/alarms?processed=all')
+
+    expect(await screen.findByText('全部历史告警')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: '全部' })).toHaveAttribute('aria-selected', 'true')
+    expect(vi.mocked(fetchAlarmPage).mock.calls.at(-1)?.[1]?.processed).toBeUndefined()
+
+    fireEvent.click(screen.getByText('全部历史告警'))
+    expect(await screen.findByText('告警详情')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '返回上一页' }))
+    expect(await screen.findByText('全部历史告警')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: '全部' })).toHaveAttribute('aria-selected', 'true')
+  })
 })

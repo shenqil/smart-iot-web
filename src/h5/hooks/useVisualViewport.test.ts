@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { focusScrollDelta, visualInsets } from './useVisualViewport'
+import { focusScrollDelta, visualInsets, visualViewportHeight } from './useVisualViewport'
 
 describe('视觉视口偏差', () => {
   it('工具栏收起、视口与布局等高时不留缝', () => {
@@ -62,5 +62,12 @@ describe('视觉视口偏差', () => {
     expect(focusScrollDelta({ top: 500, bottom: 540 }, 0, 420)).toBe(132)
     expect(focusScrollDelta({ top: 40, bottom: 80 }, 0, 420)).toBe(0)
     expect(focusScrollDelta({ top: -20, bottom: 20 }, 0, 420)).toBe(-32)
+  })
+
+  it('按视觉视口偏差计算可用高度，避免工具栏或软键盘下越界', () => {
+    expect(visualViewportHeight({ top: 0, bottom: 0, keyboard: 0 }, 800)).toBe(800)
+    expect(visualViewportHeight({ top: 0, bottom: 60, keyboard: 0 }, 800)).toBe(740)
+    expect(visualViewportHeight({ top: 48, bottom: 52, keyboard: 0 }, 800)).toBe(700)
+    expect(visualViewportHeight({ top: 0, bottom: 0, keyboard: 380 }, 800)).toBe(420)
   })
 })
