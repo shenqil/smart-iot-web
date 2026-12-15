@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Avatar, Button, Card, Descriptions, Statistic, Tabs } from 'antd'
+import { Avatar, Button, Card, Descriptions, Tabs } from 'antd'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { DetailHeader } from '@/components/DetailHeader'
@@ -42,12 +42,6 @@ export default function CompanyDetailPage() {
       },
     })
 
-  const stats: { key: TabKey; title: string; value?: number }[] = [
-    { key: 'members', title: '成员', value: c?.memberCount },
-    { key: 'devices', title: '已授权设备', value: c?.deviceCount },
-    { key: 'sites', title: '园区', value: c?.siteCount },
-  ]
-
   return (
     <>
       <DetailHeader
@@ -84,19 +78,6 @@ export default function CompanyDetailPage() {
           </>
         }
       />
-      <div className="mb-4 grid grid-cols-3 gap-4">
-        {stats.map((s) => (
-          <Card
-            key={s.key}
-            variant="borderless"
-            hoverable
-            onClick={() => switchTab(s.key)}
-            className={tab === s.key ? 'ring-2 ring-primary' : ''}
-          >
-            <Statistic title={s.title} value={s.value ?? '—'} loading={isPending} />
-          </Card>
-        ))}
-      </div>
       {/* 表格页签撑满剩余高度 (表格内滚动)；基本信息保持自然高度 */}
       <Card variant="borderless" className={tab === 'info' ? undefined : 'layout-fill'}>
         <Tabs
