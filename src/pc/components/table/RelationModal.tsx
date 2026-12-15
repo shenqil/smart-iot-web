@@ -87,14 +87,15 @@ export function RelationModal<T extends object>(props: RelationModalProps<T>) {
       open={props.open}
       title={props.title}
       width={960}
+      centered
       onCancel={props.onClose}
       destroyOnHidden
       okText={`${props.okText ?? '确定'}${picked.size ? ` (${picked.size})` : ''}`}
       okButtonProps={{ disabled: picked.size === 0, loading: saving }}
       onOk={confirm}
     >
-      <div className="grid grid-cols-[1fr_300px] gap-4">
-        <div className="layout-fill h-[520px] min-w-0">
+      <div className="grid h-[min(520px,calc(100dvh-184px))] grid-cols-[1fr_300px] grid-rows-[minmax(0,1fr)] gap-4">
+        <div className="layout-fill min-h-0 min-w-0">
           <Input
             allowClear
             className="mb-3"
@@ -142,7 +143,7 @@ export function RelationModal<T extends object>(props: RelationModalProps<T>) {
             }}
           />
         </div>
-        <div className="flex h-[520px] flex-col rounded-md border border-line border-solid">
+        <div className="flex min-h-0 flex-col rounded-md border border-line border-solid">
           <div className="flex items-center justify-between border-line border-b border-solid px-3 py-2">
             <span className="font-medium">已选 {picked.size}</span>
             {picked.size > 0 && (

@@ -35,8 +35,8 @@ export default function DeviceDetailPage() {
       deviceSn={sn}
       backTo={`/tenant/${cid}/devices`}
       notice={
-        <div className="mb-4 space-y-2">
-          {siteCount === 0 && !onSitesTab && (
+        siteCount === 0 && !onSitesTab ? (
+          <div className="mb-4">
             <Alert
               type="warning"
               showIcon
@@ -52,9 +52,8 @@ export default function DeviceDetailPage() {
                 </Button>
               }
             />
-          )}
-          <Alert type="info" showIcon closable title="设备配置在所有授权企业间共享，修改会影响其他企业。" />
-        </div>
+          </div>
+        ) : undefined
       }
       headerExtra={(d) => (
         <>

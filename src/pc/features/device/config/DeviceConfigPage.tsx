@@ -42,7 +42,7 @@ export function DeviceConfigPage({
   backTo: string
   extraTabs?: ExtraTab[]
   headerExtra?: (d: DeviceDetail) => ReactNode
-  /** 页头与页签之间的提示 (企业端：未挂载园区、配置共享) */
+  /** 页头与页签之间的提示 (企业端：未挂载园区) */
   notice?: ReactNode
 }) {
   const qc = useQueryClient()

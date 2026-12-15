@@ -40,7 +40,30 @@ function AppBridge() {
 export default function DesktopProviders({ children }: { children: ReactNode }) {
   return (
     <StyleProvider layer>
-      <ConfigProvider locale={zhCN} theme={lightTheme}>
+      <ConfigProvider
+        locale={zhCN}
+        theme={lightTheme}
+        modal={{
+          centered: true,
+          styles: {
+            container: {
+              maxHeight: 'calc(100dvh - 48px)',
+              display: 'flex',
+              flexDirection: 'column',
+            },
+            header: {
+              flexShrink: 0,
+            },
+            body: {
+              minHeight: 0,
+              overflowY: 'auto',
+            },
+            footer: {
+              flexShrink: 0,
+            },
+          },
+        }}
+      >
         <App className="h-full">
           <AppBridge />
           {children}

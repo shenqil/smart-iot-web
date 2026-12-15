@@ -82,7 +82,7 @@ function PickerModal({
         />
       )}
       <TdtMap
-        height={420}
+        height="clamp(200px, calc(100dvh - 268px), 420px)"
         center={point ? [point[1], point[0]] : undefined}
         zoom={point ? 15 : 4}
         onClick={(lng, lat) => setPoint([Number(lng.toFixed(6)), Number(lat.toFixed(6))])}

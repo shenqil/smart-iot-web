@@ -298,7 +298,7 @@ export function SensorsEditor({
       />
       <div className="mt-2 text-fg-tertiary text-xs">
         <Tag className="mr-1">提示</Tag>
-        设备配置在所有授权企业间共享；保存后立即生效。删除通道或规则时，规则的联动动作一起删除。
+        保存后立即生效。删除通道或规则时，规则的联动动作一起删除。
       </div>
       <CalibrationModal
         open={correcting != null}
