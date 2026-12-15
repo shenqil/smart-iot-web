@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect, useId, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { mobileContainer } from './feedback'
 import { Icon } from './Icon'
 
@@ -8,6 +9,7 @@ export function Sheet({
   visible,
   close,
   children,
+  headerExtra,
   footer,
   dismissible = true,
   className,
@@ -16,11 +18,13 @@ export function Sheet({
   visible: boolean
   close: () => void
   children: ReactNode
+  headerExtra?: ReactNode
   footer?: ReactNode
   dismissible?: boolean
   className?: string
 }) {
   const id = useId()
+  useBodyScrollLock(visible)
 
   useEffect(() => {
     if (!visible) return
@@ -58,6 +62,7 @@ export function Sheet({
             完成
           </button>
         </div>
+        {headerExtra && <div className="lg-sheet-subhead">{headerExtra}</div>}
         <section className="lg-sheet-body">{children}</section>
         {footer && <div className="lg-sheet-footer">{footer}</div>}
       </div>
@@ -104,6 +109,85 @@ export function FilterOptions({
   )
 }
 
+export interface CompactSwitchOption<T extends string = string> {
+  key: T
+  label: string
+}
+
+/** 滚动收缩态下的紧凑切换按钮（点击弹出选项菜单） */
+export function CompactSwitch<T extends string>({
+  value,
+  options,
+  onChange,
+  ariaLabel = '切换状态',
+}: {
+  value: T
+  options: readonly CompactSwitchOption<T>[]
+  onChange: (value: T) => void
+  ariaLabel?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const current = options.find((o) => o.key === value) ?? options[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={wrapRef} className="lg-compact-switch">
+      <button
+        type="button"
+        className={`lg-compact-switch-btn${open ? ' is-open' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${ariaLabel}：${current?.label ?? ''}`}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span>{current?.label}</span>
+        <Icon name="caret" size={13} className="lg-compact-switch-caret" />
+      </button>
+      {open && (
+        <div className="lg-compact-switch-menu lg-glass-strong" role="listbox" aria-label={ariaLabel}>
+          {options.map((opt) => {
+            const active = opt.key === value
+            return (
+              <button
+                key={opt.key}
+                type="button"
+                role="option"
+                aria-selected={active}
+                className={`lg-compact-switch-opt${active ? ' is-active' : ''}`}
+                onClick={() => {
+                  onChange(opt.key)
+                  setOpen(false)
+                }}
+              >
+                <span>{opt.label}</span>
+                {active && <Icon name="check" size={14} />}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function SearchFilterBar({
   value,
   onChange,
@@ -112,6 +196,10 @@ export function SearchFilterBar({
   filterLabel = '筛选',
   filterActive = false,
   sticky = true,
+  trailing,
+  className,
+  onFocus,
+  onBlur,
 }: {
   value: string
   onChange: (value: string) => void
@@ -120,17 +208,26 @@ export function SearchFilterBar({
   filterLabel?: string
   filterActive?: boolean
   sticky?: boolean
+  trailing?: ReactNode
+  className?: string
+  onFocus?: () => void
+  onBlur?: () => void
 }) {
   return (
-    <div className="lg-searchbar" style={sticky ? undefined : { position: 'static' }}>
-      <div className="lg-searchbox lg-glass-strong">
-        <Icon name="search" size={18} />
+    <div
+      className={`lg-searchbar lg-glass-strong${className ? ` ${className}` : ''}`}
+      style={sticky ? undefined : { position: 'static' }}
+    >
+      <div className="lg-searchbox">
+        <Icon name="search" size={16} />
         <input
           type="search"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
+          onFocus={onFocus}
+          onBlur={onBlur}
         />
         {value && (
           <button type="button" className="lg-search-clear" aria-label="清除搜索" onClick={() => onChange('')}>
@@ -138,9 +235,10 @@ export function SearchFilterBar({
           </button>
         )}
       </div>
+      {trailing}
       {onFilter && (
-        <button type="button" className="lg-filter-btn lg-glass-strong" aria-label={filterLabel} onClick={onFilter}>
-          <Icon name="filter" size={19} />
+        <button type="button" className="lg-icon-btn lg-filter-btn" aria-label={filterLabel} onClick={onFilter}>
+          <Icon name="filter" size={18} />
           {filterActive && <span className="lg-filter-dot" aria-hidden="true" />}
         </button>
       )}

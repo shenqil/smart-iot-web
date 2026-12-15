@@ -40,7 +40,7 @@ export default function HomePage() {
               智能物联网
             </div>
           </div>
-          <Link className="lg-bell-btn lg-press" to={`/h5/${cid}/alarms?processed=false`} aria-label="未处理告警">
+          <Link className="lg-bell-btn lg-press" to={`/h5/${cid}/alarm-list?processed=false`} aria-label="未处理告警">
             <Icon name="bell" size={21} />
             {badge && <span className="lg-bell-badge">{badge}</span>}
           </Link>

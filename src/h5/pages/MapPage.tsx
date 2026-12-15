@@ -197,7 +197,7 @@ function DeviceLinks({ cid, siteId, device }: { cid: number; siteId: number; dev
   const sn = encodeURIComponent(device.deviceSn)
   return (
     <div className="lg-row" style={{ gap: 10, flex: 'none' }}>
-      <Link className="lg-sec-link" to={`/h5/${cid}/alarms?deviceSn=${sn}&processed=false&siteId=${siteId}`}>
+      <Link className="lg-sec-link" to={`/h5/${cid}/alarm-list?deviceSn=${sn}&processed=false&siteId=${siteId}`}>
         告警
       </Link>
       <Link className="lg-sec-link" to={`/h5/${cid}/devices?siteId=${siteId}&deviceSn=${sn}`}>

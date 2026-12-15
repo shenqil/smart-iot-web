@@ -23,7 +23,7 @@ export function FavoritesSection() {
       {!entry?.favorites.length ? (
         <Empty title="关注常用设备，快速查看读数" icon="heart">
           <div>把常看的设备加入关注，首页直达</div>
-          <Link className="lg-sec-link" style={{ marginTop: 8 }} to={`${base}/devices`}>
+          <Link className="lg-sec-link" style={{ marginTop: 8 }} to={`${base}/device-list`}>
             去选择设备
             <Icon name="chevR" size={15} />
           </Link>

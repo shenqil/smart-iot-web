@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { errorText } from '@/api/errors'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 
 interface ToastItem {
   id: number
@@ -87,6 +88,7 @@ export const mobileDialog = {
 export function FeedbackHost() {
   const [, setTick] = useState(0)
   const [busy, setBusy] = useState(false)
+  useBodyScrollLock(Boolean(currentDialog))
 
   useEffect(() => {
     const update = () => setTick((t) => t + 1)

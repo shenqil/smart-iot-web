@@ -14,7 +14,7 @@ export function AlarmPreviewSection() {
     <Card
       title="待处理告警"
       extra={
-        <Link className="lg-sec-link" to={`${base}/alarms?processed=false`}>
+        <Link className="lg-sec-link" to={`${base}/alarm-list?processed=false`}>
           查看全部
           <Icon name="chevR" size={15} />
         </Link>

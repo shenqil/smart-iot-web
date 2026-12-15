@@ -120,11 +120,14 @@ export default function AnalysisPanel({
   useEffect(() => {
     if (!onFilter) return
     onFilter(
-      <button type="button" className="lg-glass lg-press" aria-label="分析条件" onClick={() => openSheetRef.current()}>
-        <span style={{ color: 'var(--lg-green)' }}>
-          <Icon name="filter" size={20} />
-        </span>
-        <span>条件</span>
+      <button
+        type="button"
+        className="lg-card-action lg-press"
+        aria-label="分析条件"
+        title="分析条件"
+        onClick={() => openSheetRef.current()}
+      >
+        <Icon name="filter" size={19} />
       </button>,
     )
     return () => onFilter(null)

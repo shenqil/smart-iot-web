@@ -7,7 +7,7 @@ import { useCompanyId } from '@/hooks/session'
 import { listDevices } from '../api'
 import { DeviceStatus } from '../components/DeviceStatus'
 import { deviceTileStyle } from '../deviceCards'
-import { Failure, Icon, Loading, MobileListView, SearchFilterBar, Sheet } from '../ui'
+import { CompactSwitch, Failure, Icon, Loading, MobileListView, SearchFilterBar, Sheet } from '../ui'
 
 export function DeviceSwitcher({
   open,
@@ -62,98 +62,88 @@ export function DeviceSwitcher({
     [query.data?.pages],
   )
 
+  const searchHeader =
+    !sites.isLoading && !sites.isError ? (
+      <SearchFilterBar
+        sticky={false}
+        value={search}
+        onChange={setSearch}
+        placeholder={currentSite ? `搜索「${currentSite.name}」设备` : '搜索全部设备'}
+        trailing={
+          siteList.length > 0 ? (
+            <CompactSwitch
+              value={activeSiteId != null ? String(activeSiteId) : ''}
+              options={[
+                { key: '', label: '全部园区' },
+                ...siteList.map((item) => ({ key: String(item.id), label: item.name })),
+              ]}
+              onChange={(v) => {
+                setSite(v ? Number(v) : undefined)
+                setSearch('')
+                setKeyword('')
+              }}
+              ariaLabel="园区"
+            />
+          ) : undefined
+        }
+      />
+    ) : undefined
+
   return (
-    <Sheet title="切换设备" visible={open} close={close}>
+    <Sheet title="切换设备" visible={open} close={close} headerExtra={searchHeader}>
       {sites.isLoading ? (
         <Loading />
       ) : sites.isError ? (
         <Failure error={sites.error} retry={() => void sites.refetch()} />
       ) : (
-        <>
-          {siteList.length > 0 && (
-            <div className="lg-chips">
+        <MobileListView
+          items={devices}
+          keyExtractor={(device) => device.deviceSn}
+          cardWrap={false}
+          isPending={query.isLoading}
+          isError={query.isError}
+          error={query.error}
+          onRetry={() => void query.refetch()}
+          hasMore={!!query.hasNextPage}
+          loadMore={async () => {
+            await query.fetchNextPage()
+          }}
+          emptyTitle={keyword ? '没有匹配的设备' : '暂无设备'}
+          renderItem={(device) => {
+            const typeName = types.nameOf(device.deviceTypeId)
+            const tile = deviceTileStyle(typeName)
+            const isCurrent = device.deviceSn === currentSn
+            return (
               <button
                 type="button"
-                className={`lg-chip${activeSiteId == null ? ' active' : ''}`}
-                onClick={() => setSite(undefined)}
+                className={`lg-pick-row${isCurrent ? ' sel' : ''}`}
+                aria-current={isCurrent ? 'true' : undefined}
+                onClick={() => {
+                  navigate(
+                    `/h5/${cid}/devices?deviceSn=${encodeURIComponent(device.deviceSn)}${activeSiteId != null ? `&siteId=${activeSiteId}` : ''}`,
+                  )
+                  close()
+                }}
               >
-                全部
+                <span className="lg-tile lg-tile-sm" style={{ background: tile.bg }}>
+                  <Icon name={tile.icon} size={18} />
+                </span>
+                <span className="lg-grow">
+                  <span className="lg-list-name lg-ellipsis">{device.name}</span>
+                  <span className="lg-list-sub lg-ellipsis">
+                    {typeName} · {device.deviceSn}
+                  </span>
+                </span>
+                <DeviceStatus online={device.online} onlineState={device.onlineState} />
+                {isCurrent && (
+                  <span style={{ color: 'var(--lg-green)' }}>
+                    <Icon name="check" size={18} />
+                  </span>
+                )}
               </button>
-              {siteList.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={item.id === activeSiteId}
-                  className={`lg-chip${item.id === activeSiteId ? ' active' : ''}`}
-                  onClick={() => {
-                    setSite(item.id)
-                    setSearch('')
-                    setKeyword('')
-                  }}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <SearchFilterBar
-            sticky={false}
-            value={search}
-            onChange={setSearch}
-            placeholder={currentSite ? `搜索「${currentSite.name}」设备` : '搜索全部设备'}
-          />
-
-          <MobileListView
-            items={devices}
-            keyExtractor={(device) => device.deviceSn}
-            cardWrap={false}
-            isPending={query.isLoading}
-            isError={query.isError}
-            error={query.error}
-            onRetry={() => void query.refetch()}
-            hasMore={!!query.hasNextPage}
-            loadMore={async () => {
-              await query.fetchNextPage()
-            }}
-            emptyTitle={keyword ? '没有匹配的设备' : '暂无设备'}
-            renderItem={(device) => {
-              const typeName = types.nameOf(device.deviceTypeId)
-              const tile = deviceTileStyle(typeName)
-              const isCurrent = device.deviceSn === currentSn
-              return (
-                <button
-                  type="button"
-                  className={`lg-pick-row${isCurrent ? ' sel' : ''}`}
-                  aria-current={isCurrent ? 'true' : undefined}
-                  onClick={() => {
-                    navigate(
-                      `/h5/${cid}/devices?deviceSn=${encodeURIComponent(device.deviceSn)}${activeSiteId != null ? `&siteId=${activeSiteId}` : ''}`,
-                    )
-                    close()
-                  }}
-                >
-                  <span className="lg-tile lg-tile-sm" style={{ background: tile.bg }}>
-                    <Icon name={tile.icon} size={18} />
-                  </span>
-                  <span className="lg-grow">
-                    <span className="lg-list-name lg-ellipsis">{device.name}</span>
-                    <span className="lg-list-sub lg-ellipsis">
-                      {typeName} · {device.deviceSn}
-                    </span>
-                  </span>
-                  <DeviceStatus online={device.online} onlineState={device.onlineState} />
-                  {isCurrent && (
-                    <span style={{ color: 'var(--lg-green)' }}>
-                      <Icon name="check" size={18} />
-                    </span>
-                  )}
-                </button>
-              )
-            }}
-          />
-        </>
+            )
+          }}
+        />
       )}
     </Sheet>
   )

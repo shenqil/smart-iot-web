@@ -113,14 +113,18 @@ function Me() {
             </div>
             <div className="lg-stat-lab">园区</div>
           </Link>
-          <Link to={`${base}/devices`} className="lg-stat-block lg-press" style={{ textAlign: 'center', padding: 10 }}>
+          <Link
+            to={`${base}/device-list`}
+            className="lg-stat-block lg-press"
+            style={{ textAlign: 'center', padding: 10 }}
+          >
             <div className="lg-stat-num" style={{ fontSize: 22 }}>
               {summary.data?.deviceCount ?? '—'}
             </div>
             <div className="lg-stat-lab">设备</div>
           </Link>
           <Link
-            to={`${base}/alarms?processed=false`}
+            to={`${base}/alarm-list?processed=false`}
             className="lg-stat-block lg-press"
             style={{ textAlign: 'center', padding: 10 }}
           >
@@ -669,7 +673,7 @@ function CompanyInfo() {
             <div className="lg-stat-num">{summary.data?.siteCount ?? '—'}</div>
             <div className="lg-stat-lab">园区</div>
           </Link>
-          <Link to={`${base}/devices`} className="lg-stat-block lg-press">
+          <Link to={`${base}/device-list`} className="lg-stat-block lg-press">
             <div className="lg-stat-num">{summary.data?.deviceCount ?? '—'}</div>
             <div className="lg-stat-lab">设备</div>
           </Link>

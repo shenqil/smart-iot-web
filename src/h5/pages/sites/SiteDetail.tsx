@@ -147,13 +147,13 @@ function SiteShortcuts({ siteId }: { siteId: number }) {
           </span>
           <span>设备分布</span>
         </Link>
-        <Link className="lg-glass lg-press" to={`${base}/devices?siteId=${siteId}`}>
+        <Link className="lg-glass lg-press" to={`${base}/device-list?siteId=${siteId}`}>
           <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#34d399,#059669)' }}>
             <Icon name="devices" size={20} />
           </span>
           <span>园区设备</span>
         </Link>
-        <Link className="lg-glass lg-press" to={`${base}/alarms?siteId=${siteId}&processed=false`}>
+        <Link className="lg-glass lg-press" to={`${base}/alarm-list?siteId=${siteId}&processed=false`}>
           <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#ffb340,#f07f13)' }}>
             <Icon name="bell" size={20} />
           </span>
@@ -173,7 +173,7 @@ function SiteAlarms({ siteId }: { siteId: number }) {
     <Card
       title="园区最新告警"
       extra={
-        <Link className="lg-sec-link" to={`${base}/alarms?siteId=${siteId}&processed=false`}>
+        <Link className="lg-sec-link" to={`${base}/alarm-list?siteId=${siteId}&processed=false`}>
           查看全部
           <Icon name="chevR" size={15} />
         </Link>

@@ -6,7 +6,8 @@ export { LocalErrorBoundary } from './components/LocalErrorBoundary'
 export { MobileListView } from './components/MobileListView'
 export { StatRing } from './components/metrics'
 export { OfflineBanner } from './components/OfflineBanner'
-export { Page } from './components/Page'
+export { Page, type PageSearchConfig } from './components/Page'
+export { PageTopBar } from './components/PageTopBar'
 export { PullRefresh } from './components/PullRefresh'
 export {
   Card,
@@ -18,5 +19,5 @@ export {
   SectionHeading,
   StatusTag,
 } from './components/primitives'
-export { Choice, FilterOptions, SearchFilterBar, Sheet } from './components/selection'
+export { Choice, CompactSwitch, FilterOptions, SearchFilterBar, Sheet } from './components/selection'
 export { useVisible } from './hooks/useVisible'

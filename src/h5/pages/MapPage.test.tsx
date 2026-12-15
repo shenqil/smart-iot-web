@@ -142,7 +142,7 @@ describe('园区设备地图', () => {
     expect(screen.getByText(/无坐标 1 台/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '东区泵站 · 3 条未处理告警' }))
     expect(screen.getAllByRole('link', { name: '告警' }).map((link) => link.getAttribute('href'))).toContain(
-      '/h5/3/alarms?deviceSn=SN8&processed=false&siteId=2',
+      '/h5/3/alarm-list?deviceSn=SN8&processed=false&siteId=2',
     )
     expect(screen.getAllByRole('link', { name: '详情' }).map((link) => link.getAttribute('href'))).toContain(
       '/h5/3/devices?siteId=2&deviceSn=SN9',

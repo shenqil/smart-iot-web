@@ -1,10 +1,12 @@
 import { createPortal } from 'react-dom'
 import { useVersionCheck } from '@/shared/hooks/useVersionCheck'
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { mobileContainer } from './feedback'
 import { Icon } from './Icon'
 
 export function VersionUpdateDialog() {
   const { visible, countdown, reload } = useVersionCheck()
+  useBodyScrollLock(visible)
   if (!visible || typeof document === 'undefined') return null
 
   return createPortal(

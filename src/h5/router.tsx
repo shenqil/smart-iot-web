@@ -46,7 +46,15 @@ export const router = createBrowserRouter([
             path: 'devices',
             lazy: async () => ({ Component: (await import('@/h5/pages/DevicesPage')).default }),
           },
+          {
+            path: 'device-list',
+            lazy: async () => ({ Component: (await import('@/h5/pages/DevicesPage')).default }),
+          },
           { path: 'alarms', lazy: async () => ({ Component: (await import('@/h5/pages/AlarmsPage')).default }) },
+          {
+            path: 'alarm-list',
+            lazy: async () => ({ Component: (await import('@/h5/pages/AlarmsPage')).default }),
+          },
           {
             path: 'alarms/:alarmId',
             lazy: async () => ({ Component: (await import('@/h5/pages/AlarmsPage')).default }),

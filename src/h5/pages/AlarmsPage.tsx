@@ -18,6 +18,7 @@ import { positiveId } from '../filters'
 import { useUrlFilters } from '../hooks/useUrlFilters'
 import {
   Card,
+  CompactSwitch,
   DetailList,
   Failure,
   FilterOptions,
@@ -145,11 +146,18 @@ function AlarmRow({
   )
 }
 
+const PROCESSED_TABS: readonly { key: ProcessedTab; label: string }[] = [
+  { key: 'false', label: '未处理' },
+  { key: 'true', label: '已处理' },
+  { key: 'all', label: '全部' },
+]
+
 function AlarmList() {
   const cid = useCompanyId()
   const location = useLocation()
   const { params, patch } = useUrlFilters()
-  const isTabActive = location.pathname.endsWith('/alarms')
+  const isTabActive = location.pathname.endsWith('/alarms') || location.pathname.endsWith('/alarm-list')
+  const isSubpage = location.pathname.endsWith('/alarm-list') || params.has('deviceSn')
 
   const [processed, setProcessed] = useState<ProcessedTab>(() => parseProcessedTab(params.get('processed')))
   const urlProcessed = params.get('processed')
@@ -169,6 +177,13 @@ function AlarmList() {
   const [handling, setHandling] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const selectProcessed = (next: ProcessedTab) => {
+    setProcessed(next)
+    setMulti(false)
+    setPicked(new Set())
+    window.scrollTo(0, 0)
+  }
 
   const sites = useQuery(appSitesQuery(cid))
   const keyword = params.get('keyword') ?? ''
@@ -221,18 +236,56 @@ function AlarmList() {
     }
   }
 
+  const compactSwitch = (
+    <CompactSwitch value={processed} options={PROCESSED_TABS} onChange={selectProcessed} ariaLabel="告警状态" />
+  )
+
   return (
-    <Page header={false} title="告警">
-      <div className="lg-row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div>
-          <h1 className="lg-page-title">告警</h1>
-          <p className="lg-page-sub">越限、离线等异常事件集中处理</p>
+    <Page
+      header={isSubpage}
+      back={isSubpage}
+      title="告警"
+      search={
+        isSubpage
+          ? {
+              value: search,
+              onChange: setSearch,
+              placeholder: '搜索设备 SN / 名称、告警描述',
+              onFilter: () => setOpen(true),
+              filterLabel: '筛选告警',
+              filterActive: hasFilter,
+              trailing: compactSwitch,
+            }
+          : undefined
+      }
+    >
+      {!isSubpage && (
+        <div className="lg-row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingInline: 6 }}>
+          <div>
+            <h1 className="lg-page-title">告警</h1>
+            <p className="lg-page-sub">越限、离线等异常事件集中处理</p>
+          </div>
+          {processed !== 'true' && (
+            <button
+              type="button"
+              className="lg-chip"
+              style={{ marginBottom: 14 }}
+              onClick={() => {
+                setMulti((v) => !v)
+                setPicked(new Set())
+              }}
+            >
+              {multi ? '取消多选' : '批量处理'}
+            </button>
+          )}
         </div>
-        {processed !== 'true' && (
+      )}
+
+      {isSubpage && processed !== 'true' && (
+        <div className="lg-row" style={{ justifyContent: 'flex-end', marginBottom: 10, paddingInline: 4 }}>
           <button
             type="button"
             className="lg-chip"
-            style={{ marginBottom: 14 }}
             onClick={() => {
               setMulti((v) => !v)
               setPicked(new Set())
@@ -240,42 +293,21 @@ function AlarmList() {
           >
             {multi ? '取消多选' : '批量处理'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="lg-segmented lg-glass-strong" role="tablist">
-        {(
-          [
-            ['false', '未处理'],
-            ['true', '已处理'],
-            ['all', '全部'],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={processed === key}
-            className={processed === key ? 'active' : undefined}
-            onClick={() => {
-              setProcessed(key)
-              setMulti(false)
-              setPicked(new Set())
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <SearchFilterBar
-        value={search}
-        onChange={setSearch}
-        placeholder="搜索设备 SN / 名称、告警描述"
-        onFilter={() => setOpen(true)}
-        filterLabel="筛选告警"
-        filterActive={hasFilter}
-      />
+      {!isSubpage && (
+        <SearchFilterBar
+          className="lg-alarms-searchbar"
+          value={search}
+          onChange={setSearch}
+          placeholder="搜索设备 SN / 名称、告警描述"
+          onFilter={() => setOpen(true)}
+          filterLabel="筛选告警"
+          filterActive={hasFilter}
+          trailing={compactSwitch}
+        />
+      )}
 
       <MobileListView
         items={records}

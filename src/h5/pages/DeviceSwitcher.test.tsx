@@ -44,7 +44,7 @@ describe('切换设备', () => {
     })
     renderSwitcher()
     expect(await screen.findByText('未分组水泵')).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: '园区' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^园区：/ })).not.toBeInTheDocument()
     expect(listDevices).toHaveBeenCalledWith(
       1,
       { siteId: undefined, keyword: undefined, page: 1, pageSize: 20 },
@@ -60,7 +60,7 @@ describe('切换设备', () => {
     expect(listDevices).not.toHaveBeenCalled()
   })
 
-  it('左侧切换园区时联动右侧搜索框占位、统计与设备列表', async () => {
+  it('搜索框右侧切换园区时联动搜索框占位与设备列表', async () => {
     loadSites.mockResolvedValue([
       { id: 10, name: '东区' },
       { id: 20, name: '西区' },
@@ -88,7 +88,10 @@ describe('切换设备', () => {
     fireEvent.change(input, { target: { value: 'E001' } })
     expect(input).toHaveValue('E001')
 
-    fireEvent.click(screen.getByRole('tab', { name: '西区' }))
+    const siteBtn = screen.getByRole('button', { name: '园区：东区' })
+    expect(siteBtn.closest('.lg-searchbar')).toBeInTheDocument()
+    fireEvent.click(siteBtn)
+    fireEvent.click(screen.getByRole('option', { name: '西区' }))
     expect(await screen.findByText('西区水泵')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('搜索「西区」设备')).toHaveValue('')
     await waitFor(() => {

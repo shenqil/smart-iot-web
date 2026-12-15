@@ -63,8 +63,8 @@ export function OverviewSection() {
               <MetricGrid
                 items={[
                   { label: '园区', value: stats.siteCount, to: `${base}/sites` },
-                  { label: '设备', value: stats.deviceCount, to: `${base}/devices` },
-                  { label: '待处理告警', value: pendingText, to: `${base}/alarms?processed=false` },
+                  { label: '设备', value: stats.deviceCount, to: `${base}/device-list` },
+                  { label: '待处理告警', value: pendingText, to: `${base}/alarm-list?processed=false` },
                 ]}
               />
             </>
@@ -73,7 +73,7 @@ export function OverviewSection() {
       </Card>
 
       {count.data && count.data.count > 0 && (
-        <Link className="lg-alert-banner lg-press" to={`${base}/alarms?processed=false`}>
+        <Link className="lg-alert-banner lg-press" to={`${base}/alarm-list?processed=false`}>
           <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#ffb340,#f07f13)' }}>
             <Icon name="alert" size={20} />
           </span>

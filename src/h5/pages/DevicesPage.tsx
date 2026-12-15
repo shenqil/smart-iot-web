@@ -9,7 +9,7 @@ import { listDevices } from '../api'
 import { DeviceBookmarkCard, DeviceListItem } from '../deviceCards'
 import { deviceFilterLabels, readDeviceFilters } from '../filters'
 import { preferenceKey, useMobilePreferences } from '../preferences'
-import { Empty, FilterOptions, Icon, MobileListView, Page, SearchFilterBar, Sheet } from '../ui'
+import { CompactSwitch, Empty, FilterOptions, Icon, MobileListView, Page, SearchFilterBar, Sheet } from '../ui'
 import DevicePage from './DevicePage'
 
 export default function DevicesPage() {
@@ -30,7 +30,8 @@ function DeviceList() {
   const me = useMe()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const isTabActive = location.pathname.endsWith('/devices') && !params.has('deviceSn')
+  const isTabActive =
+    (location.pathname.endsWith('/devices') || location.pathname.endsWith('/device-list')) && !params.has('deviceSn')
   const currentFilters = readDeviceFilters(params)
 
   const filtersRef = useRef(currentFilters)
@@ -49,6 +50,7 @@ function DeviceList() {
   const entry = useMobilePreferences((s) => s.entries[preferenceKey(me.id, cid)])
   const bookmarks = (mode === 'favorites' ? entry?.favorites : entry?.recent) ?? []
   const isBookmarks = ['favorites', 'recent'].includes(mode ?? '')
+  const isSubpage = isBookmarks || location.pathname.endsWith('/device-list')
 
   const siteList = sites.data ?? []
   const hasSites = siteList.length > 0
@@ -147,38 +149,76 @@ function DeviceList() {
     ? deviceFilterLabels(filters, { type: filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : undefined })
     : modalFilterLabels
 
+  const siteSwitch = !isBookmarks ? (
+    sites.isError ? (
+      <button
+        type="button"
+        className="lg-compact-switch-btn lg-glass-strong"
+        onClick={() => {
+          void sites.refetch()
+        }}
+      >
+        <span>园区重试</span>
+      </button>
+    ) : hasSites ? (
+      <CompactSwitch
+        value={filters.siteId != null ? String(filters.siteId) : ''}
+        options={[
+          { key: '', label: '全部园区' },
+          ...siteList.map((item) => ({ key: String(item.id), label: item.name })),
+        ]}
+        onChange={(v) => selectSite(v ? Number(v) : undefined)}
+        ariaLabel="园区"
+      />
+    ) : undefined
+  ) : undefined
+
   return (
     <Page
-      header={isBookmarks}
-      back={isBookmarks}
+      header={isSubpage}
+      back={isSubpage}
       scrollResetToken={siteSwitchSeq}
       title={mode === 'favorites' ? '我的关注' : mode === 'recent' ? '最近访问' : '设备'}
+      search={
+        isSubpage
+          ? {
+              value: search,
+              onChange: setSearch,
+              placeholder: isBookmarks
+                ? '搜索已保存的设备名称或 SN'
+                : currentSite
+                  ? `搜索「${currentSite.name}」设备`
+                  : '搜索设备名称、SN',
+              onFilter: !isBookmarks ? () => setOpen(true) : undefined,
+              filterLabel: '筛选设备',
+              filterActive: modalFilterLabels.length > 0,
+              trailing: siteSwitch,
+            }
+          : undefined
+      }
     >
-      {!isBookmarks && (
+      {!isSubpage && (
         <>
-          <h1 className="lg-page-title">设备</h1>
-          <p className="lg-page-sub">
-            {typeof totalCount === 'number'
-              ? `共 ${totalCount} 台 · 当前已载入在线 ${onlineCount} 台`
-              : '按园区与类型浏览全部设备'}
-          </p>
+          <div style={{ paddingInline: 6 }}>
+            <h1 className="lg-page-title">设备</h1>
+            <p className="lg-page-sub">
+              {typeof totalCount === 'number'
+                ? `共 ${totalCount} 台 · 当前已载入在线 ${onlineCount} 台`
+                : '按园区与类型浏览全部设备'}
+            </p>
+          </div>
+          <SearchFilterBar
+            className="lg-page-searchbar"
+            value={search}
+            onChange={setSearch}
+            placeholder={currentSite ? `搜索「${currentSite.name}」设备` : '搜索设备名称、SN'}
+            onFilter={() => setOpen(true)}
+            filterLabel="筛选设备"
+            filterActive={modalFilterLabels.length > 0}
+            trailing={siteSwitch}
+          />
         </>
       )}
-
-      <SearchFilterBar
-        value={search}
-        onChange={setSearch}
-        placeholder={
-          isBookmarks
-            ? '搜索已保存的设备名称或 SN'
-            : currentSite
-              ? `搜索「${currentSite.name}」设备`
-              : '搜索设备名称、SN'
-        }
-        onFilter={!isBookmarks ? () => setOpen(true) : undefined}
-        filterLabel="筛选设备"
-        filterActive={modalFilterLabels.length > 0}
-      />
 
       {isBookmarks ? (
         <>
@@ -206,7 +246,7 @@ function DeviceList() {
           ) : (
             <div className="lg-card">
               <Empty title="暂无设备" icon={mode === 'favorites' ? 'heart' : 'history'}>
-                <Link className="lg-sec-link" to={`${base}/devices`}>
+                <Link className="lg-sec-link" to={`${base}/device-list`}>
                   去查看设备
                   <Icon name="chevR" size={15} />
                 </Link>
@@ -220,95 +260,53 @@ function DeviceList() {
           )}
         </>
       ) : (
-        <div className="lg-device-layout">
-          {(hasSites || sites.isError) && (
-            <div className="lg-rail lg-glass" role="tablist" aria-label="园区">
+        <div className="lg-device-col">
+          <div className="lg-row" style={{ justifyContent: 'space-between', marginBottom: 8, paddingInline: 4 }}>
+            <div className="lg-count-line" style={{ margin: 0 }}>
+              {currentSite ? currentSite.name : '全部园区'}
+              {typeof totalCount === 'number' && !query.isPending ? ` · ${totalCount} 台` : ''}
+            </div>
+            {summaryFilterLabels.length > 0 && (
               <button
                 type="button"
-                role="tab"
-                aria-selected={filters.siteId == null}
-                className={filters.siteId == null ? 'active' : undefined}
-                onClick={() => selectSite(undefined)}
+                aria-label="清除筛选"
+                className="lg-chip active"
+                style={{ minHeight: 28, padding: '3px 10px', fontSize: 11.5 }}
+                onClick={clearFilters}
               >
-                全部
+                {summaryFilterLabels.join(' · ')}
+                <Icon name="close" size={12} />
               </button>
-              {sites.isError ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void sites.refetch()
-                  }}
-                >
-                  重试
-                </button>
-              ) : (
-                siteList.map((item) => {
-                  const active = item.id === filters.siteId
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      className={active ? 'active' : undefined}
-                      onClick={() => selectSite(item.id)}
-                    >
-                      {item.name}
-                    </button>
-                  )
-                })
-              )}
-            </div>
-          )}
-
-          <div className="lg-device-col">
-            <div className="lg-row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-              <div className="lg-count-line" style={{ margin: 0 }}>
-                {currentSite ? currentSite.name : '全部园区'}
-                {typeof totalCount === 'number' && !query.isPending ? ` · ${totalCount} 台` : ''}
-              </div>
-              {summaryFilterLabels.length > 0 && (
-                <button
-                  type="button"
-                  aria-label="清除筛选"
-                  className="lg-chip active"
-                  style={{ minHeight: 28, padding: '3px 10px', fontSize: 11.5 }}
-                  onClick={clearFilters}
-                >
-                  {summaryFilterLabels.join(' · ')}
-                  <Icon name="close" size={12} />
-                </button>
-              )}
-            </div>
-
-            <MobileListView
-              items={devices}
-              renderItem={(d) => (
-                <DeviceListItem
-                  device={d}
-                  typeName={types.nameOf(d.deviceTypeId)}
-                  to={`${base}/devices?deviceSn=${encodeURIComponent(d.deviceSn)}${filters.siteId ? `&siteId=${filters.siteId}` : ''}${goal === 'history' && d.sensors.length ? '&tab=history' : ''}`}
-                  favorite={favoriteSns.has(d.deviceSn)}
-                  onFavorite={() => toggleFavorite(d)}
-                />
-              )}
-              keyExtractor={(d) => d.deviceSn}
-              isPending={query.isPending}
-              isError={query.isError}
-              error={query.error}
-              onRetry={() => {
-                void query.refetch()
-              }}
-              onRefresh={async () => {
-                await query.refetch()
-              }}
-              hasMore={!!query.hasNextPage}
-              loadMore={async () => {
-                await query.fetchNextPage()
-              }}
-              emptyTitle={filters.keyword ? '没有匹配的设备' : currentSite ? '当前园区暂无设备' : '当前条件下暂无设备'}
-            />
+            )}
           </div>
+
+          <MobileListView
+            items={devices}
+            renderItem={(d) => (
+              <DeviceListItem
+                device={d}
+                typeName={types.nameOf(d.deviceTypeId)}
+                to={`${base}/devices?deviceSn=${encodeURIComponent(d.deviceSn)}${filters.siteId ? `&siteId=${filters.siteId}` : ''}${goal === 'history' && d.sensors.length ? '&tab=history' : ''}`}
+                favorite={favoriteSns.has(d.deviceSn)}
+                onFavorite={() => toggleFavorite(d)}
+              />
+            )}
+            keyExtractor={(d) => d.deviceSn}
+            isPending={query.isPending}
+            isError={query.isError}
+            error={query.error}
+            onRetry={() => {
+              void query.refetch()
+            }}
+            onRefresh={async () => {
+              await query.refetch()
+            }}
+            hasMore={!!query.hasNextPage}
+            loadMore={async () => {
+              await query.fetchNextPage()
+            }}
+            emptyTitle={filters.keyword ? '没有匹配的设备' : currentSite ? '当前园区暂无设备' : '当前条件下暂无设备'}
+          />
         </div>
       )}
 

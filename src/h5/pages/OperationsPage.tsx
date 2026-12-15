@@ -10,7 +10,7 @@ import { fmtDateTime } from '@/lib/time'
 import { TimeFilter } from '../components/TimeRangeFilter'
 import { positiveId } from '../filters'
 import { useUrlFilters } from '../hooks/useUrlFilters'
-import { FilterOptions, Icon, MobileListView, Notice, Page, SearchFilterBar, Sheet, StatusTag } from '../ui'
+import { FilterOptions, Icon, MobileListView, Notice, Page, Sheet, StatusTag } from '../ui'
 
 const SOURCES: Record<string, string> = {
   manual: '手动',
@@ -80,16 +80,17 @@ export default function OperationsPage() {
   )
 
   return (
-    <Page title="操作记录">
-      <SearchFilterBar
-        placeholder="搜索设备 SN、名称、操作人"
-        value={search}
-        onChange={setSearch}
-        onFilter={() => setOpen(true)}
-        filterLabel="筛选记录"
-        filterActive={hasActiveFilter}
-      />
-
+    <Page
+      title="操作记录"
+      search={{
+        value: search,
+        onChange: setSearch,
+        placeholder: '搜索设备 SN、名称、操作人',
+        onFilter: () => setOpen(true),
+        filterLabel: '筛选记录',
+        filterActive: hasActiveFilter,
+      }}
+    >
       <Notice>同一设备的操作记录在授权范围内共享 · 保留当月与上月</Notice>
 
       <MobileListView

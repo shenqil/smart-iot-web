@@ -20,7 +20,7 @@ export function DistributionSection() {
     <Card
       title="设备类型分布"
       extra={
-        <Link className="lg-sec-link" to={`${base}/devices`}>
+        <Link className="lg-sec-link" to={`${base}/device-list`}>
           全部设备
           <Icon name="chevR" size={15} />
         </Link>
@@ -40,7 +40,7 @@ export function DistributionSection() {
             label: types.nameOf(t.deviceTypeId),
             count: t.count,
             color: deviceTypeColor(t.deviceTypeId),
-            to: t.deviceTypeId == null ? `${base}/devices` : `${base}/devices?deviceTypeId=${t.deviceTypeId}`,
+            to: t.deviceTypeId == null ? `${base}/device-list` : `${base}/device-list?deviceTypeId=${t.deviceTypeId}`,
           }))}
         />
       )}

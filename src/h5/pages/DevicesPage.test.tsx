@@ -35,9 +35,15 @@ afterEach(() => {
 
 function renderDevicesPage(initialEntry = '/h5/1/devices') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const router = createMemoryRouter([{ path: '/h5/:companyId/devices', element: <DevicesPage /> }], {
-    initialEntries: [initialEntry],
-  })
+  const router = createMemoryRouter(
+    [
+      { path: '/h5/:companyId/devices', element: <DevicesPage /> },
+      { path: '/h5/:companyId/device-list', element: <DevicesPage /> },
+    ],
+    {
+      initialEntries: [initialEntry],
+    },
+  )
   return {
     router,
     ...render(
@@ -49,7 +55,7 @@ function renderDevicesPage(initialEntry = '/h5/1/devices') {
 }
 
 describe('设备列表页', () => {
-  it('左侧展示园区列表，点击园区联动右侧设备列表且不高亮筛选按钮', async () => {
+  it('搜索栏右侧展示园区切换，选择园区联动设备列表且不高亮筛选按钮', async () => {
     loadSites.mockResolvedValue([
       { id: 10, name: '东区' },
       { id: 20, name: '西区' },
@@ -95,12 +101,13 @@ describe('设备列表页', () => {
 
     const { router } = renderDevicesPage()
     expect(await screen.findByText('东区水泵')).toBeInTheDocument()
-    expect(screen.getByRole('tablist', { name: '园区' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: '全部' })).toHaveAttribute('aria-selected', 'true')
+    const siteTrigger = screen.getByRole('button', { name: '园区：全部园区' })
+    expect(siteTrigger.closest('.lg-searchbar')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('tab', { name: '西区' }))
+    fireEvent.click(siteTrigger)
+    fireEvent.click(screen.getByRole('option', { name: '西区' }))
     expect(await screen.findByText('西区水泵')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: '西区' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('button', { name: '园区：西区' })).toBeInTheDocument()
     expect(screen.getByPlaceholderText('搜索「西区」设备')).toBeInTheDocument()
     expect(router.state.location.search).toBe('?siteId=20')
     expect(screen.getByRole('button', { name: '筛选设备' })).not.toHaveClass('is-active')
@@ -153,7 +160,7 @@ describe('设备列表页', () => {
     expect(filterBtn.querySelector('.lg-filter-dot')).not.toBeInTheDocument()
   })
 
-  it('没有园区时隐藏左侧园区栏并正常展示全部设备', async () => {
+  it('没有园区时隐藏园区切换按钮并正常展示全部设备', async () => {
     loadSites.mockResolvedValue([])
     listDevices.mockResolvedValue({
       records: [
@@ -175,7 +182,7 @@ describe('设备列表页', () => {
 
     renderDevicesPage()
     expect(await screen.findByText('未分组水泵')).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: '园区' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^园区：/ })).not.toBeInTheDocument()
   })
 
   it('园区列表为空且 URL 带有 siteId 时仍允许清除园区筛选', async () => {
@@ -205,7 +212,7 @@ describe('设备列表页', () => {
 
     const { router } = renderDevicesPage('/h5/1/devices?siteId=20')
     expect(await screen.findByRole('button', { name: '清除筛选' })).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: '园区' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^园区：/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '筛选设备' })).not.toHaveClass('is-active')
 
     fireEvent.click(screen.getByRole('button', { name: '清除筛选' }))
@@ -213,7 +220,7 @@ describe('设备列表页', () => {
     expect(router.state.location.search).toBe('')
   })
 
-  it('切换园区时将选中园区滚入侧栏可视区并重置页面滚动位置', async () => {
+  it('切换园区时重置页面滚动位置', async () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     loadSites.mockResolvedValue([
       { id: 10, name: '东区' },
@@ -241,50 +248,56 @@ describe('设备列表页', () => {
       renderDevicesPage()
       expect(await screen.findByText('东区水泵')).toBeInTheDocument()
 
-      const sidebar = screen.getByRole('tablist', { name: '园区' })
-      const westTab = screen.getByRole('tab', { name: '西区' })
-      vi.spyOn(sidebar, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 300,
-        left: 0,
-        right: 104,
-        width: 104,
-        height: 200,
-        x: 0,
-        y: 100,
-        toJSON: () => ({}),
-      })
-      vi.spyOn(westTab, 'getBoundingClientRect').mockReturnValue({
-        top: 280,
-        bottom: 340,
-        left: 0,
-        right: 104,
-        width: 104,
-        height: 60,
-        x: 0,
-        y: 280,
-        toJSON: () => ({}),
-      })
-
-      fireEvent.click(westTab)
+      fireEvent.click(screen.getByRole('button', { name: '园区：全部园区' }))
+      fireEvent.click(screen.getByRole('option', { name: '西区' }))
       await waitFor(() => {
-        expect(westTab).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByRole('button', { name: '园区：西区' })).toBeInTheDocument()
         expect(scrollTo).toHaveBeenCalledWith(0, 0)
       })
 
-      fireEvent.click(screen.getByRole('tab', { name: '东区' }))
+      fireEvent.click(screen.getByRole('button', { name: '园区：西区' }))
+      fireEvent.click(screen.getByRole('option', { name: '东区' }))
       await waitFor(() => {
-        expect(screen.getByRole('tab', { name: '东区' })).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByRole('button', { name: '园区：东区' })).toBeInTheDocument()
       })
 
       scrollTo.mockClear()
-      fireEvent.click(westTab)
+      fireEvent.click(screen.getByRole('button', { name: '园区：东区' }))
+      fireEvent.click(screen.getByRole('option', { name: '西区' }))
       await waitFor(() => {
-        expect(westTab).toHaveAttribute('aria-selected', 'true')
+        expect(screen.getByRole('button', { name: '园区：西区' })).toBeInTheDocument()
         expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
       })
     } finally {
       scrollTo.mockRestore()
     }
+  })
+
+  it('二级设备列表路由渲染通用顶部栏并在右侧提供园区切换', async () => {
+    loadSites.mockResolvedValue([{ id: 10, name: '东区' }])
+    listDevices.mockResolvedValue({
+      records: [
+        {
+          id: 1,
+          name: '东区水泵',
+          deviceSn: 'E001',
+          deviceTypeId: 1,
+          online: true,
+          status: 'active',
+          sensors: [],
+          relays: [],
+        },
+      ],
+      page: 1,
+      pageSize: 20,
+      totalCount: 1,
+    })
+
+    const { container } = renderDevicesPage('/h5/1/device-list?siteId=10')
+    expect(await screen.findByText('东区水泵')).toBeInTheDocument()
+    expect(container.querySelector('.lg-topbar')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '返回' })).toBeInTheDocument()
+    expect(container.querySelector('.lg-page-search-slot')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '园区：东区' }).closest('.lg-searchbar')).toBeInTheDocument()
   })
 })

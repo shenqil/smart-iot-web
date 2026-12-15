@@ -7,7 +7,6 @@ import { useCompanyId } from '@/hooks/session'
 import { isMiniProgram } from '@/shared/miniprogram'
 import { Icon, OfflineBanner } from '../ui'
 import '../styles/h5.css'
-import { rememberTabScroll, tabScrollTarget } from './tabScroll'
 
 const ROOT_TABS = ['home', 'devices', 'alarms', 'me'] as const
 type RootTab = (typeof ROOT_TABS)[number]
@@ -43,40 +42,15 @@ export default function MobileLayout() {
 
   // 保活各 Tab 视图节点 (DOM 与查询常驻)
   const tabsRef = useRef<Partial<Record<RootTab, ReactNode>>>({})
-  const scrollPositions = useRef<Record<string, number>>({})
-  const latestScroll = useRef(0)
-  const restoring = useRef(false)
-  const route = useRef({ page, root: isRootTab })
 
   if (isRootTab && outlet) {
     tabsRef.current[page as RootTab] = outlet
   }
 
-  rememberTabScroll(scrollPositions.current, route.current, { page, root: isRootTab }, latestScroll.current)
-  route.current = { page, root: isRootTab }
-
-  useEffect(() => {
-    const onScroll = () => {
-      if (restoring.current) return
-      latestScroll.current = window.scrollY || document.documentElement.scrollTop || 0
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
+  const routeKey = `${location.pathname}${location.search}`
   useLayoutEffect(() => {
-    const y = tabScrollTarget(isRootTab, scrollPositions.current, page)
-    restoring.current = true
-    window.scrollTo(0, y)
-    latestScroll.current = y
-    const frame = requestAnimationFrame(() => {
-      restoring.current = false
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-      restoring.current = false
-    }
-  }, [isRootTab, page])
+    if (routeKey) window.scrollTo(0, 0)
+  }, [routeKey])
 
   return (
     <div className={`h5-app${isRootTab ? ' has-tabbar' : ''}`} key={cid}>

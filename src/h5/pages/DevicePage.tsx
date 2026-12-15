@@ -115,14 +115,21 @@ export default function DevicePage({ deviceSn }: { deviceSn: string }) {
 
   const tile = deviceTileStyle(typeName)
 
+  const titleText = d ? `${d.name}(${d.deviceSn})` : deviceSn
+
   return (
     <Page
-      title={d?.name ?? deviceSn}
-      pageTitle={d ? `${d.name} (${d.deviceSn})` : deviceSn}
-      titleClick={d ? () => setSwitching(true) : undefined}
-      right={
+      title={titleText}
+      pageTitle={titleText}
+      scrolledAction={
         d ? (
-          <button type="button" className="lg-icon-btn" aria-label="切换设备" onClick={() => setSwitching(true)}>
+          <button
+            type="button"
+            className="lg-icon-btn"
+            aria-label="切换设备"
+            title="切换设备"
+            onClick={() => setSwitching(true)}
+          >
             <Icon name="switch" size={19} />
           </button>
         ) : undefined
@@ -166,23 +173,21 @@ export default function DevicePage({ deviceSn }: { deviceSn: string }) {
                     <DeviceStatus online={online} onlineState={d.onlineState} />
                     {d.status !== 'active' && <StatusTag tone="warning">停用</StatusTag>}
                   </div>
-                  <div className="lg-list-sub">{typeName}</div>
-                  <div className="lg-list-sub" style={{ fontFamily: 'monospace' }}>
-                    SN {d.deviceSn}
+                  <div className="lg-list-sub lg-ellipsis">
+                    {typeName} · <span style={{ fontFamily: 'monospace' }}>SN {d.deviceSn}</span>
                   </div>
                 </div>
               </div>
+              <DeviceMeta
+                favorite={fav}
+                onFavorite={toggleFavorite}
+                detailTo={detailTo}
+                alarmsTo={`${base}/alarm-list?deviceSn=${encodedSn}${scope}&processed=false`}
+                recordsTo={`${base}/operations?deviceSn=${encodedSn}${scope}`}
+                extraAction={filterAction}
+                onSwitch={() => setSwitching(true)}
+              />
             </Card>
-
-            <DeviceMeta
-              favorite={fav}
-              onFavorite={toggleFavorite}
-              detailTo={detailTo}
-              alarmsTo={`${base}/alarms?deviceSn=${encodedSn}${scope}&processed=false`}
-              recordsTo={`${base}/operations?deviceSn=${encodedSn}${scope}`}
-              extraAction={filterAction}
-              onSwitch={() => setSwitching(true)}
-            />
 
             {d.onlineState === 'fault' && (
               <Notice tone="danger">设备已被系统标记为损坏（通道规格不匹配），请检查硬件后联系管理员。</Notice>

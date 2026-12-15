@@ -10,7 +10,7 @@ export function deviceUseLabel(status: string | undefined, onlineState?: string)
   return status ?? ''
 }
 
-/** 液态玻璃快捷操作栏：告警 / 记录 / 关注 / 详情 / 切换设备 */
+/** 嵌入设备卡片底部的纯图标快捷操作栏：告警 / 记录 / 关注 / 详情 / 切换设备 */
 export function DeviceMeta({
   favorite,
   onFavorite,
@@ -29,44 +29,30 @@ export function DeviceMeta({
   onSwitch?: () => void
 }) {
   return (
-    <div className="lg-action-row">
-      <Link to={alarmsTo} className="lg-glass lg-press">
-        <span style={{ color: 'var(--lg-green)' }}>
-          <Icon name="bell" size={20} />
-        </span>
-        <span>告警</span>
+    <div className="lg-card-actions" role="toolbar" aria-label="设备快捷操作">
+      <Link to={alarmsTo} className="lg-card-action lg-press" aria-label="告警" title="告警">
+        <Icon name="bell" size={19} />
       </Link>
-      <Link to={recordsTo} className="lg-glass lg-press">
-        <span style={{ color: 'var(--lg-green)' }}>
-          <Icon name="record" size={20} />
-        </span>
-        <span>记录</span>
+      <Link to={recordsTo} className="lg-card-action lg-press" aria-label="记录" title="记录">
+        <Icon name="record" size={19} />
       </Link>
       <button
         type="button"
-        className="lg-glass lg-press"
+        className={`lg-card-action lg-press${favorite ? ' is-fav' : ''}`}
         aria-pressed={favorite}
-        style={favorite ? { color: 'var(--lg-red)' } : undefined}
+        aria-label={favorite ? '已关注' : '关注'}
+        title={favorite ? '取消关注' : '关注'}
         onClick={onFavorite}
       >
-        <span style={{ color: favorite ? '#e2483a' : 'var(--lg-green)' }}>
-          <Icon name={favorite ? 'heartFill' : 'heart'} size={20} />
-        </span>
-        <span>{favorite ? '已关注' : '关注'}</span>
+        <Icon name={favorite ? 'heartFill' : 'heart'} size={19} />
       </button>
-      <Link to={detailTo} className="lg-glass lg-press">
-        <span style={{ color: 'var(--lg-green)' }}>
-          <Icon name="detail" size={20} />
-        </span>
-        <span>详情</span>
+      <Link to={detailTo} className="lg-card-action lg-press" aria-label="详情" title="详情">
+        <Icon name="detail" size={19} />
       </Link>
       {extraAction}
       {onSwitch && (
-        <button type="button" className="lg-glass lg-press" onClick={onSwitch}>
-          <span style={{ color: 'var(--lg-green)' }}>
-            <Icon name="switch" size={20} />
-          </span>
-          <span>切换</span>
+        <button type="button" className="lg-card-action lg-press" aria-label="切换" title="切换设备" onClick={onSwitch}>
+          <Icon name="switch" size={19} />
         </button>
       )}
     </div>
