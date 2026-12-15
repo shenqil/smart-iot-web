@@ -5,7 +5,7 @@ export type Speed = 0 | 1 | 2
 
 export interface UsePtzControlOptions {
   companyId: number
-  deviceId: number
+  deviceSn: string
   initialSpeed?: Speed
   control?: typeof controlPTZ
   onError?: (error: unknown, action: 'start' | 'stop') => void
@@ -40,7 +40,7 @@ export interface UsePtzControlReturn {
  */
 export function usePtzControl({
   companyId,
-  deviceId,
+  deviceSn,
   initialSpeed = 1,
   control = controlPTZ,
   onError,
@@ -118,7 +118,7 @@ export function usePtzControl({
     try {
       // 启动请求完成后才能发送停止，避免弱网下指令倒序
       await current.start.catch(() => {})
-      const r = await controlRef.current(companyId, deviceId, {
+      const r = await controlRef.current(companyId, deviceSn, {
         action: 'stop',
         direction: current.direction,
         speed: current.speed,
@@ -137,7 +137,7 @@ export function usePtzControl({
       retryTimer1Ref.current = null
       if (moveRef.current == null && aliveRef.current) {
         try {
-          await controlRef.current(companyId, deviceId, {
+          await controlRef.current(companyId, deviceSn, {
             action: 'stop',
             direction: current.direction,
             speed: current.speed,
@@ -153,7 +153,7 @@ export function usePtzControl({
       retryTimer2Ref.current = null
       if (moveRef.current == null && aliveRef.current) {
         try {
-          await controlRef.current(companyId, deviceId, {
+          await controlRef.current(companyId, deviceSn, {
             action: 'stop',
             direction: current.direction,
             speed: current.speed,
@@ -163,7 +163,7 @@ export function usePtzControl({
         }
       }
     }, 900)
-  }, [companyId, deviceId, onError, startLock])
+  }, [companyId, deviceSn, onError, startLock])
 
   const start = useCallback(
     (direction: number, nextSpeed?: Speed) => {
@@ -186,7 +186,7 @@ export function usePtzControl({
       setActive(direction)
 
       const request = controlRef
-        .current(companyId, deviceId, {
+        .current(companyId, deviceSn, {
           action: 'start',
           direction,
           speed: speedRef.current,
@@ -200,13 +200,13 @@ export function usePtzControl({
 
       moveRef.current = { direction, start: request, speed: speedRef.current }
     },
-    [companyId, deviceId, onError, uncertain],
+    [companyId, deviceSn, onError, uncertain],
   )
 
   const retryStop = useCallback(async () => {
     if (uncertain === null) return
     try {
-      const r = await controlRef.current(companyId, deviceId, {
+      const r = await controlRef.current(companyId, deviceSn, {
         action: 'stop',
         direction: uncertain,
         speed: speedRef.current,
@@ -216,7 +216,7 @@ export function usePtzControl({
     } catch (e) {
       onError?.(e, 'stop')
     }
-  }, [companyId, deviceId, onError, uncertain])
+  }, [companyId, deviceSn, onError, uncertain])
 
   useEffect(() => {
     aliveRef.current = true

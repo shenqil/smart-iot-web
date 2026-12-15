@@ -1,24 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
-import { Form, Modal, Radio, Select } from 'antd'
+import { Form, Modal, Select } from 'antd'
 import { useEffect, useState } from 'react'
 import { notify } from '@/app/notify'
 import { handleGlobalError } from '@/app/queryClient'
 import { adminDeviceApi } from './api'
 
-/** 批量授权 / 撤销授权：选中的设备 × 选择的企业 (最多 100 家) */
+/** 批量将公海设备分配给一家企业 */
 export function BatchAuthorizeModal({
-  deviceIds,
+  deviceSns,
   onClose,
   onDone,
 }: {
-  deviceIds: number[] | null
+  deviceSns: string[] | null
   onClose: () => void
   onDone: () => void
 }) {
-  const [form] = Form.useForm<{ companyIds: number[]; action: 'add' | 'remove' }>()
+  const [form] = Form.useForm<{ companyId: number }>()
   const [keyword, setKeyword] = useState('')
   const [saving, setSaving] = useState(false)
-  const open = Boolean(deviceIds?.length)
+  const open = Boolean(deviceSns?.length)
   useEffect(() => {
     if (open) form.resetFields()
   }, [open, form])
@@ -33,8 +33,8 @@ export function BatchAuthorizeModal({
     const v = await form.validateFields()
     setSaving(true)
     try {
-      const r = await adminDeviceApi.batchCompanies(deviceIds ?? [], v.companyIds, v.action)
-      notify.success(v.action === 'add' ? `新增 ${r.affected} 条授权` : `撤销 ${r.affected} 条授权`)
+      const r = await adminDeviceApi.claimToCompany(v.companyId, deviceSns ?? [])
+      notify.success(`已将 ${r.affected} 台公海设备分配给企业`)
       onDone()
       onClose()
     } catch (e) {
@@ -47,34 +47,21 @@ export function BatchAuthorizeModal({
   return (
     <Modal
       open={open}
-      title={`批量授权 (${deviceIds?.length ?? 0} 台设备)`}
+      title={`分配企业 (${deviceSns?.length ?? 0} 台设备)`}
       okText="确定"
       confirmLoading={saving}
       onOk={submit}
       onCancel={onClose}
       destroyOnHidden
     >
-      <Form form={form} layout="vertical" className="mt-4" initialValues={{ action: 'add' }}>
-        <Form.Item name="action" label="操作">
-          <Radio.Group
-            optionType="button"
-            options={[
-              { value: 'add', label: '授权给企业' },
-              { value: 'remove', label: '撤销企业授权' },
-            ]}
-          />
-        </Form.Item>
+      <Form form={form} layout="vertical" className="mt-4">
         <Form.Item
-          name="companyIds"
-          label="企业"
-          rules={[
-            { required: true, message: '请选择企业' },
-            { type: 'array', max: 100, message: '一次最多 100 家企业' },
-          ]}
-          extra="撤销授权时会同时解除设备在该企业园区下的挂载；授权后需企业管理员挂载到园区，数据使用端才可见。"
+          name="companyId"
+          label="目标企业"
+          rules={[{ required: true, message: '请选择企业' }]}
+          extra="仅公海设备可被分配；分配后需企业管理员挂载到园区，数据使用端才可见。"
         >
           <Select
-            mode="multiple"
             showSearch
             filterOption={false}
             onSearch={setKeyword}

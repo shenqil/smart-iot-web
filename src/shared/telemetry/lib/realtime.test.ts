@@ -60,7 +60,7 @@ describe('辅助函数', () => {
     expect(relayBlockedReason({ status: 'active' }, true)).toBeNull()
     expect(relayBlockedReason({ status: 'active' }, false)).toBe('设备离线')
     expect(relayBlockedReason({ status: 'inactive' }, true)).toBe('设备已停用')
-    expect(relayBlockedReason({ status: 'fault' }, true)).toBe('设备已损坏')
+    expect(relayBlockedReason({ status: 'active', onlineState: 'fault' }, true)).toBe('设备已损坏')
   })
   it('pending 超过 1 分钟视为超时', () => {
     const now = Date.parse('2026-10-20T10:00:00+08:00')

@@ -2,9 +2,9 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 import { api, type Schemas, unwrap } from '@/api/client'
 import { fetchAllPages } from '@/api/page'
 
-export type DeviceType = Schemas['DeviceType']
-export type StandardSensor = Schemas['StandardSensor']
-export type StandardRelay = Schemas['StandardRelay']
+export type DeviceType = Schemas['DtoDeviceType']
+export type StandardSensor = Schemas['DtoStandardSensor']
+export type StandardRelay = Schemas['DtoStandardRelay']
 
 const all = <T>(
   path: '/api/v1/common/device-types' | '/api/v1/common/standard-sensors' | '/api/v1/common/standard-relays',

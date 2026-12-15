@@ -19,7 +19,6 @@ export const MAX_RELAY_ACTIONS = 16
 
 type Row = {
   key: string
-  deviceId?: number
   deviceName?: string
   deviceSn?: string
   channel?: number
@@ -57,6 +56,7 @@ export function RelayActionsModal({
   const [keyword, setKeyword] = useState('')
   const [error, setError] = useState<string>()
 
+  const auto = cfg.automation
   useEffect(() => {
     if (!open) return
     setError(undefined)
@@ -64,7 +64,6 @@ export function RelayActionsModal({
     setRows(
       rule.actions.map((a) => ({
         key: rowKey(),
-        deviceId: a.deviceId,
         deviceName: a.deviceName,
         deviceSn: a.deviceSn,
         channel: a.channel,
@@ -77,8 +76,8 @@ export function RelayActionsModal({
 
   const search = useQuery({
     queryKey: [...cfg.keyPrefix, 'relay-target-search', keyword],
-    queryFn: () => cfg.searchDevices(keyword),
-    enabled: open,
+    queryFn: () => (auto ? auto.searchDevices(keyword) : Promise.resolve([])),
+    enabled: open && Boolean(auto),
     staleTime: 30_000,
   })
   const options = search.data ?? []
@@ -86,10 +85,13 @@ export function RelayActionsModal({
   const patch = (key: string, p: Partial<Row>) => setRows((l) => l.map((r) => (r.key === key ? { ...r, ...p } : r)))
 
   const pickDevice = async (key: string, d: DeviceOption | undefined) => {
-    patch(key, { deviceId: d?.id, deviceName: d?.name, deviceSn: d?.deviceSn, relays: undefined, channel: undefined })
+    patch(key, { deviceName: d?.name, deviceSn: d?.deviceSn, relays: undefined, channel: undefined })
     if (!d) return
     try {
-      const detail = await qc.fetchQuery({ queryKey: deviceDetailKey(cfg, d.id), queryFn: () => cfg.detail(d.id) })
+      const detail = await qc.fetchQuery({
+        queryKey: deviceDetailKey(cfg, d.deviceSn),
+        queryFn: () => cfg.detail(d.deviceSn),
+      })
       patch(key, { relays: [...detail.relays].sort((a, b) => a.channel - b.channel) })
     } catch (e) {
       handleGlobalError(e)
@@ -97,11 +99,13 @@ export function RelayActionsModal({
   }
 
   const save = useMutation({
-    mutationFn: () =>
-      cfg.setActions(
+    mutationFn: () => {
+      if (!auto) return Promise.resolve([])
+      return auto.setActions(
         rule.id,
-        rows.map((r) => ({ deviceId: r.deviceId as number, channel: r.channel as number, state: r.state })),
-      ),
+        rows.map((r) => ({ deviceSn: r.deviceSn as string, channel: r.channel as number, state: r.state })),
+      )
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: linkageKeys.all(cfg) })
       // 传感器配置页的规则联动数
@@ -123,8 +127,8 @@ export function RelayActionsModal({
   const submit = () => {
     const seen = new Set<string>()
     for (const [i, r] of rows.entries()) {
-      if (r.deviceId == null || r.channel == null) return setError(`第 ${i + 1} 行：请选择被控设备与继电器通道`)
-      const k = `${r.deviceId}|${r.channel}`
+      if (!r.deviceSn || r.channel == null) return setError(`第 ${i + 1} 行：请选择被控设备与继电器通道`)
+      const k = `${r.deviceSn}|${r.channel}`
       if (seen.has(k)) return setError(`第 ${i + 1} 行：同一路继电器只能配置一个动作`)
       seen.add(k)
     }
@@ -172,15 +176,15 @@ export function RelayActionsModal({
                   placeholder="搜索设备 SN / 名称"
                   filterOption={false}
                   loading={search.isFetching}
-                  value={r.deviceId}
+                  value={r.deviceSn}
                   onSearch={setKeyword}
-                  onChange={(id) =>
+                  onChange={(sn) =>
                     pickDevice(
                       r.key,
-                      options.find((o) => o.id === id),
+                      options.find((o) => o.deviceSn === sn),
                     )
                   }
-                  options={options.map((o) => ({ value: o.id, label: `${o.name} (${o.deviceSn})` }))}
+                  options={options.map((o) => ({ value: o.deviceSn, label: `${o.name} (${o.deviceSn})` }))}
                   notFoundContent={search.isFetching ? '搜索中…' : '没有匹配的设备'}
                 />
               ),
@@ -197,7 +201,7 @@ export function RelayActionsModal({
               ) : (
                 <Select
                   className="w-44"
-                  placeholder={r.deviceId != null ? (r.relays ? '选择通道' : '加载中…') : '先选择设备'}
+                  placeholder={r.deviceSn ? (r.relays ? '选择通道' : '加载中…') : '先选择设备'}
                   disabled={!r.relays}
                   value={r.channel}
                   onChange={(channel) => patch(r.key, { channel })}

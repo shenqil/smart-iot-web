@@ -8,7 +8,7 @@ import { FitBounds } from './SiteMap'
 import { TdtMap } from './TdtMap'
 
 export interface DeviceMapPoint {
-  id: number
+  id: string
   name: string
   online: boolean
   /** 未处理告警数 */
@@ -113,8 +113,8 @@ export function DeviceMap({
   height?: number | string
   /** 地图区占满父级剩余高度；父级需是有确定高度的 flex / grid 容器 */
   fill?: boolean
-  onSelect?: (id: number) => void
-  selectedId?: number | null
+  onSelect?: (id: string) => void
+  selectedId?: string | null
   geofences?: MapGeofence[]
   /** 没有设备定位和围栏时的中心，[纬度, 经度] */
   center?: [number, number]

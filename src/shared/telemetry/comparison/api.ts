@@ -7,8 +7,8 @@ export const dailyComparisonQuery = (companyId: number, deviceSn: string, date: 
     queryKey: ['app', companyId, 'devices', 'comparison', deviceSn, 'daily', date],
     queryFn: ({ signal }) =>
       unwrap(
-        api.GET('/api/v1/app/devices/{deviceSn}/comparison/daily', {
-          params: { path: { deviceSn }, query: { date }, header: companyHeader(companyId) },
+        api.GET('/api/v1/app/devices/{sn}/comparison/daily', {
+          params: { path: { sn: deviceSn }, query: { date }, header: companyHeader(companyId) },
           signal,
         }),
       ),
@@ -21,8 +21,8 @@ export const monthlyComparisonQuery = (companyId: number, deviceSn: string, mont
     queryKey: ['app', companyId, 'devices', 'comparison', deviceSn, 'monthly', month],
     queryFn: ({ signal }) =>
       unwrap(
-        api.GET('/api/v1/app/devices/{deviceSn}/comparison/monthly', {
-          params: { path: { deviceSn }, query: { month }, header: companyHeader(companyId) },
+        api.GET('/api/v1/app/devices/{sn}/comparison/monthly', {
+          params: { path: { sn: deviceSn }, query: { month }, header: companyHeader(companyId) },
           signal,
         }),
       ),

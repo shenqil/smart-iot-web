@@ -11,13 +11,13 @@ const MAX_SITES = 20
 
 /** 继电器操作记录 (FRONTEND_DESIGN §5.5)：用园区设备列表把设备 ID、通道号转成名称 */
 export default function OperationsPage() {
-  const { siteId, deviceId } = useScope()
+  const { siteId, deviceSn } = useScope()
   const companyId = useCompanyId()
   const sites = useQuery(appSitesQuery(companyId))
   const siteIds = siteId ? [siteId] : (sites.data ?? []).slice(0, MAX_SITES).map((s) => s.id)
   const lists = useQueries({ queries: siteIds.map((id) => appSiteDevicesQuery(companyId, id)) })
-  const devices = new Map<number, AppDevice>()
-  for (const q of lists) for (const d of q.data ?? []) devices.set(d.id, d)
+  const devices = new Map<string, AppDevice>()
+  for (const q of lists) for (const d of q.data ?? []) devices.set(d.deviceSn, d)
 
   return (
     <Card
@@ -27,10 +27,10 @@ export default function OperationsPage() {
       extra={<span className="text-fg-tertiary text-xs">包含其他企业成员对同一设备的操作；只保留当月与上月</span>}
     >
       <OperationTable
-        key={`${siteId}:${deviceId}`}
+        key={`${siteId}:${deviceSn}`}
         siteId={siteId ?? undefined}
-        deviceId={deviceId ?? undefined}
-        deviceOf={(id) => devices.get(id)}
+        deviceSn={deviceSn ?? undefined}
+        deviceOf={(sn) => devices.get(sn)}
       />
     </Card>
   )

@@ -14,17 +14,22 @@ import { ScheduleModal, scheduleBody } from './ScheduleModal'
  */
 export function SchedulesEditor({ cfg, device }: { cfg: DeviceConfigApi; device: DeviceDetail }) {
   const qc = useQueryClient()
-  const key = schedulesKey(cfg, device.id)
+  const auto = cfg.automation
+  const key = schedulesKey(cfg, device.deviceSn)
   // 每分钟刷新一次"下一次"时刻
   const { data, isPending } = useQuery({
     queryKey: key,
-    queryFn: () => cfg.schedules(device.id),
+    queryFn: () => (auto ? auto.schedules(device.deviceSn) : Promise.resolve([])),
+    enabled: Boolean(auto),
     refetchInterval: 60_000,
   })
   const [editing, setEditing] = useState<RelaySchedule | 'new' | null>(null)
   const changed = () => qc.invalidateQueries({ queryKey: key })
   const toggle = useMutation({
-    mutationFn: (s: RelaySchedule) => cfg.updateSchedule(s.id, { ...scheduleBody(s), enabled: !s.enabled }),
+    mutationFn: (s: RelaySchedule) => {
+      if (!auto) return Promise.resolve(s)
+      return auto.updateSchedule(s.id, { ...scheduleBody(s), enabled: !s.enabled })
+    },
     onSuccess: (s) => {
       changed()
       notify.success(s.enabled ? '已启用' : '已停用')
@@ -131,7 +136,7 @@ export function SchedulesEditor({ cfg, device }: { cfg: DeviceConfigApi; device:
                         title: '删除这条定时规则？',
                         content: `${s.relayLabel} · ${s.weekdayText} ${schedulePeriodText(s)}。删除后立即停止执行，不改变继电器当前状态。`,
                         okText: '删除',
-                        onOk: () => cfg.deleteSchedule(s.id),
+                        onOk: () => (auto ? auto.deleteSchedule(s.id) : Promise.resolve()),
                         successText: '已删除',
                         onDone: changed,
                       })
@@ -149,8 +154,9 @@ export function SchedulesEditor({ cfg, device }: { cfg: DeviceConfigApi; device:
         relays={relays}
         onClose={() => setEditing(null)}
         onSave={async (body) => {
-          if (editing === 'new') await cfg.createSchedule(device.id, body)
-          else if (editing) await cfg.updateSchedule(editing.id, body)
+          if (!auto) return
+          if (editing === 'new') await auto.createSchedule(device.deviceSn, body)
+          else if (editing) await auto.updateSchedule(editing.id, body)
           changed()
           notify.success('定时规则已保存')
         }}

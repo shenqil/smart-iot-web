@@ -3,9 +3,9 @@ import { BIZ_TZ, dayjs } from '@/lib/time'
 import type { RelayLink } from '@/shared/api/relay'
 
 /** 定时开关规则 (docs/RELAY_SCHEDULE.md) */
-export type RelaySchedule = Schemas['ScheduleView']
+export type RelaySchedule = Schemas['DtoScheduleView']
 /** 下一次定时动作 */
-export type NextAction = Schemas['AppRelayNextAction']
+export type NextAction = Schemas['DtoRelayNextAction']
 
 /** 星期选项 (1 = 周一 … 7 = 周日) */
 export const WEEKDAY_OPTIONS = ['一', '二', '三', '四', '五', '六', '日'].map((d, i) => ({

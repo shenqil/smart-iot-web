@@ -107,20 +107,20 @@ describe('openRing', () => {
 
 describe('changedPositions', () => {
   it('只列出已经落点并且坐标变了的设备', () => {
-    const originals = new Map<number, [number, number] | null>([
-      [1, [120, 30]],
-      [2, null],
-      [3, [121, 31]],
+    const originals = new Map<string, [number, number] | null>([
+      ['SN1', [120, 30]],
+      ['SN2', null],
+      ['SN3', [121, 31]],
     ])
-    const drafts = new Map<number, [number, number] | null>([
-      [1, [120.1, 30]],
-      [2, [120, 30]],
-      [3, [121, 31]],
-      [4, null],
+    const drafts = new Map<string, [number, number] | null>([
+      ['SN1', [120.1, 30]],
+      ['SN2', [120, 30]],
+      ['SN3', [121, 31]],
+      ['SN4', null],
     ])
     expect(changedPositions(originals, drafts)).toEqual([
-      { id: 1, longitude: 120.1, latitude: 30 },
-      { id: 2, longitude: 120, latitude: 30 },
+      { sn: 'SN1', longitude: 120.1, latitude: 30 },
+      { sn: 'SN2', longitude: 120, latitude: 30 },
     ])
   })
 })

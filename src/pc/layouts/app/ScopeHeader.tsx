@@ -22,27 +22,27 @@ export interface ScopeHeaderProps {
 export function ScopeHeader({ showStatus = true, heroVisible = true, onScrollToTop }: ScopeHeaderProps) {
   const companyId = useCompanyId()
   const company = useCurrentCompany()
-  const { siteId, deviceId } = useScope()
+  const { siteId, deviceSn } = useScope()
   const types = useDeviceTypes()
   const sites = useQuery(appSitesQuery(companyId))
   const devices = useQuery({ ...appSiteDevicesQuery(companyId, siteId ?? 0), enabled: Boolean(siteId) })
   const site = sites.data?.find((s) => s.id === siteId)
-  const device = devices.data?.find((d) => d.id === deviceId)
+  const device = devices.data?.find((d) => d.deviceSn === deviceSn)
   const type = device?.deviceTypeId != null ? types.byId.get(device.deviceTypeId) : undefined
   const isVideo = isVideoDeviceType(type?.name)
 
   const { data: alarm } = useQuery({
-    ...scopedUnprocessedCountQuery(companyId, { deviceId: deviceId ?? 0 }),
-    enabled: Boolean(deviceId && !isVideo),
+    ...scopedUnprocessedCountQuery(companyId, { deviceSn: deviceSn ?? '' }),
+    enabled: Boolean(deviceSn && !isVideo),
   })
   const alarmCount = !isVideo && alarm && alarm.count > 0 ? formatUnprocessedCount(alarm) : null
 
   const items = [{ key: 'c', title: <Link to={{ search: '' }}>{company?.name ?? '企业'}</Link> }]
   if (siteId)
     items.push({ key: 's', title: <Link to={{ search: `?siteId=${siteId}` }}>{site?.name ?? `园区 ${siteId}`}</Link> })
-  if (deviceId) items.push({ key: 'd', title: <span>{device?.name ?? `设备 ${deviceId}`}</span> })
+  if (deviceSn) items.push({ key: 'd', title: <span>{device?.name ?? deviceSn}</span> })
 
-  const showBrief = Boolean(deviceId && device && !heroVisible)
+  const showBrief = Boolean(deviceSn && device && !heroVisible)
 
   return (
     <div className="flex flex-1 items-center justify-between gap-4 min-w-0">
@@ -80,6 +80,6 @@ export function ScopeHeader({ showStatus = true, heroVisible = true, onScrollToT
 
 /** 当前范围的文字描述 (占位页使用) */
 export function useScopeLabel() {
-  const { siteId, deviceId } = useScope()
-  return deviceId ? '设备' : siteId ? '园区' : '企业'
+  const { siteId, deviceSn } = useScope()
+  return deviceSn ? '设备' : siteId ? '园区' : '企业'
 }

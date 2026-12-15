@@ -29,11 +29,17 @@ const StateTag = ({ state }: { state: number }) => (
  * - 控制本设备继电器的规则 (含其他设备的规则)，只读，可跳转到触发设备编辑
  * 规则本身在「传感器配置」中维护
  */
-export function LinkageEditor({ cfg, deviceId }: { cfg: DeviceConfigApi; deviceId: number }) {
-  const rules = useQuery({ queryKey: linkageKeys.rules(cfg, deviceId), queryFn: () => cfg.alertRules(deviceId) })
+export function LinkageEditor({ cfg, deviceSn }: { cfg: DeviceConfigApi; deviceSn: string }) {
+  const auto = cfg.automation
+  const rules = useQuery({
+    queryKey: linkageKeys.rules(cfg, deviceSn),
+    queryFn: () => (auto ? auto.alertRules(deviceSn) : Promise.resolve([])),
+    enabled: Boolean(auto),
+  })
   const incoming = useQuery({
-    queryKey: linkageKeys.relays(cfg, deviceId),
-    queryFn: () => cfg.relayLinkages(deviceId),
+    queryKey: linkageKeys.relays(cfg, deviceSn),
+    queryFn: () => (auto ? auto.relayLinkages(deviceSn) : Promise.resolve([])),
+    enabled: Boolean(auto),
   })
   const [editing, setEditing] = useState<LinkageRule | null>(null)
 
@@ -97,9 +103,9 @@ export function LinkageEditor({ cfg, deviceId }: { cfg: DeviceConfigApi; deviceI
                       r.actions.length ? (
                         <div className="flex flex-col gap-1">
                           {r.actions.map((a) => (
-                            <span key={`${a.deviceId}-${a.channel}`} className="whitespace-nowrap">
+                            <span key={`${a.deviceSn}-${a.channel}`} className="whitespace-nowrap">
                               <StateTag state={a.state} />{' '}
-                              {a.deviceId === deviceId ? '本设备' : a.deviceName || a.deviceSn} · {a.relayLabel}
+                              {a.deviceSn === deviceSn ? '本设备' : a.deviceName || a.deviceSn} · {a.relayLabel}
                               <span className="ml-1 text-fg-tertiary text-xs">通道 {a.channel}</span>
                             </span>
                           ))}
@@ -152,7 +158,7 @@ export function LinkageEditor({ cfg, deviceId }: { cfg: DeviceConfigApi; deviceI
                     title: '触发设备',
                     width: 200,
                     render: (_, r) =>
-                      r.sourceDeviceId === deviceId ? (
+                      r.sourceDeviceSn === deviceSn ? (
                         '本设备'
                       ) : (
                         <div>
@@ -175,8 +181,8 @@ export function LinkageEditor({ cfg, deviceId }: { cfg: DeviceConfigApi; deviceI
                     width: 110,
                     fixed: 'right',
                     render: (_, r) =>
-                      r.sourceDeviceId === deviceId ? null : (
-                        <Link to={`${cfg.deviceHref(r.sourceDeviceId)}?tab=linkage`}>
+                      r.sourceDeviceSn === deviceSn ? null : (
+                        <Link to={`${cfg.deviceHref(r.sourceDeviceSn)}?tab=linkage`}>
                           触发设备 <ArrowRightOutlined />
                         </Link>
                       ),

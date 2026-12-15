@@ -42,7 +42,7 @@ export function FitBounds({
   paddingBottomRight = [40, 24],
   maxZoom = 13,
 }: {
-  points: { id: number; latitude: number; longitude: number }[]
+  points: { id: number | string; latitude: number; longitude: number }[]
   /** 额外纳入视野的坐标，[纬度, 经度] */
   extra?: [number, number][]
   paddingTopLeft?: [number, number]

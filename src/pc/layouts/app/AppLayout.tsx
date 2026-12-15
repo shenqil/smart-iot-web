@@ -31,14 +31,14 @@ export function AppLayout() {
   const companyId = useCompanyId()
   const company = useCurrentCompany()
   const me = useMe()
-  const { siteId, deviceId, scopeSearch } = useScope()
+  const { siteId, deviceSn, scopeSearch } = useScope()
   const treeCollapsed = usePref((s) => s.scopeTreeCollapsed)
   const setTreeCollapsed = usePref((s) => s.setScopeTreeCollapsed)
   // 窄屏 (< 992px，平板现场巡检)：设备树改为抽屉，选中后自动收起 (FRONTEND_DESIGN §5.2.1)
   const narrow = Grid.useBreakpoint().lg === false
   const [drawerOpen, setDrawerOpen] = useState(false)
   // biome-ignore lint/correctness/useExhaustiveDependencies: 范围变化时收起抽屉
-  useEffect(() => setDrawerOpen(false), [siteId, deviceId])
+  useEffect(() => setDrawerOpen(false), [siteId, deviceSn])
   const collapsed = narrow ? !drawerOpen : treeCollapsed
   const setCollapsed = (v: boolean) => (narrow ? setDrawerOpen(!v) : setTreeCollapsed(v))
   const { data: alarmCount } = useQuery(unprocessedAlarmCountQuery(companyId))
@@ -50,13 +50,13 @@ export function AppLayout() {
   const types = useDeviceTypes()
   const devices = useQuery({
     ...appSiteDevicesQuery(companyId, siteId ?? 0),
-    enabled: Boolean(siteId && deviceId),
+    enabled: Boolean(siteId && deviceSn),
   })
-  const currentDevice = devices.data?.find((d) => d.id === deviceId)
+  const currentDevice = devices.data?.find((d) => d.deviceSn === deviceSn)
   const isVideo = isVideoDeviceType(
     currentDevice?.deviceTypeId != null ? types.byId.get(currentDevice.deviceTypeId)?.name : undefined,
   )
-  const isDevice = Boolean(deviceId)
+  const isDevice = Boolean(deviceSn)
 
   const allNav = [
     { key: 'monitor', to: `${base}/monitor`, label: '监测' },
@@ -114,7 +114,7 @@ export function AppLayout() {
       }
     })
     return () => cancelAnimationFrame(id)
-  }, [deviceId, siteId, location.pathname])
+  }, [deviceSn, siteId, location.pathname])
 
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
     const hero = document.getElementById('device-hero')

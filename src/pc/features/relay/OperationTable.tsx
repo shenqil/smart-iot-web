@@ -15,17 +15,17 @@ import { isHoldRecord, OpSourceTag, OpStatusTag, opSourceOptions, opStatusOption
 
 export interface OperationTableProps {
   siteId?: number
-  deviceId?: number
+  deviceSn?: string
   variant?: 'full' | 'compact'
   pageSize?: number
-  /** 设备 ID → 设备 (含继电器配置，用于显示继电器自定义名称)；不传或查不到时显示快照设备名与"通道 N" */
-  deviceOf?: (deviceId: number) => AppDevice | undefined
+  /** 设备 SN → 设备 (含继电器配置，用于显示继电器自定义名称)；不传或查不到时显示快照设备名与"通道 N" */
+  deviceOf?: (deviceSn: string) => AppDevice | undefined
 }
 
 /** 继电器操作记录：包含其他企业成员对同一设备的操作。按时间游标翻页，不返回总数。 */
 export function OperationTable({
   siteId,
-  deviceId,
+  deviceSn,
   variant = 'full',
   pageSize: ps = 20,
   deviceOf,
@@ -38,7 +38,7 @@ export function OperationTable({
   const [kwInput, setKwInput] = useState('')
   const [keyword, setKeyword] = useState<string>()
   const cursorPager = useCursorPager(ps)
-  const scopeKey = `${siteId ?? ''}:${deviceId ?? ''}`
+  const scopeKey = `${siteId ?? ''}:${deviceSn ?? ''}`
   const [seenScope, setSeenScope] = useState(scopeKey)
   if (seenScope !== scopeKey) {
     setSeenScope(scopeKey)
@@ -47,7 +47,7 @@ export function OperationTable({
 
   const q: OperationQuery = {
     siteId: siteId ?? undefined,
-    deviceId: deviceId ?? undefined,
+    deviceSn: deviceSn ?? undefined,
     source,
     status,
     start: range?.start,
@@ -73,7 +73,7 @@ export function OperationTable({
       width: 150,
       render: (v) => <span className="whitespace-nowrap">{fmtDateTime(v)}</span>,
     },
-    ...(deviceId
+    ...(deviceSn
       ? []
       : [
           {
@@ -81,7 +81,7 @@ export function OperationTable({
             key: 'device',
             render: (_: unknown, r: RelayOp) => (
               <div>
-                <div>{r.deviceName || deviceOf?.(r.deviceId)?.name || '—'}</div>
+                <div>{r.deviceName || deviceOf?.(r.deviceSn)?.name || '—'}</div>
                 <div className="font-mono text-fg-tertiary text-xs">{r.deviceSn}</div>
               </div>
             ),
@@ -91,7 +91,7 @@ export function OperationTable({
       title: '继电器',
       key: 'relay',
       render: (_, r) => {
-        const relay = deviceOf?.(r.deviceId)?.relays?.find((x) => x.channel === r.channel)
+        const relay = deviceOf?.(r.deviceSn)?.relays?.find((x) => x.channel === r.channel)
         return relay ? (
           <span className="whitespace-nowrap">
             {channelName(relay)}
@@ -173,7 +173,7 @@ export function OperationTable({
               allowClear
               className="w-56"
               prefix={<SearchOutlined className="text-fg-tertiary" />}
-              placeholder={deviceId ? '操作人 / 触发规则' : '设备 SN / 名称、操作人'}
+              placeholder={deviceSn ? '操作人 / 触发规则' : '设备 SN / 名称、操作人'}
               value={kwInput}
               onChange={(e) => {
                 setKwInput(e.target.value)

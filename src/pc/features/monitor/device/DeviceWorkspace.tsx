@@ -19,11 +19,11 @@ import { VideoPanel } from './VideoPanel'
  * - 视频监控类型：只展示视频
  * - 有传感器通道 → 实时数据；有继电器通道 → 继电器控制
  */
-export function DeviceWorkspace({ siteId, deviceId }: { siteId: number; deviceId: number }) {
+export function DeviceWorkspace({ siteId, deviceSn }: { siteId: number; deviceSn: string }) {
   const companyId = useCompanyId()
   const devices = useQuery(appSiteDevicesQuery(companyId, siteId))
   const types = useDeviceTypes()
-  const device = devices.data?.find((d) => d.id === deviceId)
+  const device = devices.data?.find((d) => d.deviceSn === deviceSn)
 
   if (devices.isPending) return <Skeleton active className="rounded-lg bg-container p-5" />
   if (!device)
@@ -44,7 +44,7 @@ export function DeviceWorkspace({ siteId, deviceId }: { siteId: number; deviceId
         <VideoPanel device={device} />
       </div>
     )
-  return <TelemetryWorkspace key={device.id} device={device} type={type} />
+  return <TelemetryWorkspace key={device.deviceSn} device={device} type={type} />
 }
 
 function TelemetryWorkspace({ device, type }: { device: AppDevice; type: DeviceType | undefined }) {

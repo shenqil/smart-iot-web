@@ -15,16 +15,16 @@ function HistoryContent({ device }: { device: AppDevice }) {
 
 /** 历史曲线 (FRONTEND_DESIGN §5.3)：针对普通设备的传感器通道历史数据进行流式下载与多图展现 */
 export default function HistoryPage() {
-  const { siteId, deviceId } = useScope()
+  const { siteId, deviceSn } = useScope()
   const companyId = useCompanyId()
   const devices = useQuery({
     ...appSiteDevicesQuery(companyId, siteId ?? 0),
-    enabled: Boolean(siteId && deviceId),
+    enabled: Boolean(siteId && deviceSn),
   })
-  const device = devices.data?.find((d) => d.id === deviceId)
+  const device = devices.data?.find((d) => d.deviceSn === deviceSn)
   const sensors = byChannel(device?.sensors)
 
-  if (!siteId || !deviceId) {
+  if (!siteId || !deviceSn) {
     return (
       <Card variant="borderless" className="layout-fill">
         <Empty description="请在左侧选择具体设备查看历史曲线" />
@@ -52,5 +52,5 @@ export default function HistoryPage() {
     )
   }
 
-  return <HistoryContent key={device.id} device={device} />
+  return <HistoryContent key={device.deviceSn} device={device} />
 }

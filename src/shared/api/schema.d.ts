@@ -4,32 +4,10 @@
  */
 
 export interface paths {
-    "/api/v1/admin/alert-rules/{id}/actions": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["admin-save-rule-actions"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/companies": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -48,10 +26,7 @@ export interface paths {
     "/api/v1/admin/companies/{id}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -69,18 +44,17 @@ export interface paths {
     "/api/v1/admin/companies/{id}/devices": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         /** 查询企业授权设备 */
         get: operations["admin-list-company-devices"];
-        put?: never;
+        /** 关联公海设备 */
+        put: operations["admin-claim-company-devices"];
         post?: never;
-        delete?: never;
+        /** 删除企业设备 */
+        delete: operations["admin-delete-company-devices"];
         options?: never;
         head?: never;
         patch?: never;
@@ -89,10 +63,7 @@ export interface paths {
     "/api/v1/admin/companies/{id}/devices/available": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -109,10 +80,7 @@ export interface paths {
     "/api/v1/admin/companies/{id}/members": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -131,10 +99,7 @@ export interface paths {
     "/api/v1/admin/companies/{id}/members/available": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -151,10 +116,7 @@ export interface paths {
     "/api/v1/admin/companies/{id}/sites": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -171,10 +133,7 @@ export interface paths {
     "/api/v1/admin/device-types": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -190,10 +149,7 @@ export interface paths {
     "/api/v1/admin/device-types/{id}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -209,10 +165,7 @@ export interface paths {
     "/api/v1/admin/devices": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -225,32 +178,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/devices/companies/batch": {
+    "/api/v1/admin/devices/{sn}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["admin-batch-device-companies"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/devices/{id}": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -263,32 +194,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/devices/{id}/alert-rules": {
+    "/api/v1/admin/devices/{sn}/camera": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin-list-device-rules"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/devices/{id}/camera": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -301,52 +210,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/devices/{id}/companies": {
+    "/api/v1/admin/devices/{sn}/disconnect": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin-list-device-companies"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/devices/{id}/companies/available": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询可授权企业 */
-        get: operations["admin-list-device-available-companies"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/devices/{id}/disconnect": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -359,32 +226,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/devices/{id}/relay-schedules": {
+    "/api/v1/admin/devices/{sn}/relays": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin-list-device-schedules"];
-        put?: never;
-        post: operations["admin-create-relay-schedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/devices/{id}/relays": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -397,32 +242,10 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/devices/{id}/relays/linkages": {
+    "/api/v1/admin/devices/{sn}/sensors": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["admin-list-device-linkages"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/devices/{id}/sensors": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -435,13 +258,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询系统日志
+         * @description 查询日志库 system_logs (应用日志与设备原始报文)。仅平台管理员。按时间倒序游标翻页，不返回总数；时间范围默认最近 1 小时，只保留最近 7 天 (LogDB.RetentionDays)。常用：requestId 取出一次请求的全部日志；deviceSn 取出某设备的业务日志与报文；level=warn 看告警与错误；order=asc 配合 nextCursor 做实时追踪。
+         */
+        get: operations["admin-list-logs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/monitoring": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -455,20 +295,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/relay-schedules/{id}": {
+    "/api/v1/admin/monitoring/resources": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put: operations["admin-update-relay-schedule"];
+        /** 查询节点资源使用率 */
+        get: operations["admin-monitoring-resources"];
+        put?: never;
         post?: never;
-        delete: operations["admin-delete-relay-schedule"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -477,10 +315,7 @@ export interface paths {
     "/api/v1/admin/standard-relays": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -496,10 +331,7 @@ export interface paths {
     "/api/v1/admin/standard-relays/{id}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -515,10 +347,7 @@ export interface paths {
     "/api/v1/admin/standard-sensors": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -534,10 +363,7 @@ export interface paths {
     "/api/v1/admin/standard-sensors/{id}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -553,10 +379,7 @@ export interface paths {
     "/api/v1/admin/sys-configs": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -575,10 +398,7 @@ export interface paths {
     "/api/v1/admin/sys-configs/{id}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -595,10 +415,7 @@ export interface paths {
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -617,10 +434,7 @@ export interface paths {
     "/api/v1/admin/users/{id}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -638,10 +452,7 @@ export interface paths {
     "/api/v1/admin/users/{id}/companies": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -659,10 +470,7 @@ export interface paths {
     "/api/v1/admin/users/{id}/companies/{companyId}": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -679,10 +487,7 @@ export interface paths {
     "/api/v1/admin/users/{id}/password": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -701,8 +506,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -722,8 +525,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -743,8 +544,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -764,8 +563,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -785,8 +582,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -806,8 +601,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -827,8 +620,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -848,8 +639,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -864,118 +653,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{deviceSn}/comparison/daily": {
+    "/api/v1/app/devices/{sn}": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询设备日环比 */
-        get: operations["app-device-daily-comparison"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/devices/{deviceSn}/comparison/monthly": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询设备月环比 */
-        get: operations["app-device-monthly-comparison"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/devices/{deviceSn}/history": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询设备历史曲线 */
-        get: operations["app-device-history"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/devices/{deviceSn}/history/export": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 导出设备原始历史数据 */
-        get: operations["app-device-history-export"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/devices/{deviceSn}/realtime": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询设备实时读数与继电器状态 */
-        get: operations["app-get-realtime"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/devices/{id}": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -990,13 +672,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{id}/camera/live": {
+    "/api/v1/app/devices/{sn}/camera/live": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1011,13 +691,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{id}/camera/ptz": {
+    "/api/v1/app/devices/{sn}/camera/ptz": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1032,13 +710,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{id}/relays/automation": {
+    "/api/v1/app/devices/{sn}/comparison/daily": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询设备日环比 */
+        get: operations["app-device-daily-comparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/devices/{sn}/comparison/monthly": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询设备月环比 */
+        get: operations["app-device-monthly-comparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/devices/{sn}/history": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询设备历史曲线 */
+        get: operations["app-device-history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/devices/{sn}/history/export": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 导出设备原始历史数据 */
+        get: operations["app-device-history-export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/devices/{sn}/realtime": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询设备实时读数与继电器状态 */
+        get: operations["app-get-realtime"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/devices/{sn}/relays/automation": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
             };
             path?: never;
             cookie?: never;
@@ -1053,13 +824,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{id}/relays/linkages": {
+    "/api/v1/app/devices/{sn}/relays/linkages": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1074,13 +843,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{id}/relays/{channel}": {
+    "/api/v1/app/devices/{sn}/relays/{channel}/control": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1095,13 +862,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{id}/relays/{channel}/hold": {
+    "/api/v1/app/devices/{sn}/relays/{channel}/hold": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1116,76 +881,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/app/devices/{sn}/relays/{channel}/control": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 手动控制继电器通道 */
-        post: operations["app-control-relay"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/devices/{sn}/relays/{channel}/release": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 解除继电器手动接管 */
-        post: operations["app-release-relay"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/app/node-usage": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询节点资源使用率 */
-        get: operations["app-node-usage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/app/operations": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1205,8 +905,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1226,8 +924,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1322,6 +1018,23 @@ export interface paths {
         /** 修改个人密码 */
         put: operations["auth-change-password"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 刷新令牌 */
+        post: operations["auth-refresh"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1430,8 +1143,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1451,8 +1162,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1471,8 +1180,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1493,8 +1200,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1510,13 +1215,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}": {
+    "/api/v1/tenant/devices/{sn}": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1530,13 +1233,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/alert-rules": {
+    "/api/v1/tenant/devices/{sn}/alert-rules": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1550,13 +1251,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/camera": {
+    "/api/v1/tenant/devices/{sn}/camera": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1570,13 +1269,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/disconnect": {
+    "/api/v1/tenant/devices/{sn}/disconnect": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1590,13 +1287,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/relay-schedules": {
+    "/api/v1/tenant/devices/{sn}/relay-schedules": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1610,13 +1305,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/relays": {
+    "/api/v1/tenant/devices/{sn}/relays": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1630,13 +1323,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/relays/linkages": {
+    "/api/v1/tenant/devices/{sn}/relays/linkages": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1650,13 +1341,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/sensors": {
+    "/api/v1/tenant/devices/{sn}/sensors": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1670,13 +1359,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/sites": {
+    "/api/v1/tenant/devices/{sn}/sites": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1692,13 +1379,11 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenant/devices/{id}/sites/available": {
+    "/api/v1/tenant/devices/{sn}/sites/available": {
         parameters: {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1718,8 +1403,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1739,8 +1422,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1759,8 +1440,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1782,8 +1461,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1804,8 +1481,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1827,8 +1502,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1848,8 +1521,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1871,8 +1542,6 @@ export interface paths {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1891,208 +1560,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AdminCompanyMemberAssignment: {
-            /** @enum {string} */
-            role: "admin" | "user";
-            /** Format: int64 */
-            userId: number;
+        CompanyDevicesRequestBody: {
+            deviceSns: string[] | null;
         };
-        AdminDeviceRelayInput: {
-            /** Format: int64 */
-            channel: number;
-            iconUrl?: string;
-            name?: string;
+        DeviceSNsReqBody: {
+            deviceSns: string[] | null;
         };
-        AdminDeviceSensorInput: {
-            calibration?: components["schemas"]["SensorCalibration"];
-            /** Format: int64 */
-            channel: number;
-            iconUrl?: string;
-            name?: string;
-            /** Format: double */
-            rangeMax?: number;
-            /** Format: double */
-            rangeMin?: number;
-            /** Format: double */
-            resolution?: number;
-            rules?: components["schemas"]["AdminDeviceSensorRuleInput"][] | null;
-            simulation?: components["schemas"]["SensorSimulation"];
-            unit?: string;
-        };
-        AdminDeviceSensorRuleInput: {
-            /** @enum {string} */
-            condition: "greater" | "less" | "equal" | "between";
-            createAlarm: boolean;
-            enabled: boolean;
-            /** Format: int64 */
-            id?: number;
-            /** Format: int32 */
-            level: number;
-            /** Format: double */
-            lower?: number;
-            /** Format: int64 */
-            repeatSeconds: number;
-            /** Format: double */
-            threshold?: number;
-            /** Format: double */
-            upper?: number;
-        };
-        AdminDeviceTypeBody: {
-            description?: string;
-            iconUrl?: string;
-            name: string;
-            /** Format: int64 */
-            sort?: number;
-        };
-        AdminDictFields: {
-            iconUrl?: string;
-            name: string;
-            /** Format: int64 */
-            sort?: number;
-        };
-        AdminDisconnectNotice: {
-            notice: string;
-        };
-        AdminMonitoringDisk: {
-            /** Format: int64 */
-            available: number;
-            mount: string;
-            paths: string[] | null;
-            /** Format: double */
-            percent: number;
-            /** Format: int64 */
-            total: number;
-            /** Format: int64 */
-            used: number;
-        };
-        AdminMonitoringMemory: {
-            scope: string;
-            /** Format: int64 */
-            total: number;
-            /** Format: int64 */
-            used: number;
-        };
-        AdminMonitoringPoint: {
-            /** Format: double */
-            time: number;
-            /** Format: double */
-            value: number;
-        };
-        AdminMonitoringResource: {
-            /** Format: double */
-            cpuPercent?: number;
-            cpuScope: string;
-            disks: components["schemas"]["AdminMonitoringDisk"][] | null;
-            history: components["schemas"]["AdminMonitoringResourcePoint"][] | null;
-            memory?: components["schemas"]["AdminMonitoringMemory"];
-            node: string;
-            /** Format: double */
-            processCores?: number;
-            /** Format: int64 */
-            processRss?: number;
-        };
-        AdminMonitoringResourcePoint: {
-            /** Format: double */
-            cpuPercent?: number;
-            /** Format: double */
-            memoryPercent?: number;
-            /** Format: double */
-            processCores?: number;
-            /** Format: int64 */
-            processRss?: number;
-            /** Format: int64 */
-            time: number;
-        };
-        AdminMonitoringSample: {
-            labels: {
-                [key: string]: string;
-            };
-            values: components["schemas"]["AdminMonitoringPoint"][] | null;
-        };
-        AdminMonitoringSnapshot: {
-            /** Format: int64 */
-            at: number;
-            combined: boolean;
-            resources: components["schemas"]["AdminMonitoringResource"][] | null;
-            series: {
-                [key: string]: components["schemas"]["AdminMonitoringSample"][] | null;
-            };
-        };
-        AdminSensorBody: {
-            iconUrl?: string;
-            name: string;
-            /** Format: double */
-            rangeMax?: number;
-            /** Format: double */
-            rangeMin?: number;
-            /** Format: double */
-            resolution?: number;
-            /** Format: int64 */
-            sort?: number;
-            unit?: string;
-        };
-        AdminSysConfig: {
-            /** Format: date-time */
-            createdAt: string;
-            description: string;
-            /** Format: int64 */
-            id: number;
-            key: string;
-            /** Format: date-time */
-            updatedAt: string;
-            value: string;
-        };
-        AdminUserDetail: {
-            /** Format: int64 */
-            companyCount: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: int64 */
-            id: number;
-            nickname: string;
-            phone: string | null;
-            /** @enum {string} */
-            status: "active" | "inactive";
-            /** @enum {string} */
-            systemRole: "admin" | "none";
-            /** Format: date-time */
-            updatedAt: string;
-            username: string;
-        };
-        AdminUserMembership: {
-            /** Format: date-time */
-            companyExpiredAt: string | null;
-            /** Format: int64 */
-            companyId: number;
-            companyName: string;
-            /** @enum {string} */
-            companyStatus: "active" | "inactive";
-            /** Format: date-time */
-            joinedAt: string;
-            /** @enum {string} */
-            role: "admin" | "user";
-        };
-        Affected: {
+        DtoAffected: {
             /** Format: int64 */
             affected: number;
         };
-        AlertRuleView: {
-            actions: components["schemas"]["RuleAction"][];
-            /** Format: int64 */
-            channel: number;
-            condition: string;
-            createAlarm: boolean;
-            description: string;
-            enabled: boolean;
-            /** Format: int64 */
-            id: number;
-            /** Format: int32 */
-            level: number;
-            /** Format: int64 */
-            repeatSeconds: number;
-            sensorLabel: string;
-        };
-        AppAlarm: {
+        DtoAlarm: {
             /** Format: int64 */
             alarmCount: number;
             /** Format: int64 */
@@ -2100,8 +1578,6 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             description: string;
-            /** Format: int64 */
-            deviceId: number;
             deviceName: string;
             deviceSn: string;
             /** Format: int64 */
@@ -2126,231 +1602,31 @@ export interface components {
             /** @enum {string} */
             type: "threshold" | "online" | "offline" | "fault" | "relay_failed";
         };
-        AppAlarmPage: {
+        DtoAlarmPage: {
             hasMore: boolean;
             nextCursor?: string;
-            records: components["schemas"]["AppAlarm"][];
+            records: components["schemas"]["DtoAlarm"][];
         };
-        AppDailyComparison: {
-            records: components["schemas"]["AppReadingRecord"][];
-        };
-        AppDayRecord: {
-            date: string;
-            vals: number[] | null;
-        };
-        AppDevice: {
-            coverImage: string;
-            /** Format: date-time */
-            createdAt: string;
+        DtoAlertRuleView: {
+            actions: components["schemas"]["DtoRuleAction"][];
             /** Format: int64 */
-            createdBy: number | null;
+            channel: number;
+            condition: string;
+            createAlarm: boolean;
             description: string;
-            deviceSn: string;
-            /** Format: int64 */
-            deviceTypeId: number | null;
+            enabled: boolean;
             /** Format: int64 */
             id: number;
-            /** Format: double */
-            latitude: number | null;
-            /** Format: double */
-            longitude: number | null;
-            macAddress: string;
-            name: string;
-            online: boolean;
-            /** Format: int64 */
-            readInterval: number;
-            /** Format: int64 */
-            relayChannels: number;
-            relays: components["schemas"]["AppRelayChannel"][];
-            /** Format: int64 */
-            sensorChannels: number;
-            sensors: components["schemas"]["AppSensorChannel"][];
-            simCard: string;
-            /** @enum {string} */
-            status: "active" | "inactive" | "fault";
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        AppDeviceSummary: {
-            /** Format: int64 */
-            deviceCount: number;
-            deviceTypes: components["schemas"]["AppDeviceTypeCount"][];
-            /** Format: int64 */
-            siteCount: number;
-        };
-        AppDeviceTypeCount: {
-            /** Format: int64 */
-            count: number;
-            /** Format: int64 */
-            deviceTypeId: number | null;
-        };
-        AppHistorySample: {
-            /** Format: int64 */
-            frames: number;
-            records: components["schemas"]["AppReadingRecord"][];
-        };
-        AppHoldRelease: {
-            released: boolean;
-        };
-        AppLiveCamera: {
-            accessToken?: string;
-            /** Format: date-time */
-            expireAt?: string;
-            /** @enum {string} */
-            provider: "url" | "ezviz";
-            ptz: boolean;
-            url: string;
-            zoom: boolean;
-        };
-        AppManualControl: {
-            /** Format: int64 */
-            actualState: number | null;
-            /** Format: int64 */
-            channel: number;
-            errorMessage: string;
-            status: string;
-        };
-        AppMonthlyComparison: {
-            records: components["schemas"]["AppDayRecord"][];
-        };
-        AppOperationsPage: {
-            hasMore: boolean;
-            nextCursor?: string;
-            records: components["schemas"]["AppRelayOperation"][];
-        };
-        AppReadingRecord: {
-            /** Format: int64 */
-            time: number;
-            vals: number[] | null;
-        };
-        AppRealtime: {
-            online: boolean;
-            relays: number[] | null;
-            /** Format: date-time */
-            relaysAt: string | null;
-            sensors: number[] | null;
-            /** Format: date-time */
-            sensorsAt: string | null;
-        };
-        AppRelayAutomation: {
-            /** Format: int64 */
-            channel: number;
-            hold: components["schemas"]["AppRelayHold"];
-            label: string;
-            next: components["schemas"]["AppRelayNextAction"];
-            schedules: components["schemas"]["ScheduleView"][];
-        };
-        AppRelayChannel: {
-            /** Format: int64 */
-            channel: number;
-            iconUrl: string;
-            label: string;
-            standardName: string;
-        };
-        AppRelayControl: {
-            /** Format: int64 */
-            actualState?: number;
-            message?: string;
-            result: string;
-            /** Format: int64 */
-            state: number;
-        };
-        AppRelayHold: {
-            /** Format: date-time */
-            at: string;
-            operatorName: string;
-        };
-        AppRelayNextAction: {
-            /** Format: date-time */
-            at: string;
-            /**
-             * Format: int32
-             * @enum {integer}
-             */
-            state: 0 | 1;
-        };
-        AppRelayOperation: {
-            /** Format: int32 */
-            actualState: number | null;
-            /** Format: int64 */
-            channel: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: int64 */
-            deviceId: number;
-            deviceName: string;
-            deviceSn: string;
-            /** Format: int64 */
-            durationMs: number;
-            errorMessage: string;
-            /** Format: date-time */
-            finishedAt: string | null;
-            /** Format: int64 */
-            id: number;
-            operatorName: string;
-            source: string;
-            /** Format: int64 */
-            sourceId: number | null;
-            status: string;
-            /** Format: int32 */
-            targetState: number;
-        };
-        AppRelayRelease: {
-            message?: string;
-            success: boolean;
-        };
-        AppSensorChannel: {
-            /** Format: int64 */
-            channel: number;
-            iconUrl: string;
-            label: string;
-            /** Format: double */
-            rangeMax: number;
-            /** Format: double */
-            rangeMin: number;
-            /** Format: double */
-            resolution: number;
-            standardName: string;
-            unit: string;
-        };
-        AppUnprocessedAlarmCount: {
-            capped: boolean;
-            /** Format: int64 */
-            count: number;
-        };
-        AppUnprocessedAlarmCounts: {
-            sites: components["schemas"]["AppUnprocessedAlarmSiteCount"][];
-        };
-        AppUnprocessedAlarmDeviceCount: {
-            /** Format: int64 */
-            count: number;
-            /** Format: int64 */
-            deviceId: number;
-        };
-        AppUnprocessedAlarmLevelCount: {
-            /** Format: int64 */
-            count: number;
             /** Format: int32 */
             level: number;
-        };
-        AppUnprocessedAlarmSiteCount: {
             /** Format: int64 */
-            count: number;
-            devices: components["schemas"]["AppUnprocessedAlarmDeviceCount"][];
-            levels?: components["schemas"]["AppUnprocessedAlarmLevelCount"][] | null;
-            /** Format: int64 */
-            siteId: number;
+            repeatSeconds: number;
+            sensorLabel: string;
         };
-        AssignCompanyMembersReqBody: {
-            members: components["schemas"]["AdminCompanyMemberAssignment"][] | null;
+        DtoAssignCompanyMembersInput: {
+            members: components["schemas"]["DtoCompanyMemberAssignment"][] | null;
         };
-        BatchDeviceCompaniesReqBody: {
-            /** @enum {string} */
-            action: "add" | "remove";
-            companyIds: number[] | null;
-            deviceIds: number[] | null;
-        };
-        CameraPTZReqBody: {
+        DtoCameraPTZ: {
             /** @enum {string} */
             action: "start" | "stop";
             /** Format: int64 */
@@ -2361,11 +1637,11 @@ export interface components {
              */
             speed: number;
         };
-        ChangePasswordReqBody: {
+        DtoChangePasswordInput: {
             newPassword: string;
             oldPassword: string;
         };
-        Company: {
+        DtoCompany: {
             address: string;
             contactEmail: string;
             contactPerson: string;
@@ -2387,7 +1663,23 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        CompanyDetail: {
+        DtoCompanyCreate: {
+            address?: string;
+            contactEmail?: string;
+            contactPerson?: string;
+            contactPhone?: string;
+            description?: string;
+            /** Format: date-time */
+            expiredAt?: string;
+            logo?: string;
+            name: string;
+            properties?: {
+                [key: string]: unknown;
+            };
+            /** @enum {string} */
+            status?: "active" | "inactive";
+        };
+        DtoCompanyDetail: {
             address: string;
             contactEmail: string;
             contactPerson: string;
@@ -2415,7 +1707,9 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        CompanyDevice: {
+        DtoCompanyDevice: {
+            /** Format: int64 */
+            companyId: number | null;
             coverImage: string;
             /** Format: date-time */
             createdAt: string;
@@ -2425,8 +1719,6 @@ export interface components {
             deviceSn: string;
             /** Format: int64 */
             deviceTypeId: number | null;
-            /** Format: int64 */
-            id: number;
             /** Format: double */
             latitude: number | null;
             /** Format: double */
@@ -2434,6 +1726,8 @@ export interface components {
             macAddress: string;
             name: string;
             online: boolean;
+            /** @enum {string} */
+            onlineState: "online" | "offline" | "fault";
             /** Format: int64 */
             readInterval: number;
             /** Format: int64 */
@@ -2442,11 +1736,11 @@ export interface components {
             sensorChannels: number;
             simCard: string;
             /** @enum {string} */
-            status: "active" | "inactive" | "fault";
+            status: "active" | "inactive";
             /** Format: date-time */
             updatedAt: string;
         };
-        CompanyFields: {
+        DtoCompanyFields: {
             address?: string;
             contactEmail?: string;
             contactPerson?: string;
@@ -2457,7 +1751,16 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        CompanySite: {
+        DtoCompanyIDsInput: {
+            companyIds: number[] | null;
+        };
+        DtoCompanyMemberAssignment: {
+            /** @enum {string} */
+            role: "admin" | "user";
+            /** Format: int64 */
+            userId: number;
+        };
+        DtoCompanySite: {
             address: string;
             city: string;
             /** Format: int64 */
@@ -2484,152 +1787,30 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        ControlRelayReqBody: {
-            operatorName: string;
-            /**
-             * Format: int64
-             * @enum {integer}
-             */
-            state: 0 | 1;
-        };
-        CreateCompanyReqBody: {
+        DtoCompanyUpdate: {
             address?: string;
             contactEmail?: string;
             contactPerson?: string;
             contactPhone?: string;
             description?: string;
             /** Format: date-time */
-            expiredAt?: string;
+            expiredAt?: string | null;
             logo?: string;
-            name: string;
+            name?: string;
             properties?: {
                 [key: string]: unknown;
             };
             /** @enum {string} */
             status?: "active" | "inactive";
         };
-        CreateDeviceReqBody: {
-            coverImage?: string;
-            description?: string;
-            deviceSn: string;
-            /** Format: int64 */
-            deviceTypeId?: number;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            macAddress?: string;
-            name: string;
-            /**
-             * Format: int64
-             * @default 60
-             */
-            readInterval: number;
-            /**
-             * Format: int64
-             * @default 32
-             */
-            relayChannels: number;
-            /**
-             * Format: int64
-             * @default 16
-             */
-            sensorChannels: number;
-            simCard?: string;
-            /**
-             * @default active
-             * @enum {string}
-             */
-            status: "active" | "inactive";
-            sync?: components["schemas"]["DeviceSync"];
+        DtoDailyComparison: {
+            records: components["schemas"]["DtoReadingRecord"][];
         };
-        CreateDeviceReqBody1: {
-            coverImage?: string;
-            description?: string;
-            deviceSn: string;
-            /** Format: int64 */
-            deviceTypeId?: number;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            macAddress?: string;
-            name: string;
-            /**
-             * Format: int64
-             * @default 60
-             */
-            readInterval: number;
-            /**
-             * Format: int64
-             * @default 32
-             */
-            relayChannels: number;
-            /**
-             * Format: int64
-             * @default 16
-             */
-            sensorChannels: number;
-            simCard?: string;
-            siteIds: number[];
-            /**
-             * @default active
-             * @enum {string}
-             */
-            status: "active" | "inactive";
-            sync?: components["schemas"]["DeviceSync"];
+        DtoDayRecord: {
+            date: string;
+            vals: number[] | null;
         };
-        CreateDeviceScheduleReqBody: {
-            /** Format: int64 */
-            channel: number;
-            enabled: boolean;
-            remark?: string;
-            /** Format: int64 */
-            retryCount: number;
-            /** Format: int64 */
-            retryIntervalSec: number;
-            start: string;
-            stop: string;
-            weekdays: number[] | null;
-        };
-        CreateSiteReqBody: {
-            address?: string;
-            city?: string;
-            coverImage?: string;
-            description?: string;
-            district?: string;
-            images?: string[] | null;
-            /** Format: double */
-            latitude?: number;
-            /** Format: double */
-            longitude?: number;
-            name: string;
-            properties?: {
-                [key: string]: unknown;
-            };
-            province?: string;
-            /**
-             * @default active
-             * @enum {string}
-             */
-            status: "active" | "inactive" | "under_construction";
-        };
-        CreateSysConfigReqBody: {
-            description?: string;
-            key: string;
-            value: string;
-        };
-        CreateUserReqBody: {
-            nickname?: string;
-            password: string;
-            phone?: string;
-            /** @enum {string} */
-            status?: "active" | "inactive";
-            /** @enum {string} */
-            systemRole?: "admin" | "none";
-            username: string;
-        };
-        DeviceCamera: {
+        DtoDeviceCamera: {
             appKey: string;
             appSecret: string;
             /** Format: int64 */
@@ -2638,8 +1819,55 @@ export interface components {
             serialNo: string;
             vendor: string;
         };
-        DeviceDetail: {
-            camera: components["schemas"]["DeviceCamera"];
+        DtoDeviceCameraUpdate: {
+            appKey?: string;
+            appSecret?: string;
+            /** Format: int64 */
+            cameraChannel?: number;
+            liveUrl?: string;
+            serialNo?: string;
+            /** @enum {string} */
+            vendor?: "ezviz" | "hikvision" | "dahua" | "rtsp" | "onvif";
+        };
+        DtoDeviceCreate: {
+            coverImage?: string;
+            description?: string;
+            deviceSn: string;
+            /** Format: int64 */
+            deviceTypeId?: number;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            macAddress?: string;
+            name: string;
+            /**
+             * Format: int64
+             * @default 60
+             */
+            readInterval: number;
+            /**
+             * Format: int64
+             * @default 32
+             */
+            relayChannels: number;
+            /**
+             * Format: int64
+             * @default 16
+             */
+            sensorChannels: number;
+            simCard?: string;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            sync?: components["schemas"]["DtoDeviceSync"];
+        };
+        DtoDeviceDetail: {
+            camera: components["schemas"]["DtoDeviceCamera"];
+            /** Format: int64 */
+            companyId: number | null;
             coverImage: string;
             /** Format: date-time */
             createdAt: string;
@@ -2649,8 +1877,6 @@ export interface components {
             deviceSn: string;
             /** Format: int64 */
             deviceTypeId: number | null;
-            /** Format: int64 */
-            id: number;
             /** Format: double */
             latitude: number | null;
             /** Format: double */
@@ -2658,22 +1884,24 @@ export interface components {
             macAddress: string;
             name: string;
             online: boolean;
+            /** @enum {string} */
+            onlineState: "online" | "offline" | "fault";
             /** Format: int64 */
             readInterval: number;
             /** Format: int64 */
             relayChannels: number;
-            relays: components["schemas"]["DeviceRelay"][];
+            relays: components["schemas"]["DtoDeviceRelay"][];
             /** Format: int64 */
             sensorChannels: number;
-            sensors: components["schemas"]["DeviceSensor"][];
+            sensors: components["schemas"]["DtoDeviceSensor"][];
             simCard: string;
             /** @enum {string} */
-            status: "active" | "inactive" | "fault";
-            sync: components["schemas"]["DeviceSync"];
+            status: "active" | "inactive";
+            sync: components["schemas"]["DtoDeviceSync"];
             /** Format: date-time */
             updatedAt: string;
         };
-        DeviceRelay: {
+        DtoDeviceRelay: {
             /** Format: int64 */
             channel: number;
             iconUrl: string;
@@ -2681,473 +1909,32 @@ export interface components {
             name: string;
             standardName: string;
         };
-        DeviceSensor: {
-            calibration: components["schemas"]["SensorCalibration"];
-            /** Format: int64 */
-            channel: number;
-            iconUrl: string;
-            label: string;
-            name: string;
-            /** Format: double */
-            rangeMax: number;
-            /** Format: double */
-            rangeMin: number;
-            /** Format: double */
-            resolution: number;
-            rules: components["schemas"]["SensorRule"][];
-            simulation: components["schemas"]["SensorSimulation"];
-            standardName: string;
-            unit: string;
-        };
-        DeviceSync: {
-            enabled: boolean;
-            /** @enum {string} */
-            provider?: "xph";
-            remoteDeviceId?: string;
-        };
-        DeviceType: {
-            /** Format: date-time */
-            createdAt: string;
-            description: string;
-            iconUrl: string;
-            /** Format: int64 */
-            id: number;
-            name: string;
-            /** Format: int64 */
-            sort: number;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        Error: {
-            /** @description 错误码，如 VALIDATION_FAILED、USER_NOT_MANAGEABLE */
-            code: string;
-            /** @description 错误明细 (字段校验失败、批量操作中违规的对象等) */
-            details?: components["schemas"]["ErrorDetail"][] | null;
-            /** @description 可直接展示给用户的中文提示 */
-            message: string;
-        };
-        ErrorDetail: {
-            /** @description 出错位置，如 body.name、path.id、user:12 */
-            location?: string;
-            /** @description 明细说明 */
-            message: string;
-            /** @description 出错的值 */
-            value?: unknown;
-        };
-        IDsInputBody: {
-            ids: number[] | null;
-        };
-        Item: {
-            /** Format: int64 */
-            channel: number;
-            /** Format: int64 */
-            deviceId: number;
-            /**
-             * Format: int32
-             * @enum {integer}
-             */
-            state: 0 | 1;
-        };
-        LinkageView: {
-            /** Format: int64 */
-            channel: number;
-            description: string;
-            relayLabel: string;
-            ruleEnabled: boolean;
-            /** Format: int64 */
-            ruleId: number;
-            /** Format: int64 */
-            sourceDeviceId: number;
-            sourceDeviceName: string;
-            sourceDeviceSn: string;
-            /**
-             * Format: int32
-             * @enum {integer}
-             */
-            state: 0 | 1;
-        };
-        LoginBody: {
-            /** Format: date-time */
-            expiresAt: string;
-            token: string;
-            tokenType: string;
-            user: components["schemas"]["Profile"];
-        };
-        LoginReqBody: {
-            /** @description 密码 */
-            password: string;
-            /** @description 用户名 */
-            username: string;
-        };
-        ManualControlReqBody: {
-            operatorName: string;
-            /**
-             * Format: int64
-             * @enum {integer}
-             */
-            state: 0 | 1;
-            takeover?: boolean;
-        };
-        Member: {
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: int64 */
-            id: number;
-            /** Format: date-time */
-            joinedAt: string;
-            nickname: string;
-            phone: string | null;
-            /** @enum {string} */
-            role: "admin" | "user";
-            /** @enum {string} */
-            status: "active" | "inactive";
-            /** @enum {string} */
-            systemRole: "admin" | "none";
-            /** Format: date-time */
-            updatedAt: string;
-            username: string;
-        };
-        MountSiteDevicesReqBody: {
-            deviceIds: number[] | null;
-        };
-        MyCompany: {
-            accessible: boolean;
-            /** Format: int64 */
-            companyId: number;
-            /** Format: date-time */
-            expiredAt: string | null;
-            /** Format: date-time */
-            joinedAt: string;
-            logo: string;
-            manageable: boolean;
-            name: string;
-            /** @enum {string} */
-            role: "admin" | "user";
-            /** @enum {string} */
-            status: "active" | "inactive";
-        };
-        PageCompanyBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["Company"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageCompanyDeviceBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["CompanyDevice"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageCompanySiteBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["CompanySite"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageDeviceBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["AppDevice"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageDeviceTypeBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["DeviceType"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageMemberBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["Member"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageMountedSiteBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["TenantMountedSite"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageStandardRelayBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["StandardRelay"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageStandardSensorBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["StandardSensor"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageSysConfigBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["AdminSysConfig"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageUserBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["User"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        PageUserMembershipBody: {
-            /** Format: int64 */
-            page: number;
-            /** Format: int64 */
-            pageSize: number;
-            records: components["schemas"]["AdminUserMembership"][] | null;
-            /** Format: int64 */
-            totalCount: number;
-        };
-        ProcessAlarmsReqBody: {
-            ids: number[] | null;
-            operatorName?: string;
-            remark?: string;
-        };
-        Profile: {
-            avatar: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: int64 */
-            id: number;
-            nickname: string;
-            phone: string | null;
-            /** @enum {string} */
-            status: "active" | "inactive";
-            /** @enum {string} */
-            systemRole: "admin" | "none";
-            username: string;
-        };
-        ReleaseHoldReqBody: {
-            operatorName: string;
-        };
-        ReleaseRelayReqBody: {
-            operatorName: string;
-        };
-        RemoveCompanyMembersReqBody: {
-            userIds: number[] | null;
-        };
-        RemoveUserCompaniesReqBody: {
-            companyIds: number[] | null;
-        };
-        ResetUserPasswordReqBody: {
-            password: string;
-        };
-        RuleAction: {
-            /** Format: int64 */
-            channel: number;
-            /** Format: int64 */
-            deviceId: number;
-            deviceName: string;
-            deviceSn: string;
-            relayLabel: string;
-            /**
-             * Format: int32
-             * @enum {integer}
-             */
-            state: 0 | 1;
-        };
-        SaveDeviceRelaysReqBody: {
-            relays: components["schemas"]["AdminDeviceRelayInput"][];
-        };
-        SaveDeviceRelaysReqBody1: {
-            relays: components["schemas"]["TenantDeviceRelayInput"][];
-        };
-        SaveDeviceSensorsReqBody: {
-            sensors: components["schemas"]["AdminDeviceSensorInput"][];
-        };
-        SaveDeviceSensorsReqBody1: {
-            sensors: components["schemas"]["TenantDeviceSensorInput"][];
-        };
-        SaveRuleActionsReqBody: {
-            actions: components["schemas"]["Item"][];
-        };
-        ScheduleView: {
-            /** Format: int64 */
-            channel: number;
-            /** Format: date-time */
-            createdAt: string;
-            crossesMidnight: boolean;
-            /** Format: int64 */
-            deviceId: number;
-            enabled: boolean;
-            /** Format: int64 */
-            id: number;
-            /** Format: date-time */
-            nextOff: string | null;
-            /** Format: date-time */
-            nextOn: string | null;
-            relayLabel: string;
-            remark: string;
-            /** Format: int64 */
-            retryCount: number;
-            /** Format: int64 */
-            retryIntervalSec: number;
-            start: string;
-            stop: string;
-            /** Format: date-time */
-            updatedAt: string;
-            weekdayText: string;
-            weekdays: number[] | null;
-        };
-        SensorCalibration: {
-            /** Format: double */
-            offset: number;
-            /** Format: double */
-            scale: number;
-        };
-        SensorRule: {
-            /** Format: int64 */
-            actionCount: number;
-            condition: string;
-            createAlarm: boolean;
-            enabled: boolean;
-            /** Format: int64 */
-            id?: number;
-            /** Format: int32 */
-            level: number;
-            /** Format: double */
-            lower?: number;
-            /** Format: int64 */
-            repeatSeconds: number;
-            /** Format: double */
-            threshold?: number;
-            /** Format: double */
-            upper?: number;
-        };
-        SensorSimulation: {
-            /** Format: double */
-            base: number;
-            /** Format: double */
-            jitter: number;
-        };
-        ServiceNodeUsage: {
-            /** Format: double */
-            cpuPercent?: number;
-            /** Format: double */
-            memoryPercent?: number;
-            node: string;
-        };
-        SetMountedSitesReqBody: {
-            siteIds: number[];
-        };
-        StandardRelay: {
-            /** Format: date-time */
-            createdAt: string;
-            iconUrl: string;
-            /** Format: int64 */
-            id: number;
-            name: string;
-            /** Format: int64 */
-            sort: number;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        StandardSensor: {
-            /** Format: date-time */
-            createdAt: string;
-            iconUrl: string;
-            /** Format: int64 */
-            id: number;
-            name: string;
-            /** Format: double */
-            rangeMax: number;
-            /** Format: double */
-            rangeMin: number;
-            /** Format: double */
-            resolution: number;
-            /** Format: int64 */
-            sort: number;
-            unit: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        SysConfigValue: {
-            key: string;
-            value: string;
-        };
-        TenantAlarm: {
-            /** Format: int64 */
-            alarmCount: number;
-            /** Format: int64 */
-            channel: number | null;
-            /** Format: date-time */
-            createdAt: string;
-            description: string;
-            /** Format: int64 */
-            deviceId: number;
-            deviceName: string;
-            deviceSn: string;
-            /** Format: int64 */
-            id: number;
-            /** Format: date-time */
-            lastAlarmAt: string;
-            /** Format: int32 */
-            level: number;
-            /** Format: double */
-            peakValue: number | null;
-            processRemark: string;
-            processed: boolean;
-            /** Format: date-time */
-            processedAt: string | null;
-            processorName: string;
-            /** Format: int64 */
-            ruleId: number | null;
-            /** Format: int64 */
-            scheduleId: number | null;
-            /** Format: double */
-            triggerValue: number | null;
-            /** @enum {string} */
-            type: "threshold" | "online" | "offline" | "fault" | "relay_failed";
-        };
-        TenantAlarmPage: {
-            hasMore: boolean;
-            nextCursor?: string;
-            records: components["schemas"]["TenantAlarm"][];
-        };
-        TenantDeviceRelayInput: {
+        DtoDeviceRelayInput: {
             /** Format: int64 */
             channel: number;
             iconUrl?: string;
             name?: string;
         };
-        TenantDeviceSensorInput: {
-            calibration?: components["schemas"]["SensorCalibration"];
+        DtoDeviceSensor: {
+            calibration: components["schemas"]["DtoSensorCalibration"];
+            /** Format: int64 */
+            channel: number;
+            iconUrl: string;
+            label: string;
+            name: string;
+            /** Format: double */
+            rangeMax: number;
+            /** Format: double */
+            rangeMin: number;
+            /** Format: double */
+            resolution: number;
+            rules: components["schemas"]["DtoSensorRule"][];
+            simulation: components["schemas"]["DtoSensorSimulation"];
+            standardName: string;
+            unit: string;
+        };
+        DtoDeviceSensorInput: {
+            calibration?: components["schemas"]["DtoSensorCalibration"];
             /** Format: int64 */
             channel: number;
             iconUrl?: string;
@@ -3158,11 +1945,11 @@ export interface components {
             rangeMin?: number;
             /** Format: double */
             resolution?: number;
-            rules?: components["schemas"]["TenantDeviceSensorRuleInput"][] | null;
-            simulation?: components["schemas"]["SensorSimulation"];
+            rules?: components["schemas"]["DtoDeviceSensorRuleInput"][] | null;
+            simulation?: components["schemas"]["DtoSensorSimulation"];
             unit?: string;
         };
-        TenantDeviceSensorRuleInput: {
+        DtoDeviceSensorRuleInput: {
             /** @enum {string} */
             condition: "greater" | "less" | "equal" | "between";
             createAlarm: boolean;
@@ -3180,10 +1967,277 @@ export interface components {
             /** Format: double */
             upper?: number;
         };
-        TenantDisconnectNotice: {
+        DtoDeviceSummary: {
+            /** Format: int64 */
+            deviceCount: number;
+            deviceTypes: components["schemas"]["DtoDeviceTypeCount"][];
+            /** Format: int64 */
+            siteCount: number;
+        };
+        DtoDeviceSync: {
+            enabled: boolean;
+            /** @enum {string} */
+            provider?: "xph";
+            remoteDeviceId?: string;
+        };
+        DtoDeviceType: {
+            /** Format: date-time */
+            createdAt: string;
+            description: string;
+            iconUrl: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int64 */
+            sort: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DtoDeviceTypeBody: {
+            description?: string;
+            iconUrl?: string;
+            name: string;
+            /** Format: int64 */
+            sort?: number;
+        };
+        DtoDeviceTypeCount: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            deviceTypeId: number | null;
+        };
+        DtoDeviceUpdate: {
+            coverImage?: string;
+            description?: string;
+            /** Format: int64 */
+            deviceTypeId?: number | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            macAddress?: string;
+            name?: string;
+            /** Format: int64 */
+            readInterval?: number;
+            simCard?: string;
+            /** @enum {string} */
+            status?: "active" | "inactive";
+            sync?: components["schemas"]["DtoDeviceSync"];
+        };
+        DtoDeviceWithChannels: {
+            /** Format: int64 */
+            companyId: number | null;
+            coverImage: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            createdBy: number | null;
+            description: string;
+            deviceSn: string;
+            /** Format: int64 */
+            deviceTypeId: number | null;
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+            macAddress: string;
+            name: string;
+            online: boolean;
+            /** @enum {string} */
+            onlineState: "online" | "offline" | "fault";
+            /** Format: int64 */
+            readInterval: number;
+            /** Format: int64 */
+            relayChannels: number;
+            relays: components["schemas"]["DtoRelayChannel"][];
+            /** Format: int64 */
+            sensorChannels: number;
+            sensors: components["schemas"]["DtoSensorChannel"][];
+            simCard: string;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DtoDictFields: {
+            iconUrl?: string;
+            name: string;
+            /** Format: int64 */
+            sort?: number;
+        };
+        DtoDisconnectNotice: {
             notice: string;
         };
-        TenantMountedSite: {
+        DtoHistorySample: {
+            /** Format: int64 */
+            frames: number;
+            records: components["schemas"]["DtoReadingRecord"][];
+        };
+        DtoHoldRelease: {
+            released: boolean;
+        };
+        DtoLinkageView: {
+            /** Format: int64 */
+            channel: number;
+            description: string;
+            relayLabel: string;
+            ruleEnabled: boolean;
+            /** Format: int64 */
+            ruleId: number;
+            sourceDeviceName: string;
+            sourceDeviceSn: string;
+            /**
+             * Format: int32
+             * @enum {integer}
+             */
+            state: 0 | 1;
+        };
+        DtoLiveCamera: {
+            accessToken?: string;
+            /** Format: date-time */
+            expireAt?: string;
+            /** @enum {string} */
+            provider: "url" | "ezviz";
+            ptz: boolean;
+            url: string;
+            zoom: boolean;
+        };
+        DtoLogPage: {
+            hasMore: boolean;
+            nextCursor?: string;
+            records: components["schemas"]["DtoSystemLog"][];
+        };
+        DtoLoginInput: {
+            /**
+             * @description 登录端类型（web / miniprogram），默认 web
+             * @enum {string}
+             */
+            clientType?: "web" | "miniprogram";
+            /** @description 密码 */
+            password: string;
+            /** @description 用户名 */
+            username: string;
+        };
+        DtoLoginResult: {
+            /** @enum {string} */
+            clientType: "web" | "miniprogram";
+            /** Format: date-time */
+            expiresAt: string;
+            token: string;
+            tokenType: string;
+            user: components["schemas"]["DtoProfile"];
+        };
+        DtoManualControl: {
+            /** Format: int64 */
+            actualState: number | null;
+            /** Format: int64 */
+            channel: number;
+            errorMessage: string;
+            status: string;
+        };
+        DtoManualControlInput: {
+            operatorName: string;
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            state: 0 | 1;
+            takeover?: boolean;
+        };
+        DtoMember: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            joinedAt: string;
+            nickname: string;
+            phone: string | null;
+            /** @enum {string} */
+            role: "admin" | "user";
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** @enum {string} */
+            systemRole: "admin" | "none";
+            /** Format: date-time */
+            updatedAt: string;
+            username: string;
+        };
+        DtoMemberCreate: {
+            nickname?: string;
+            password: string;
+            phone?: string;
+            username: string;
+        };
+        DtoMonitoringDisk: {
+            /** Format: int64 */
+            available: number;
+            mount: string;
+            paths: string[] | null;
+            /** Format: double */
+            percent: number;
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            used: number;
+        };
+        DtoMonitoringMemory: {
+            scope: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            used: number;
+        };
+        DtoMonitoringPoint: {
+            /** Format: double */
+            time: number;
+            /** Format: double */
+            value: number;
+        };
+        DtoMonitoringResource: {
+            /** Format: double */
+            cpuPercent?: number;
+            cpuScope: string;
+            disks: components["schemas"]["DtoMonitoringDisk"][] | null;
+            history: components["schemas"]["DtoMonitoringResourcePoint"][] | null;
+            memory?: components["schemas"]["DtoMonitoringMemory"];
+            node: string;
+            /** Format: double */
+            processCores?: number;
+            /** Format: int64 */
+            processRss?: number;
+        };
+        DtoMonitoringResourcePoint: {
+            /** Format: double */
+            cpuPercent?: number;
+            /** Format: double */
+            memoryPercent?: number;
+            /** Format: double */
+            processCores?: number;
+            /** Format: int64 */
+            processRss?: number;
+            /** Format: int64 */
+            time: number;
+        };
+        DtoMonitoringSample: {
+            labels: {
+                [key: string]: string;
+            };
+            values: components["schemas"]["DtoMonitoringPoint"][] | null;
+        };
+        DtoMonitoringSnapshot: {
+            /** Format: int64 */
+            at: number;
+            combined: boolean;
+            resources: components["schemas"]["DtoMonitoringResource"][] | null;
+            series: {
+                [key: string]: components["schemas"]["DtoMonitoringSample"][] | null;
+            };
+        };
+        DtoMonthlyComparison: {
+            records: components["schemas"]["DtoDayRecord"][];
+        };
+        DtoMountedSite: {
             address: string;
             city: string;
             /** Format: int64 */
@@ -3212,13 +2266,283 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        TenantSiteChange: {
+        DtoMyCompany: {
+            accessible: boolean;
+            /** Format: int64 */
+            companyId: number;
+            /** Format: date-time */
+            expiredAt: string | null;
+            /** Format: date-time */
+            joinedAt: string;
+            logo: string;
+            manageable: boolean;
+            name: string;
+            /** @enum {string} */
+            role: "admin" | "user";
+            /** @enum {string} */
+            status: "active" | "inactive";
+        };
+        DtoOperationsPage: {
+            hasMore: boolean;
+            nextCursor?: string;
+            records: components["schemas"]["DtoRelayOperation"][];
+        };
+        DtoProcessAlarmsInput: {
+            ids: number[] | null;
+            operatorName?: string;
+            remark?: string;
+        };
+        DtoProfile: {
+            avatar: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            nickname: string;
+            phone: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** @enum {string} */
+            systemRole: "admin" | "none";
+            username: string;
+        };
+        DtoReadingRecord: {
+            /** Format: int64 */
+            time: number;
+            vals: number[] | null;
+        };
+        DtoRealtime: {
+            online: boolean;
+            /** @enum {string} */
+            onlineState: "online" | "offline" | "fault";
+            relays: number[] | null;
+            /** Format: date-time */
+            relaysAt: string | null;
+            sensors: number[] | null;
+            /** Format: date-time */
+            sensorsAt: string | null;
+        };
+        DtoRelayAutomation: {
+            /** Format: int64 */
+            channel: number;
+            hold: components["schemas"]["DtoRelayHold"];
+            label: string;
+            next: components["schemas"]["DtoRelayNextAction"];
+            schedules: components["schemas"]["DtoScheduleView"][];
+        };
+        DtoRelayChannel: {
+            /** Format: int64 */
+            channel: number;
+            iconUrl: string;
+            label: string;
+            standardName: string;
+        };
+        DtoRelayHold: {
+            /** Format: date-time */
+            at: string;
+            operatorName: string;
+        };
+        DtoRelayNextAction: {
+            /** Format: date-time */
+            at: string;
+            /**
+             * Format: int32
+             * @enum {integer}
+             */
+            state: 0 | 1;
+        };
+        DtoRelayOperation: {
+            /** Format: int32 */
+            actualState: number | null;
+            /** Format: int64 */
+            channel: number;
+            /** Format: date-time */
+            createdAt: string;
+            deviceName: string;
+            deviceSn: string;
+            /** Format: int64 */
+            durationMs: number;
+            errorMessage: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            /** Format: int64 */
+            id: number;
+            operatorName: string;
+            source: string;
+            /** Format: int64 */
+            sourceId: number | null;
+            status: string;
+            /** Format: int32 */
+            targetState: number;
+        };
+        DtoReleaseHoldInput: {
+            operatorName: string;
+        };
+        DtoResetPasswordInput: {
+            password: string;
+        };
+        DtoRoleInput: {
+            /** @enum {string} */
+            role: "admin" | "user";
+        };
+        DtoRuleAction: {
+            /** Format: int64 */
+            channel: number;
+            deviceName: string;
+            deviceSn: string;
+            relayLabel: string;
+            /**
+             * Format: int32
+             * @enum {integer}
+             */
+            state: 0 | 1;
+        };
+        DtoRuleActionInput: {
+            /** Format: int64 */
+            channel: number;
+            deviceSn: string;
+            /**
+             * Format: int32
+             * @enum {integer}
+             */
+            state: 0 | 1;
+        };
+        DtoSaveRelaysInput: {
+            relays: components["schemas"]["DtoDeviceRelayInput"][];
+        };
+        DtoSaveRuleActionsInput: {
+            actions: components["schemas"]["DtoRuleActionInput"][];
+        };
+        DtoSaveSensorsInput: {
+            sensors: components["schemas"]["DtoDeviceSensorInput"][];
+        };
+        DtoScheduleInput: {
+            /** Format: int64 */
+            channel: number;
+            enabled: boolean;
+            remark?: string;
+            /** Format: int64 */
+            retryCount: number;
+            /** Format: int64 */
+            retryIntervalSec: number;
+            start: string;
+            stop: string;
+            weekdays: number[] | null;
+        };
+        DtoScheduleView: {
+            /** Format: int64 */
+            channel: number;
+            /** Format: date-time */
+            createdAt: string;
+            crossesMidnight: boolean;
+            deviceSn: string;
+            enabled: boolean;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            nextOff: string | null;
+            /** Format: date-time */
+            nextOn: string | null;
+            relayLabel: string;
+            remark: string;
+            /** Format: int64 */
+            retryCount: number;
+            /** Format: int64 */
+            retryIntervalSec: number;
+            start: string;
+            stop: string;
+            /** Format: date-time */
+            updatedAt: string;
+            weekdayText: string;
+            weekdays: number[] | null;
+        };
+        DtoSensorBody: {
+            iconUrl?: string;
+            name: string;
+            /** Format: double */
+            rangeMax?: number;
+            /** Format: double */
+            rangeMin?: number;
+            /** Format: double */
+            resolution?: number;
+            /** Format: int64 */
+            sort?: number;
+            unit?: string;
+        };
+        DtoSensorCalibration: {
+            /** Format: double */
+            offset: number;
+            /** Format: double */
+            scale: number;
+        };
+        DtoSensorChannel: {
+            /** Format: int64 */
+            channel: number;
+            iconUrl: string;
+            label: string;
+            /** Format: double */
+            rangeMax: number;
+            /** Format: double */
+            rangeMin: number;
+            /** Format: double */
+            resolution: number;
+            standardName: string;
+            unit: string;
+        };
+        DtoSensorRule: {
+            /** Format: int64 */
+            actionCount: number;
+            condition: string;
+            createAlarm: boolean;
+            enabled: boolean;
+            /** Format: int64 */
+            id?: number;
+            /** Format: int32 */
+            level: number;
+            /** Format: double */
+            lower?: number;
+            /** Format: int64 */
+            repeatSeconds: number;
+            /** Format: double */
+            threshold?: number;
+            /** Format: double */
+            upper?: number;
+        };
+        DtoSensorSimulation: {
+            /** Format: double */
+            base: number;
+            /** Format: double */
+            jitter: number;
+        };
+        DtoSiteChange: {
             /** Format: int64 */
             added: number;
             /** Format: int64 */
             removed: number;
         };
-        TenantSiteDetail: {
+        DtoSiteCreate: {
+            address?: string;
+            city?: string;
+            coverImage?: string;
+            description?: string;
+            district?: string;
+            images?: string[] | null;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            name: string;
+            properties?: {
+                [key: string]: unknown;
+            };
+            province?: string;
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive" | "under_construction";
+        };
+        DtoSiteDetail: {
             address: string;
             city: string;
             /** Format: int64 */
@@ -3247,72 +2571,10 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        UnmountSiteDevicesReqBody: {
-            deviceIds: number[] | null;
+        DtoSiteIDsInput: {
+            siteIds: number[];
         };
-        UpdateCompanyReqBody: {
-            address?: string;
-            contactEmail?: string;
-            contactPerson?: string;
-            contactPhone?: string;
-            description?: string;
-            /** Format: date-time */
-            expiredAt?: string | null;
-            logo?: string;
-            name?: string;
-            properties?: {
-                [key: string]: unknown;
-            };
-            /** @enum {string} */
-            status?: "active" | "inactive";
-        };
-        UpdateDeviceCameraReqBody: {
-            appKey?: string;
-            appSecret?: string;
-            /** Format: int64 */
-            cameraChannel?: number;
-            liveUrl?: string;
-            serialNo?: string;
-            /** @enum {string} */
-            vendor?: "ezviz" | "hikvision" | "dahua" | "rtsp" | "onvif";
-        };
-        UpdateDeviceReqBody: {
-            coverImage?: string;
-            description?: string;
-            /** Format: int64 */
-            deviceTypeId?: number | null;
-            /** Format: double */
-            latitude?: number | null;
-            /** Format: double */
-            longitude?: number | null;
-            macAddress?: string;
-            name?: string;
-            /** Format: int64 */
-            readInterval?: number;
-            simCard?: string;
-            /** @enum {string} */
-            status?: "active" | "inactive";
-            sync?: components["schemas"]["DeviceSync"];
-        };
-        UpdateDeviceScheduleReqBody: {
-            /** Format: int64 */
-            channel: number;
-            enabled: boolean;
-            remark?: string;
-            /** Format: int64 */
-            retryCount: number;
-            /** Format: int64 */
-            retryIntervalSec: number;
-            start: string;
-            stop: string;
-            weekdays: number[] | null;
-        };
-        UpdateMeReqBody: {
-            avatar?: string;
-            nickname?: string;
-            phone?: string;
-        };
-        UpdateSiteReqBody: {
+        DtoSiteUpdate: {
             address?: string;
             city?: string;
             coverImage?: string;
@@ -3331,24 +2593,128 @@ export interface components {
             /** @enum {string} */
             status?: "active" | "inactive" | "under_construction";
         };
-        UpdateSysConfigReqBody: {
+        DtoStandardRelay: {
+            /** Format: date-time */
+            createdAt: string;
+            iconUrl: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int64 */
+            sort: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DtoStandardSensor: {
+            /** Format: date-time */
+            createdAt: string;
+            iconUrl: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: double */
+            rangeMax: number;
+            /** Format: double */
+            rangeMin: number;
+            /** Format: double */
+            resolution: number;
+            /** Format: int64 */
+            sort: number;
+            unit: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DtoSysConfig: {
+            /** Format: date-time */
+            createdAt: string;
+            description: string;
+            /** Format: int64 */
+            id: number;
+            key: string;
+            /** Format: date-time */
+            updatedAt: string;
+            value: string;
+        };
+        DtoSysConfigCreate: {
+            description?: string;
+            key: string;
+            value: string;
+        };
+        DtoSysConfigUpdate: {
             description?: string;
             value?: string;
         };
-        UpdateUserCompanyRoleReqBody: {
-            /** @enum {string} */
-            role: "admin" | "user";
+        DtoSysConfigValue: {
+            key: string;
+            value: string;
         };
-        UpdateUserReqBody: {
+        DtoSystemLog: {
+            attrs?: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            companyId?: number;
+            deviceSn?: string;
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            level: "debug" | "info" | "warn" | "error";
+            msg: string;
+            /** @description 设备原始报文，十六进制 (空格分隔) */
+            payloadHex?: string;
+            /** Format: int64 */
+            payloadLen?: number;
+            /** @description HTTP 客户端 IP / 设备 TCP 地址 */
+            remote?: string;
+            requestId?: string;
+            /** @description 出自哪个模块 (取自调用方包路径)，如 core.ingest */
+            scope: string;
+            /** Format: date-time */
+            time: string;
+            /** Format: int64 */
+            userId?: number;
+        };
+        DtoTokenResult: {
+            /** @enum {string} */
+            clientType: "web" | "miniprogram";
+            /** Format: date-time */
+            expiresAt: string;
+            token: string;
+            tokenType: string;
+        };
+        DtoUnprocessedAlarmCount: {
+            capped: boolean;
+            /** Format: int64 */
+            count: number;
+        };
+        DtoUnprocessedAlarmCounts: {
+            sites: components["schemas"]["DtoUnprocessedAlarmSiteCount"][];
+        };
+        DtoUnprocessedAlarmDeviceCount: {
+            /** Format: int64 */
+            count: number;
+            deviceSn: string;
+        };
+        DtoUnprocessedAlarmLevelCount: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int32 */
+            level: number;
+        };
+        DtoUnprocessedAlarmSiteCount: {
+            /** Format: int64 */
+            count: number;
+            devices: components["schemas"]["DtoUnprocessedAlarmDeviceCount"][];
+            levels?: components["schemas"]["DtoUnprocessedAlarmLevelCount"][] | null;
+            /** Format: int64 */
+            siteId: number;
+        };
+        DtoUpdateMeInput: {
+            avatar?: string;
             nickname?: string;
-            phone?: string | null;
-            /** @enum {string} */
-            status?: "active" | "inactive";
-            /** @enum {string} */
-            systemRole?: "admin" | "none";
-            username?: string;
+            phone?: string;
         };
-        UploadPolicy: {
+        DtoUploadPolicy: {
             /** Format: date-time */
             expireAt: string;
             fields: {
@@ -3360,7 +2726,7 @@ export interface components {
             maxBytes: number;
             url: string;
         };
-        UploadPolicyReqBody: {
+        DtoUploadPolicyInput: {
             /** @enum {string} */
             contentType: "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml";
             /** @enum {string} */
@@ -3368,7 +2734,7 @@ export interface components {
             /** Format: int64 */
             size: number;
         };
-        User: {
+        DtoUser: {
             /** Format: date-time */
             createdAt: string;
             /** Format: int64 */
@@ -3383,13 +2749,59 @@ export interface components {
             updatedAt: string;
             username: string;
         };
-        UserCreate: {
+        DtoUserCreate: {
             nickname?: string;
             password: string;
             phone?: string;
+            /** @enum {string} */
+            status?: "active" | "inactive";
+            /** @enum {string} */
+            systemRole?: "admin" | "none";
             username: string;
         };
-        Weather: {
+        DtoUserDetail: {
+            /** Format: int64 */
+            companyCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            nickname: string;
+            phone: string | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            /** @enum {string} */
+            systemRole: "admin" | "none";
+            /** Format: date-time */
+            updatedAt: string;
+            username: string;
+        };
+        DtoUserIDsInput: {
+            userIds: number[] | null;
+        };
+        DtoUserMembership: {
+            /** Format: date-time */
+            companyExpiredAt: string | null;
+            /** Format: int64 */
+            companyId: number;
+            companyName: string;
+            /** @enum {string} */
+            companyStatus: "active" | "inactive";
+            /** Format: date-time */
+            joinedAt: string;
+            /** @enum {string} */
+            role: "admin" | "user";
+        };
+        DtoUserUpdate: {
+            nickname?: string;
+            phone?: string | null;
+            /** @enum {string} */
+            status?: "active" | "inactive";
+            /** @enum {string} */
+            systemRole?: "admin" | "none";
+            username?: string;
+        };
+        DtoWeather: {
             city: string;
             district: string;
             /** Format: date-time */
@@ -3405,6 +2817,179 @@ export interface components {
             windDirection: string;
             windPower: string;
         };
+        Error: {
+            /** @description 错误码，如 VALIDATION_FAILED、USER_NOT_MANAGEABLE */
+            code: string;
+            /** @description 错误明细 (字段校验失败、批量操作中违规的对象等) */
+            details?: components["schemas"]["ErrorDetail"][] | null;
+            /** @description 可直接展示给用户的中文提示 */
+            message: string;
+        };
+        ErrorDetail: {
+            /** @description 出错位置，如 body.name、path.id、user:12 */
+            location?: string;
+            /** @description 明细说明 */
+            message: string;
+            /** @description 出错的值 */
+            value?: unknown;
+        };
+        IDsReqBody: {
+            ids: number[] | null;
+        };
+        MonitoringNodeUsage: {
+            /** Format: double */
+            cpuPercent?: number;
+            /** Format: double */
+            memoryPercent?: number;
+            node: string;
+        };
+        PageResultDtoCompany: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoCompany"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoCompanyDevice: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoCompanyDevice"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoCompanySite: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoCompanySite"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoDeviceType: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoDeviceType"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoDeviceWithChannels: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoDeviceWithChannels"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoMember: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoMember"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoMountedSite: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoMountedSite"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoStandardRelay: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoStandardRelay"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoStandardSensor: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoStandardSensor"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoSysConfig: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoSysConfig"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoUser: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoUser"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        PageResultDtoUserMembership: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pageSize: number;
+            records: components["schemas"]["DtoUserMembership"][] | null;
+            /** Format: int64 */
+            totalCount: number;
+        };
+        SiteDevicesReqBody: {
+            deviceSns: string[] | null;
+        };
+        TenantCreateDeviceBody: {
+            coverImage?: string;
+            description?: string;
+            deviceSn: string;
+            /** Format: int64 */
+            deviceTypeId?: number;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+            macAddress?: string;
+            name: string;
+            /**
+             * Format: int64
+             * @default 60
+             */
+            readInterval: number;
+            /**
+             * Format: int64
+             * @default 32
+             */
+            relayChannels: number;
+            /**
+             * Format: int64
+             * @default 16
+             */
+            sensorChannels: number;
+            simCard?: string;
+            siteIds: number[];
+            /**
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "inactive";
+            sync?: components["schemas"]["DtoDeviceSync"];
+        };
     };
     responses: never;
     parameters: never;
@@ -3414,44 +2999,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    "admin-save-rule-actions": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveRuleActionsReqBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RuleAction"][] | null;
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     "admin-list-companies": {
         parameters: {
             query?: {
@@ -3461,10 +3008,7 @@ export interface operations {
                 sort?: string;
                 status?: "active" | "inactive";
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -3476,7 +3020,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompany"];
                 };
             };
             /** @description Error */
@@ -3493,16 +3037,13 @@ export interface operations {
     "admin-create-company": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateCompanyReqBody"];
+                "application/json": components["schemas"]["DtoCompanyCreate"];
             };
         };
         responses: {
@@ -3512,7 +3053,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDetail"];
+                    "application/json": components["schemas"]["DtoCompanyDetail"];
                 };
             };
             /** @description Error */
@@ -3529,16 +3070,13 @@ export interface operations {
     "admin-delete-companies": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -3548,7 +3086,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -3565,10 +3103,7 @@ export interface operations {
     "admin-get-company": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3582,7 +3117,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDetail"];
+                    "application/json": components["schemas"]["DtoCompanyDetail"];
                 };
             };
             /** @description Error */
@@ -3599,10 +3134,7 @@ export interface operations {
     "admin-update-company": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3610,7 +3142,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateCompanyReqBody"];
+                "application/json": components["schemas"]["DtoCompanyUpdate"];
             };
         };
         responses: {
@@ -3620,7 +3152,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDetail"];
+                    "application/json": components["schemas"]["DtoCompanyDetail"];
                 };
             };
             /** @description Error */
@@ -3642,10 +3174,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3659,7 +3188,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "admin-claim-company-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyDevicesRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoAffected"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "admin-delete-company-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyDevicesRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -3681,10 +3280,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3698,7 +3294,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -3720,10 +3316,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3737,7 +3330,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageMemberBody"];
+                    "application/json": components["schemas"]["PageResultDtoMember"];
                 };
             };
             /** @description Error */
@@ -3754,10 +3347,7 @@ export interface operations {
     "admin-assign-company-members": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3765,7 +3355,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AssignCompanyMembersReqBody"];
+                "application/json": components["schemas"]["DtoAssignCompanyMembersInput"];
             };
         };
         responses: {
@@ -3775,7 +3365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -3792,10 +3382,7 @@ export interface operations {
     "admin-remove-company-members": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3803,7 +3390,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RemoveCompanyMembersReqBody"];
+                "application/json": components["schemas"]["DtoUserIDsInput"];
             };
         };
         responses: {
@@ -3813,7 +3400,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -3835,10 +3422,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3852,7 +3436,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageUserBody"];
+                    "application/json": components["schemas"]["PageResultDtoUser"];
                 };
             };
             /** @description Error */
@@ -3874,10 +3458,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -3891,7 +3472,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanySiteBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanySite"];
                 };
             };
             /** @description Error */
@@ -3913,10 +3494,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -3928,7 +3506,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageDeviceTypeBody"];
+                    "application/json": components["schemas"]["PageResultDtoDeviceType"];
                 };
             };
             /** @description Error */
@@ -3945,16 +3523,13 @@ export interface operations {
     "admin-create-device-types": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminDeviceTypeBody"];
+                "application/json": components["schemas"]["DtoDeviceTypeBody"];
             };
         };
         responses: {
@@ -3964,7 +3539,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceType"];
+                    "application/json": components["schemas"]["DtoDeviceType"];
                 };
             };
             /** @description Error */
@@ -3981,16 +3556,13 @@ export interface operations {
     "admin-delete-device-types": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -4000,7 +3572,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -4017,10 +3589,7 @@ export interface operations {
     "admin-update-device-types": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -4028,7 +3597,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminDeviceTypeBody"];
+                "application/json": components["schemas"]["DtoDeviceTypeBody"];
             };
         };
         responses: {
@@ -4057,13 +3626,11 @@ export interface operations {
                 pageSize?: number;
                 keyword?: string;
                 sort?: string;
-                status?: "active" | "inactive" | "fault";
+                status?: "active" | "inactive";
                 deviceTypeId?: number;
+                siteId?: number;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -4075,7 +3642,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -4092,16 +3659,13 @@ export interface operations {
     "admin-create-device": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateDeviceReqBody"];
+                "application/json": components["schemas"]["DtoDeviceCreate"];
             };
         };
         responses: {
@@ -4111,7 +3675,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDevice"];
+                    "application/json": components["schemas"]["DtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -4128,16 +3692,13 @@ export interface operations {
     "admin-delete-devices": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["DeviceSNsReqBody"];
             };
         };
         responses: {
@@ -4147,43 +3708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-batch-device-companies": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BatchDeviceCompaniesReqBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -4200,12 +3725,9 @@ export interface operations {
     "admin-get-device": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -4217,7 +3739,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -4234,18 +3756,15 @@ export interface operations {
     "admin-update-device": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateDeviceReqBody"];
+                "application/json": components["schemas"]["DtoDeviceUpdate"];
             };
         };
         responses: {
@@ -4255,41 +3774,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-list-device-rules": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AlertRuleView"][] | null;
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -4306,18 +3791,15 @@ export interface operations {
     "admin-update-device-camera": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateDeviceCameraReqBody"];
+                "application/json": components["schemas"]["DtoDeviceCameraUpdate"];
             };
         };
         responses: {
@@ -4339,93 +3821,12 @@ export interface operations {
             };
         };
     };
-    "admin-list-device-companies": {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                keyword?: string;
-                sort?: string;
-            };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageCompanyBody"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-list-device-available-companies": {
-        parameters: {
-            query?: {
-                page?: number;
-                pageSize?: number;
-                keyword?: string;
-                sort?: string;
-            };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageCompanyBody"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     "admin-disconnect-device": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -4437,79 +3838,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminDisconnectNotice"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-list-device-schedules": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleView"][] | null;
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-create-relay-schedule": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDeviceScheduleReqBody"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleView"];
+                    "application/json": components["schemas"]["DtoDisconnectNotice"];
                 };
             };
             /** @description Error */
@@ -4526,18 +3855,15 @@ export interface operations {
     "admin-save-device-relays": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveDeviceRelaysReqBody"];
+                "application/json": components["schemas"]["DtoSaveRelaysInput"];
             };
         };
         responses: {
@@ -4547,41 +3873,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-list-device-linkages": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LinkageView"][] | null;
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -4598,18 +3890,15 @@ export interface operations {
     "admin-save-device-sensors": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveDeviceSensorsReqBody"];
+                "application/json": components["schemas"]["DtoSaveSensorsInput"];
             };
         };
         responses: {
@@ -4619,7 +3908,62 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "admin-list-logs": {
+        parameters: {
+            query?: {
+                /** @description 起始时间 (含，RFC3339)。默认 to 往前 1 小时；早于保留期的部分自动忽略 */
+                from?: string;
+                /** @description 结束时间 (不含，RFC3339)。默认当前时间 */
+                to?: string;
+                /** @description 最低级别。入库级别由 LogDB.Level 决定 (默认 info) */
+                level?: "debug" | "info" | "warn" | "error";
+                /** @description 来源模块前缀，如 core、core.ingest、server.service、gateway.control2 */
+                scope?: string;
+                /** @description 设备序号 (精确)。同时返回该设备的业务日志与设备报文 */
+                deviceSn?: string;
+                /** @description 请求 ID (精确)，即响应头 X-Request-ID：取出一次请求内的全部日志 */
+                requestId?: string;
+                /** @description 企业 ID */
+                companyId?: number;
+                /** @description 操作用户 ID */
+                userId?: number;
+                /** @description 消息包含的文字 (不区分大小写) */
+                keyword?: string;
+                /** @description JSON 条件，如 {"status":500}：attrs 包含该 JSON 才匹配 (jsonb @>) */
+                attr?: string;
+                /** @description desc 最新在前；asc 用于实时追踪 (带上一页的 nextCursor 轮询，自动只返回已稳定的日志) */
+                order?: "desc" | "asc";
+                pageSize?: number;
+                /** @description 时间序游标。不传从起点开始 */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoLogPage"];
                 };
             };
             /** @description Error */
@@ -4640,10 +3984,7 @@ export interface operations {
                 statusOnly?: boolean;
                 instance?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -4655,7 +3996,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminMonitoringSnapshot"];
+                    "application/json": components["schemas"]["DtoMonitoringSnapshot"];
                 };
             };
             /** @description Error */
@@ -4669,23 +4010,14 @@ export interface operations {
             };
         };
     };
-    "admin-update-relay-schedule": {
+    "admin-monitoring-resources": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDeviceScheduleReqBody"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -4693,40 +4025,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleView"];
+                    "application/json": components["schemas"]["MonitoringNodeUsage"][] | null;
                 };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "admin-delete-relay-schedule": {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Error */
             default: {
@@ -4747,10 +4047,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -4762,7 +4059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageStandardRelayBody"];
+                    "application/json": components["schemas"]["PageResultDtoStandardRelay"];
                 };
             };
             /** @description Error */
@@ -4779,16 +4076,13 @@ export interface operations {
     "admin-create-standard-relays": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminDictFields"];
+                "application/json": components["schemas"]["DtoDictFields"];
             };
         };
         responses: {
@@ -4798,7 +4092,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StandardRelay"];
+                    "application/json": components["schemas"]["DtoStandardRelay"];
                 };
             };
             /** @description Error */
@@ -4815,16 +4109,13 @@ export interface operations {
     "admin-delete-standard-relays": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -4834,7 +4125,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -4851,10 +4142,7 @@ export interface operations {
     "admin-update-standard-relays": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -4862,7 +4150,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminDictFields"];
+                "application/json": components["schemas"]["DtoDictFields"];
             };
         };
         responses: {
@@ -4892,10 +4180,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -4907,7 +4192,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageStandardSensorBody"];
+                    "application/json": components["schemas"]["PageResultDtoStandardSensor"];
                 };
             };
             /** @description Error */
@@ -4924,16 +4209,13 @@ export interface operations {
     "admin-create-standard-sensors": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminSensorBody"];
+                "application/json": components["schemas"]["DtoSensorBody"];
             };
         };
         responses: {
@@ -4943,7 +4225,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StandardSensor"];
+                    "application/json": components["schemas"]["DtoStandardSensor"];
                 };
             };
             /** @description Error */
@@ -4960,16 +4242,13 @@ export interface operations {
     "admin-delete-standard-sensors": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -4979,7 +4258,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -4996,10 +4275,7 @@ export interface operations {
     "admin-update-standard-sensors": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5007,7 +4283,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AdminSensorBody"];
+                "application/json": components["schemas"]["DtoSensorBody"];
             };
         };
         responses: {
@@ -5037,10 +4313,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -5052,7 +4325,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageSysConfigBody"];
+                    "application/json": components["schemas"]["PageResultDtoSysConfig"];
                 };
             };
             /** @description Error */
@@ -5069,16 +4342,13 @@ export interface operations {
     "admin-create-sys-config": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateSysConfigReqBody"];
+                "application/json": components["schemas"]["DtoSysConfigCreate"];
             };
         };
         responses: {
@@ -5088,7 +4358,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminSysConfig"];
+                    "application/json": components["schemas"]["DtoSysConfig"];
                 };
             };
             /** @description Error */
@@ -5105,16 +4375,13 @@ export interface operations {
     "admin-delete-sys-configs": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -5124,7 +4391,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -5141,10 +4408,7 @@ export interface operations {
     "admin-update-sys-config": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5152,7 +4416,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateSysConfigReqBody"];
+                "application/json": components["schemas"]["DtoSysConfigUpdate"];
             };
         };
         responses: {
@@ -5184,10 +4448,7 @@ export interface operations {
                 status?: "active" | "inactive";
                 systemRole?: "admin" | "none";
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -5199,7 +4460,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageUserBody"];
+                    "application/json": components["schemas"]["PageResultDtoUser"];
                 };
             };
             /** @description Error */
@@ -5216,16 +4477,13 @@ export interface operations {
     "admin-create-user": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateUserReqBody"];
+                "application/json": components["schemas"]["DtoUserCreate"];
             };
         };
         responses: {
@@ -5235,7 +4493,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminUserDetail"];
+                    "application/json": components["schemas"]["DtoUserDetail"];
                 };
             };
             /** @description Error */
@@ -5252,16 +4510,13 @@ export interface operations {
     "admin-delete-users": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -5271,7 +4526,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -5288,10 +4543,7 @@ export interface operations {
     "admin-get-user": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5305,7 +4557,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminUserDetail"];
+                    "application/json": components["schemas"]["DtoUserDetail"];
                 };
             };
             /** @description Error */
@@ -5322,10 +4574,7 @@ export interface operations {
     "admin-update-user": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5333,7 +4582,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateUserReqBody"];
+                "application/json": components["schemas"]["DtoUserUpdate"];
             };
         };
         responses: {
@@ -5343,7 +4592,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminUserDetail"];
+                    "application/json": components["schemas"]["DtoUserDetail"];
                 };
             };
             /** @description Error */
@@ -5365,10 +4614,7 @@ export interface operations {
                 keyword?: string;
                 sort?: string;
             };
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5382,7 +4628,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageUserMembershipBody"];
+                    "application/json": components["schemas"]["PageResultDtoUserMembership"];
                 };
             };
             /** @description Error */
@@ -5399,10 +4645,7 @@ export interface operations {
     "admin-remove-user-companies": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5410,7 +4653,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RemoveUserCompaniesReqBody"];
+                "application/json": components["schemas"]["DtoCompanyIDsInput"];
             };
         };
         responses: {
@@ -5420,7 +4663,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -5437,10 +4680,7 @@ export interface operations {
     "admin-update-user-company-role": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
                 companyId: number;
@@ -5449,7 +4689,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateUserCompanyRoleReqBody"];
+                "application/json": components["schemas"]["DtoRoleInput"];
             };
         };
         responses: {
@@ -5474,10 +4714,7 @@ export interface operations {
     "admin-reset-user-password": {
         parameters: {
             query?: never;
-            header?: {
-                /** @description 不参与授权 */
-                "X-System-Role"?: string;
-            };
+            header?: never;
             path: {
                 id: number;
             };
@@ -5485,7 +4722,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResetUserPasswordReqBody"];
+                "application/json": components["schemas"]["DtoResetPasswordInput"];
             };
         };
         responses: {
@@ -5515,7 +4752,7 @@ export interface operations {
                 /** @description 时间序游标。不传从最新一条开始 */
                 cursor?: string;
                 siteId?: number;
-                deviceId?: number;
+                deviceSn?: string;
                 level?: number;
                 type?: "threshold" | "online" | "offline" | "fault" | "relay_failed";
                 processed?: "true" | "false";
@@ -5524,8 +4761,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5538,7 +4773,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppAlarmPage"];
+                    "application/json": components["schemas"]["DtoAlarmPage"];
                 };
             };
             /** @description Error */
@@ -5557,15 +4792,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProcessAlarmsReqBody"];
+                "application/json": components["schemas"]["DtoProcessAlarmsInput"];
             };
         };
         responses: {
@@ -5575,7 +4808,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -5593,13 +4826,11 @@ export interface operations {
         parameters: {
             query?: {
                 siteId?: number;
-                deviceId?: number;
+                deviceSn?: string;
                 level?: number;
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5612,7 +4843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppUnprocessedAlarmCount"];
+                    "application/json": components["schemas"]["DtoUnprocessedAlarmCount"];
                 };
             };
             /** @description Error */
@@ -5635,8 +4866,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5649,7 +4878,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppUnprocessedAlarmCounts"];
+                    "application/json": components["schemas"]["DtoUnprocessedAlarmCounts"];
                 };
             };
             /** @description Error */
@@ -5668,8 +4897,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -5684,7 +4911,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppAlarm"];
+                    "application/json": components["schemas"]["DtoAlarm"];
                 };
             };
             /** @description Error */
@@ -5703,8 +4930,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5717,7 +4942,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDetail"];
+                    "application/json": components["schemas"]["DtoCompanyDetail"];
                 };
             };
             /** @description Error */
@@ -5745,8 +4970,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5759,7 +4982,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoDeviceWithChannels"];
                 };
             };
             /** @description Error */
@@ -5778,8 +5001,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -5792,8 +5013,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppDeviceSummary"];
+                    "application/json": components["schemas"]["DtoDeviceSummary"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "app-get-device": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                sn: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoDeviceWithChannels"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "app-camera-live": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                sn: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoLiveCamera"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "app-camera-ptz": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                sn: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DtoCameraPTZ"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {
@@ -5813,11 +5135,9 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                deviceSn: string;
+                sn: string;
             };
             cookie?: never;
         };
@@ -5829,7 +5149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppDailyComparison"];
+                    "application/json": components["schemas"]["DtoDailyComparison"];
                 };
             };
             /** @description Error */
@@ -5850,11 +5170,9 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                deviceSn: string;
+                sn: string;
             };
             cookie?: never;
         };
@@ -5866,7 +5184,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppMonthlyComparison"];
+                    "application/json": components["schemas"]["DtoMonthlyComparison"];
                 };
             };
             /** @description Error */
@@ -5889,11 +5207,9 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                deviceSn: string;
+                sn: string;
             };
             cookie?: never;
         };
@@ -5905,7 +5221,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppHistorySample"];
+                    "application/json": components["schemas"]["DtoHistorySample"];
                 };
             };
             /** @description Error */
@@ -5927,11 +5243,9 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                deviceSn: string;
+                sn: string;
             };
             cookie?: never;
         };
@@ -5944,7 +5258,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        records: components["schemas"]["AppReadingRecord"][];
+                        records: components["schemas"]["DtoReadingRecord"][];
                     };
                 };
             };
@@ -5964,11 +5278,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                deviceSn: string;
+                sn: string;
             };
             cookie?: never;
         };
@@ -5980,115 +5292,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppRealtime"];
+                    "application/json": components["schemas"]["DtoRealtime"];
                 };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "app-get-device": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppDevice"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "app-camera-live": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppLiveCamera"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "app-camera-ptz": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CameraPTZReqBody"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Error */
             default: {
@@ -6106,11 +5311,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -6122,7 +5325,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppRelayAutomation"][] | null;
+                    "application/json": components["schemas"]["DtoRelayAutomation"][] | null;
                 };
             };
             /** @description Error */
@@ -6141,11 +5344,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -6157,7 +5358,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LinkageView"][] | null;
+                    "application/json": components["schemas"]["DtoLinkageView"][] | null;
                 };
             };
             /** @description Error */
@@ -6176,18 +5377,16 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
                 channel: number;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ManualControlReqBody"];
+                "application/json": components["schemas"]["DtoManualControlInput"];
             };
         };
         responses: {
@@ -6197,7 +5396,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppManualControl"];
+                    "application/json": components["schemas"]["DtoManualControl"];
                 };
             };
             /** @description Error */
@@ -6216,48 +5415,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path: {
-                id: number;
-                channel: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReleaseHoldReqBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppHoldRelease"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "app-control-relay": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 sn: string;
@@ -6267,7 +5424,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ControlRelayReqBody"];
+                "application/json": components["schemas"]["DtoReleaseHoldInput"];
             };
         };
         responses: {
@@ -6277,80 +5434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppRelayControl"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "app-release-relay": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path: {
-                sn: string;
-                channel: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReleaseRelayReqBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppRelayRelease"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    "app-node-usage": {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceNodeUsage"][] | null;
+                    "application/json": components["schemas"]["DtoHoldRelease"];
                 };
             };
             /** @description Error */
@@ -6372,7 +5456,7 @@ export interface operations {
                 /** @description 时间序游标。不传从最新一条开始 */
                 cursor?: string;
                 siteId?: number;
-                deviceId?: number;
+                deviceSn?: string;
                 source?: "manual" | "linkage" | "schedule" | "hold" | "release";
                 status?: "pending" | "success" | "timeout" | "failed";
                 start?: string;
@@ -6380,8 +5464,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -6394,7 +5476,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppOperationsPage"];
+                    "application/json": components["schemas"]["DtoOperationsPage"];
                 };
             };
             /** @description Error */
@@ -6418,8 +5500,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -6432,7 +5512,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanySiteBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanySite"];
                 };
             };
             /** @description Error */
@@ -6451,8 +5531,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -6467,7 +5545,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppDeviceSummary"];
+                    "application/json": components["schemas"]["DtoDeviceSummary"];
                 };
             };
             /** @description Error */
@@ -6496,7 +5574,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyCompany"][] | null;
+                    "application/json": components["schemas"]["DtoMyCompany"][] | null;
                 };
             };
             /** @description Error */
@@ -6519,7 +5597,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LoginReqBody"];
+                "application/json": components["schemas"]["DtoLoginInput"];
             };
         };
         responses: {
@@ -6529,7 +5607,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LoginBody"];
+                    "application/json": components["schemas"]["DtoLoginResult"];
                 };
             };
             /** @description Error */
@@ -6585,7 +5663,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Profile"];
+                    "application/json": components["schemas"]["DtoProfile"];
                 };
             };
             /** @description Error */
@@ -6608,7 +5686,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateMeReqBody"];
+                "application/json": components["schemas"]["DtoUpdateMeInput"];
             };
         };
         responses: {
@@ -6618,7 +5696,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Profile"];
+                    "application/json": components["schemas"]["DtoProfile"];
                 };
             };
             /** @description Error */
@@ -6641,7 +5719,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChangePasswordReqBody"];
+                "application/json": components["schemas"]["DtoChangePasswordInput"];
             };
         };
         responses: {
@@ -6651,7 +5729,36 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LoginBody"];
+                    "application/json": components["schemas"]["DtoLoginResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "auth-refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoTokenResult"];
                 };
             };
             /** @description Error */
@@ -6685,7 +5792,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageDeviceTypeBody"];
+                    "application/json": components["schemas"]["PageResultDtoDeviceType"];
                 };
             };
             /** @description Error */
@@ -6708,7 +5815,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UploadPolicyReqBody"];
+                "application/json": components["schemas"]["DtoUploadPolicyInput"];
             };
         };
         responses: {
@@ -6718,7 +5825,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UploadPolicy"];
+                    "application/json": components["schemas"]["DtoUploadPolicy"];
                 };
             };
             /** @description Error */
@@ -6752,7 +5859,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageStandardRelayBody"];
+                    "application/json": components["schemas"]["PageResultDtoStandardRelay"];
                 };
             };
             /** @description Error */
@@ -6786,7 +5893,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageStandardSensorBody"];
+                    "application/json": components["schemas"]["PageResultDtoStandardSensor"];
                 };
             };
             /** @description Error */
@@ -6817,7 +5924,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SysConfigValue"];
+                    "application/json": components["schemas"]["DtoSysConfigValue"];
                 };
             };
             /** @description Error */
@@ -6849,7 +5956,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Weather"];
+                    "application/json": components["schemas"]["DtoWeather"];
                 };
             };
             /** @description Error */
@@ -6872,8 +5979,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -6886,7 +5991,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TenantAlarmPage"];
+                    "application/json": components["schemas"]["DtoAlarmPage"];
                 };
             };
             /** @description Error */
@@ -6905,8 +6010,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -6915,7 +6018,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveRuleActionsReqBody"];
+                "application/json": components["schemas"]["DtoSaveRuleActionsInput"];
             };
         };
         responses: {
@@ -6925,7 +6028,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RuleAction"][] | null;
+                    "application/json": components["schemas"]["DtoRuleAction"][] | null;
                 };
             };
             /** @description Error */
@@ -6944,8 +6047,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -6958,7 +6059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDetail"];
+                    "application/json": components["schemas"]["DtoCompanyDetail"];
                 };
             };
             /** @description Error */
@@ -6977,15 +6078,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CompanyFields"];
+                "application/json": components["schemas"]["DtoCompanyFields"];
             };
         };
         responses: {
@@ -6995,7 +6094,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDetail"];
+                    "application/json": components["schemas"]["DtoCompanyDetail"];
                 };
             };
             /** @description Error */
@@ -7016,14 +6115,12 @@ export interface operations {
                 pageSize?: number;
                 keyword?: string;
                 sort?: string;
-                status?: "active" | "inactive" | "fault";
+                status?: "active" | "inactive";
                 deviceTypeId?: number;
                 siteId?: number;
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -7036,7 +6133,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -7055,15 +6152,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateDeviceReqBody1"];
+                "application/json": components["schemas"]["TenantCreateDeviceBody"];
             };
         };
         responses: {
@@ -7073,7 +6168,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyDevice"];
+                    "application/json": components["schemas"]["DtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -7092,15 +6187,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["DeviceSNsReqBody"];
             };
         };
         responses: {
@@ -7110,7 +6203,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -7129,11 +6222,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7145,7 +6236,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -7164,17 +6255,15 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateDeviceReqBody"];
+                "application/json": components["schemas"]["DtoDeviceUpdate"];
             };
         };
         responses: {
@@ -7184,7 +6273,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -7203,11 +6292,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7219,7 +6306,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AlertRuleView"][] | null;
+                    "application/json": components["schemas"]["DtoAlertRuleView"][] | null;
                 };
             };
             /** @description Error */
@@ -7238,17 +6325,15 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateDeviceCameraReqBody"];
+                "application/json": components["schemas"]["DtoDeviceCameraUpdate"];
             };
         };
         responses: {
@@ -7275,11 +6360,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7291,7 +6374,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TenantDisconnectNotice"];
+                    "application/json": components["schemas"]["DtoDisconnectNotice"];
                 };
             };
             /** @description Error */
@@ -7310,11 +6393,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7326,7 +6407,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleView"][] | null;
+                    "application/json": components["schemas"]["DtoScheduleView"][] | null;
                 };
             };
             /** @description Error */
@@ -7345,17 +6426,15 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateDeviceScheduleReqBody"];
+                "application/json": components["schemas"]["DtoScheduleInput"];
             };
         };
         responses: {
@@ -7365,7 +6444,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleView"];
+                    "application/json": components["schemas"]["DtoScheduleView"];
                 };
             };
             /** @description Error */
@@ -7384,17 +6463,15 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveDeviceRelaysReqBody1"];
+                "application/json": components["schemas"]["DtoSaveRelaysInput"];
             };
         };
         responses: {
@@ -7404,7 +6481,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -7423,11 +6500,9 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7439,7 +6514,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LinkageView"][] | null;
+                    "application/json": components["schemas"]["DtoLinkageView"][] | null;
                 };
             };
             /** @description Error */
@@ -7458,17 +6533,15 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveDeviceSensorsReqBody1"];
+                "application/json": components["schemas"]["DtoSaveSensorsInput"];
             };
         };
         responses: {
@@ -7478,7 +6551,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeviceDetail"];
+                    "application/json": components["schemas"]["DtoDeviceDetail"];
                 };
             };
             /** @description Error */
@@ -7502,11 +6575,9 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7518,7 +6589,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageMountedSiteBody"];
+                    "application/json": components["schemas"]["PageResultDtoMountedSite"];
                 };
             };
             /** @description Error */
@@ -7537,17 +6608,15 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetMountedSitesReqBody"];
+                "application/json": components["schemas"]["DtoSiteIDsInput"];
             };
         };
         responses: {
@@ -7557,7 +6626,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TenantSiteChange"];
+                    "application/json": components["schemas"]["DtoSiteChange"];
                 };
             };
             /** @description Error */
@@ -7581,11 +6650,9 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
-                id: number;
+                sn: string;
             };
             cookie?: never;
         };
@@ -7597,7 +6664,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanySiteBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanySite"];
                 };
             };
             /** @description Error */
@@ -7623,8 +6690,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -7637,7 +6702,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageMemberBody"];
+                    "application/json": components["schemas"]["PageResultDtoMember"];
                 };
             };
             /** @description Error */
@@ -7656,8 +6721,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -7666,7 +6729,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateDeviceScheduleReqBody"];
+                "application/json": components["schemas"]["DtoScheduleInput"];
             };
         };
         responses: {
@@ -7676,7 +6739,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleView"];
+                    "application/json": components["schemas"]["DtoScheduleView"];
                 };
             };
             /** @description Error */
@@ -7695,8 +6758,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -7734,8 +6795,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -7748,7 +6807,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanySiteBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanySite"];
                 };
             };
             /** @description Error */
@@ -7767,15 +6826,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateSiteReqBody"];
+                "application/json": components["schemas"]["DtoSiteCreate"];
             };
         };
         responses: {
@@ -7785,7 +6842,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanySite"];
+                    "application/json": components["schemas"]["DtoCompanySite"];
                 };
             };
             /** @description Error */
@@ -7804,15 +6861,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -7822,7 +6877,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -7841,8 +6896,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -7857,7 +6910,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TenantSiteDetail"];
+                    "application/json": components["schemas"]["DtoSiteDetail"];
                 };
             };
             /** @description Error */
@@ -7876,8 +6929,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -7886,7 +6937,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateSiteReqBody"];
+                "application/json": components["schemas"]["DtoSiteUpdate"];
             };
         };
         responses: {
@@ -7918,8 +6969,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -7934,7 +6983,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -7953,8 +7002,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -7963,7 +7010,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MountSiteDevicesReqBody"];
+                "application/json": components["schemas"]["SiteDevicesReqBody"];
             };
         };
         responses: {
@@ -7973,7 +7020,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -7992,8 +7039,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -8002,7 +7047,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UnmountSiteDevicesReqBody"];
+                "application/json": components["schemas"]["SiteDevicesReqBody"];
             };
         };
         responses: {
@@ -8012,7 +7057,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -8036,8 +7081,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -8052,7 +7095,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageCompanyDeviceBody"];
+                    "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
                 };
             };
             /** @description Error */
@@ -8078,8 +7121,6 @@ export interface operations {
             };
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
@@ -8092,7 +7133,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PageMemberBody"];
+                    "application/json": components["schemas"]["PageResultDtoMember"];
                 };
             };
             /** @description Error */
@@ -8111,15 +7152,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UserCreate"];
+                "application/json": components["schemas"]["DtoMemberCreate"];
             };
         };
         responses: {
@@ -8129,7 +7168,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Member"];
+                    "application/json": components["schemas"]["DtoMember"];
                 };
             };
             /** @description Error */
@@ -8148,15 +7187,13 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IDsInputBody"];
+                "application/json": components["schemas"]["IDsReqBody"];
             };
         };
         responses: {
@@ -8166,7 +7203,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Affected"];
+                    "application/json": components["schemas"]["DtoAffected"];
                 };
             };
             /** @description Error */
@@ -8185,8 +7222,6 @@ export interface operations {
             query?: never;
             header: {
                 "X-Company-ID": number;
-                /** @description 不参与授权 */
-                "X-Company-Role"?: string;
             };
             path: {
                 id: number;
@@ -8201,7 +7236,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Member"];
+                    "application/json": components["schemas"]["DtoMember"];
                 };
             };
             /** @description Error */

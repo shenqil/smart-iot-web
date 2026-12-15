@@ -3,12 +3,12 @@ import { api, companyHeader, type Schemas, unwrap } from '@/api/client'
 import { COMPANY_DENIED_CODES, errorText, isApiError, NETWORK_ERROR } from '@/api/errors'
 import { currentOperatorName } from '@/lib/operator'
 
-export type RelayOp = Schemas['AppRelayOperation']
-export type ManualControlResult = Schemas['AppManualControl']
+export type RelayOp = Schemas['DtoRelayOperation']
+export type ManualControlResult = Schemas['DtoManualControl']
 /** 控制某一路继电器的一条告警规则 (触发设备的规则 -> 本设备的一路继电器) */
-export type RelayLinkage = Schemas['LinkageView']
+export type RelayLinkage = Schemas['DtoLinkageView']
 /** 一路继电器的定时规则、下一次定时动作与手动接管状态 */
-export type RelayAutomation = Schemas['AppRelayAutomation']
+export type RelayAutomation = Schemas['DtoRelayAutomation']
 
 /** 继电器面板中一路继电器的自动控制：联动 (告警规则) + 定时 + 手动接管 */
 export interface RelayLink {
@@ -40,7 +40,7 @@ export function mergeRelayLinks(automation: RelayAutomation[], linkages: RelayLi
 
 export interface OperationQuery {
   siteId?: number
-  deviceId?: number
+  deviceSn?: string
   source?: 'manual' | 'linkage' | 'schedule' | 'hold' | 'release'
   status?: 'pending' | 'success' | 'timeout' | 'failed'
   start?: string
@@ -72,10 +72,10 @@ export const operationsQuery = (companyId: number, q: OperationQuery) =>
 export const RELAY_TIMEOUT_MS = 10_000
 
 /** 控制继电器；takeover 为 true 时同时进入手动接管 (联动与定时暂停，直到恢复自动) */
-export function controlRelay(companyId: number, deviceId: number, channel: number, state: 0 | 1, takeover = false) {
+export function controlRelay(companyId: number, deviceSn: string, channel: number, state: 0 | 1, takeover = false) {
   return unwrap(
-    api.POST('/api/v1/app/devices/{id}/relays/{channel}', {
-      params: { path: { id: deviceId, channel }, header: companyHeader(companyId) },
+    api.POST('/api/v1/app/devices/{sn}/relays/{channel}/control', {
+      params: { path: { sn: deviceSn, channel }, header: companyHeader(companyId) },
       body: { state, operatorName: currentOperatorName(100), ...(takeover ? { takeover: true } : {}) },
       signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
     }),
@@ -83,17 +83,17 @@ export function controlRelay(companyId: number, deviceId: number, channel: numbe
 }
 
 /** 继电器联动与手动接管状态 (打开页面时查询，不随实时数据轮询) */
-export const relayLinksKey = (companyId: number, deviceId: number) =>
-  ['app', companyId, 'relay-links', deviceId] as const
+export const relayLinksKey = (companyId: number, deviceSn: string) =>
+  ['app', companyId, 'relay-links', deviceSn] as const
 
-export const relayLinksQuery = (companyId: number, deviceId: number) =>
+export const relayLinksQuery = (companyId: number, deviceSn: string) =>
   queryOptions({
-    queryKey: relayLinksKey(companyId, deviceId),
+    queryKey: relayLinksKey(companyId, deviceSn),
     queryFn: async ({ signal }) => {
-      const params = { path: { id: deviceId }, header: companyHeader(companyId) }
+      const params = { path: { sn: deviceSn }, header: companyHeader(companyId) }
       const [automation, linkages] = await Promise.all([
-        unwrap(api.GET('/api/v1/app/devices/{id}/relays/automation', { params, signal })),
-        unwrap(api.GET('/api/v1/app/devices/{id}/relays/linkages', { params, signal })),
+        unwrap(api.GET('/api/v1/app/devices/{sn}/relays/automation', { params, signal })),
+        unwrap(api.GET('/api/v1/app/devices/{sn}/relays/linkages', { params, signal })),
       ])
       return mergeRelayLinks(automation ?? [], linkages ?? [])
     },
@@ -101,10 +101,10 @@ export const relayLinksQuery = (companyId: number, deviceId: number) =>
   })
 
 /** 恢复自动控制 (解除手动接管) */
-export function releaseRelayHold(companyId: number, deviceId: number, channel: number) {
+export function releaseRelayHold(companyId: number, deviceSn: string, channel: number) {
   return unwrap(
-    api.DELETE('/api/v1/app/devices/{id}/relays/{channel}/hold', {
-      params: { path: { id: deviceId, channel }, header: companyHeader(companyId) },
+    api.DELETE('/api/v1/app/devices/{sn}/relays/{channel}/hold', {
+      params: { path: { sn: deviceSn, channel }, header: companyHeader(companyId) },
       body: { operatorName: currentOperatorName(100) },
     }),
   )

@@ -29,7 +29,7 @@ import { bizNow, dayjs } from '@/lib/time'
 import type { Rect } from './layout'
 import { Panel, PanelEmpty, PanelError } from './Panel'
 
-const DEVICE_STATUS: Record<string, string> = { active: '启用', inactive: '停用', fault: '损坏' }
+const DEVICE_STATUS: Record<string, string> = { active: '启用', inactive: '停用' }
 
 /** ④ 设备信息 (固定)：设备切换 (上一台 / 下一台 / 下拉) + 基本信息 + 已配置通道 */
 export function DeviceInfoCard({
@@ -46,7 +46,7 @@ export function DeviceInfoCard({
   rect: Rect
   device: AppDevice | undefined
   candidates: AppDevice[]
-  onChange: (id: number) => void
+  onChange: (sn: string) => void
   typeName: string
   typeIcon?: string
   siteName: string
@@ -54,10 +54,10 @@ export function DeviceInfoCard({
   alarms: number
 }) {
   const now = useNow(5_000)
-  const idx = device ? candidates.findIndex((d) => d.id === device.id) : -1
+  const idx = device ? candidates.findIndex((d) => d.deviceSn === device.deviceSn) : -1
   const step = (n: number) => {
     if (!candidates.length) return
-    onChange(candidates[(idx + n + candidates.length) % candidates.length].id)
+    onChange(candidates[(idx + n + candidates.length) % candidates.length].deviceSn)
   }
   const online = realtime?.online ?? device?.online ?? false
   const updated = realtime?.sensorsAt ?? realtime?.relaysAt
@@ -77,12 +77,12 @@ export function DeviceInfoCard({
             </button>
             <Select
               size="small"
-              value={device?.id}
+              value={device?.deviceSn}
               onChange={onChange}
               showSearch={{ optionFilterProp: 'label' }}
               popupMatchSelectWidth={false}
               className="w-[180px]"
-              options={candidates.map((d) => ({ value: d.id, label: d.name }))}
+              options={candidates.map((d) => ({ value: d.deviceSn, label: d.name }))}
               aria-label="切换设备"
             />
             <button type="button" className="screen-btn px-1.5" aria-label="下一台设备" onClick={() => step(1)}>
@@ -133,7 +133,10 @@ export function DeviceInfoCard({
               </>
             )}
             <span className="text-[var(--sc-text-3)]">设备状态</span>
-            <span>{DEVICE_STATUS[device.status] ?? device.status}</span>
+            <span>
+              {DEVICE_STATUS[device.status] ?? device.status}
+              {device.onlineState === 'fault' ? '（损坏）' : ''}
+            </span>
           </div>
           {!isVideoDeviceType(typeName) && (
             <>
@@ -242,7 +245,7 @@ const OP_COLOR: Record<string, { label: string; color: string }> = {
 export function OperationsCard({ device, rect }: { device: AppDevice; rect: Rect }) {
   const companyId = useCompanyId()
   const ops = useQuery({
-    ...operationsQuery(companyId, { deviceId: device.id, pageSize: 30 }),
+    ...operationsQuery(companyId, { deviceSn: device.deviceSn, pageSize: 30 }),
     refetchInterval: 30_000,
   })
   const relayName = (ch: number) => {

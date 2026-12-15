@@ -18,7 +18,7 @@ type Processed = 'all' | 'false' | 'true'
 export interface AlarmTableProps {
   /** 范围：取自设备树 (园区 / 设备) */
   siteId?: number
-  deviceId?: number
+  deviceSn?: string
   /** full：告警页 (全部筛选项、表格撑满)；compact：设备工作区内嵌 */
   variant?: 'full' | 'compact'
   defaultProcessed?: Processed
@@ -28,7 +28,7 @@ export interface AlarmTableProps {
 /** 告警列表 + 批量处理。按触发时间倒序，用游标翻页。 */
 export function AlarmTable({
   siteId,
-  deviceId,
+  deviceSn,
   variant = 'full',
   defaultProcessed = 'all',
   pageSize: ps = 20,
@@ -45,7 +45,7 @@ export function AlarmTable({
   const cursorPager = useCursorPager(ps)
   const [selected, setSelected] = useState<number[]>([])
   const [processing, setProcessing] = useState<number[] | null>(null)
-  const scopeKey = `${siteId ?? ''}:${deviceId ?? ''}`
+  const scopeKey = `${siteId ?? ''}:${deviceSn ?? ''}`
   const [seenScope, setSeenScope] = useState(scopeKey)
   if (seenScope !== scopeKey) {
     setSeenScope(scopeKey)
@@ -54,7 +54,7 @@ export function AlarmTable({
 
   const q: AlarmQuery = {
     siteId: siteId ?? undefined,
-    deviceId: deviceId ?? undefined,
+    deviceSn: deviceSn ?? undefined,
     level,
     type,
     processed: processed === 'all' ? undefined : processed,
@@ -99,7 +99,7 @@ export function AlarmTable({
         )
       },
     },
-    ...(deviceId
+    ...(deviceSn
       ? []
       : [
           {
@@ -229,7 +229,7 @@ export function AlarmTable({
               allowClear
               className="w-56"
               prefix={<SearchOutlined className="text-fg-tertiary" />}
-              placeholder={deviceId ? '告警描述' : '设备 SN / 名称、描述'}
+              placeholder={deviceSn ? '告警描述' : '设备 SN / 名称、描述'}
               value={kwInput}
               onChange={(e) => {
                 setKwInput(e.target.value)

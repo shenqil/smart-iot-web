@@ -29,7 +29,7 @@ export function DeviceCreateDrawer({
   /** 预选园区 (列表按园区筛选时) */
   defaultSiteIds?: number[]
   onClose: () => void
-  onSaved: (id: number) => void
+  onSaved: (sn: string) => void
 }) {
   const cid = useCompanyId()
   const qc = useQueryClient()
@@ -61,7 +61,7 @@ export function DeviceCreateDrawer({
       ...fromLngLat(location),
     })
     invalidateTenant(qc, cid, 'devices', 'sites', 'company')
-    onSaved(d.id)
+    onSaved(d.deviceSn)
   }
 
   return (

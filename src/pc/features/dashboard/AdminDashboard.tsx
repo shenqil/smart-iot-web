@@ -1,4 +1,4 @@
-import { AppstoreOutlined, BankOutlined, CloudServerOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, BankOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { Avatar, Card, Empty, Skeleton, Statistic, Tag } from 'antd'
 import type { ReactNode } from 'react'
@@ -45,13 +45,6 @@ const STATS: StatDef[] = [
     icon: <AppstoreOutlined />,
     to: '/admin/devices',
     fn: () => api.GET('/api/v1/admin/devices', { params: { query: { pageSize: 1 } } }),
-  },
-  {
-    key: 'unassignedDevices',
-    title: '公海设备',
-    icon: <CloudServerOutlined />,
-    to: '/admin/devices?unassigned=true',
-    fn: () => api.GET('/api/v1/admin/devices', { params: { query: { pageSize: 1, unassigned: true } } }),
   },
 ]
 
@@ -132,7 +125,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="layout-fill gap-4 max-xl:flex-none">
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         {STATS.map((s, i) => (
           <Link key={s.key} to={s.to}>
             <Card variant="borderless" hoverable>
@@ -194,12 +187,12 @@ export default function AdminDashboard() {
             loading={recent.isPending}
             data={recent.data?.records ?? []}
             empty="暂无设备"
-            rowKey={(d) => d.id}
+            rowKey={(d) => d.deviceSn}
             render={(d) => (
               <>
                 <div className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
-                    <Link to={`/admin/devices/${d.id}`}>{d.name}</Link>
+                    <Link to={`/admin/devices/${encodeURIComponent(d.deviceSn)}`}>{d.name}</Link>
                     <OnlineTag online={d.online} />
                   </span>
                   <div className="text-fg-tertiary text-sm">

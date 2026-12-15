@@ -16,22 +16,22 @@ export function CameraCard({
   rect,
 }: {
   cameras: AppDevice[]
-  cameraId: number | null
-  onChange: (id: number) => void
+  cameraId: string | null
+  onChange: (sn: string) => void
   rect: Rect
 }) {
   const [rotate, setRotate] = useState(true)
-  const camera = cameras.find((c) => c.id === cameraId) ?? cameras[0]
+  const camera = cameras.find((c) => c.deviceSn === cameraId) ?? cameras[0]
   const canRotate = cameras.length > 1
   // biome-ignore lint/correctness/useExhaustiveDependencies: 切换摄像头 (含手动) 后重新计时
   useEffect(() => {
     if (!rotate || !canRotate || !camera) return
     const t = window.setTimeout(() => {
-      const i = cameras.findIndex((c) => c.id === camera.id)
-      onChange(cameras[(i + 1) % cameras.length].id)
+      const i = cameras.findIndex((c) => c.deviceSn === camera.deviceSn)
+      onChange(cameras[(i + 1) % cameras.length].deviceSn)
     }, ROTATE_MS)
     return () => clearTimeout(t)
-  }, [rotate, canRotate, camera?.id])
+  }, [rotate, canRotate, camera?.deviceSn])
 
   return (
     <Panel
@@ -54,11 +54,11 @@ export function CameraCard({
           )}
           <Select
             size="small"
-            value={camera?.id}
+            value={camera?.deviceSn}
             onChange={onChange}
             popupMatchSelectWidth={false}
             className="w-[170px]"
-            options={cameras.map((c) => ({ value: c.id, label: c.name }))}
+            options={cameras.map((c) => ({ value: c.deviceSn, label: c.name }))}
             aria-label="切换摄像头"
           />
         </>
@@ -66,7 +66,7 @@ export function CameraCard({
     >
       {camera && (
         <div className="min-h-0 flex-1 overflow-hidden rounded">
-          <LiveView key={camera.id} device={camera} />
+          <LiveView key={camera.deviceSn} device={camera} />
         </div>
       )}
     </Panel>

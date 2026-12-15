@@ -18,7 +18,7 @@ export function DeviceCreateDrawer({
 }: {
   open: boolean
   onClose: () => void
-  onSaved: (id: number) => void
+  onSaved: (sn: string) => void
 }) {
   const qc = useQueryClient()
   const [form] = Form.useForm<FormValues>()
@@ -46,7 +46,7 @@ export function DeviceCreateDrawer({
       ...fromLngLat(location),
     })
     qc.invalidateQueries({ queryKey: adminDeviceKeys.all })
-    onSaved(d.id)
+    onSaved(d.deviceSn)
   }
   return (
     <FormDrawer<FormValues>

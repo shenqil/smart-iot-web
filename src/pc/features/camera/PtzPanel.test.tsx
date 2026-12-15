@@ -6,14 +6,14 @@ import { PtzPanel } from './PtzPanel'
 const calls: { action: string; direction: number; speed?: number }[] = []
 vi.mock('./api', async (orig) => ({
   ...(await orig<typeof import('./api')>()),
-  controlPTZ: vi.fn(async (_c: number, _d: number, body: { action: string; direction: number; speed?: number }) => {
+  controlPTZ: vi.fn(async (_c: number, _sn: string, body: { action: string; direction: number; speed?: number }) => {
     calls.push(body)
     return { data: undefined }
   }),
 }))
 
 function setup() {
-  const router = createMemoryRouter([{ path: '/app/:companyId', element: <PtzPanel deviceId={7} ptz zoom /> }], {
+  const router = createMemoryRouter([{ path: '/app/:companyId', element: <PtzPanel deviceSn="CAM001" ptz zoom /> }], {
     initialEntries: ['/app/3'],
   })
   return render(<RouterProvider router={router} />)

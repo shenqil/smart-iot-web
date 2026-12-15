@@ -67,10 +67,10 @@ export function GeofencePanel({
   const [mode, setMode] = useState<Mode>('fence')
   const [tool, setTool] = useState<Tool>('rectangle')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [placingId, setPlacingId] = useState<number | null>(null)
-  const [positions, setPositions] = useState<Map<number, LngLat | null>>(new Map())
+  const [placingId, setPlacingId] = useState<string | null>(null)
+  const [positions, setPositions] = useState<Map<string, LngLat | null>>(new Map())
   const [saving, setSaving] = useState(false)
-  const originals = useRef<Map<number, LngLat | null>>(new Map())
+  const originals = useRef<Map<string, LngLat | null>>(new Map())
   const loadedKey = useRef('')
   const dirtyDevices = useRef(false)
 
@@ -82,22 +82,26 @@ export function GeofencePanel({
   })
 
   const deviceKey =
-    devices.data?.map((device) => `${device.id}:${device.longitude ?? ''},${device.latitude ?? ''}`).join('|') ?? ''
+    devices.data?.map((device) => `${device.deviceSn}:${device.longitude ?? ''},${device.latitude ?? ''}`).join('|') ??
+    ''
   // 设备列表到达或刷新时，把服务端坐标记成比较基准。有未保存拖动时不覆盖。
   if (devices.data && !dirtyDevices.current && deviceKey !== loadedKey.current) {
-    originals.current = new Map(devices.data.map((device) => [device.id, lngLatOf(device)]))
+    originals.current = new Map(devices.data.map((device) => [device.deviceSn, lngLatOf(device)]))
     loadedKey.current = deviceKey
   }
 
   const draft = useMemo(() => {
-    const next = new Map<number, LngLat | null>()
+    const next = new Map<string, LngLat | null>()
     for (const device of devices.data ?? []) {
-      next.set(device.id, positions.has(device.id) ? (positions.get(device.id) ?? null) : lngLatOf(device))
+      next.set(
+        device.deviceSn,
+        positions.has(device.deviceSn) ? (positions.get(device.deviceSn) ?? null) : lngLatOf(device),
+      )
     }
     return next
   }, [devices.data, positions])
   const moved = changedPositions(originals.current, draft)
-  const movedIds = useMemo(() => new Set(moved.map((item) => item.id)), [moved])
+  const movedIds = useMemo(() => new Set(moved.map((item) => item.sn)), [moved])
   const fenceDirty = geofenceSignature(areas) !== baseline
   const dirty = fenceDirty || moved.length > 0
   const saveRef = useRef<() => void>(() => {})
@@ -157,14 +161,14 @@ export function GeofencePanel({
     }
   }
 
-  const moveDevice = (id: number, lng: number, lat: number) => {
+  const moveDevice = (sn: string, lng: number, lat: number) => {
     setPlacingId(null)
     setPositions((prev) => {
       const next = new Map(prev)
       for (const device of devices.data ?? []) {
-        if (!next.has(device.id)) next.set(device.id, lngLatOf(device))
+        if (!next.has(device.deviceSn)) next.set(device.deviceSn, lngLatOf(device))
       }
-      next.set(id, [lng, lat])
+      next.set(sn, [lng, lat])
       dirtyDevices.current = changedPositions(originals.current, next).length > 0
       return next
     })
@@ -175,7 +179,7 @@ export function GeofencePanel({
     setSaving(true)
     const items = moved
     const failures: { error: unknown }[] = []
-    const failedIds = new Set<number>()
+    const failedIds = new Set<string>()
     let cursor = 0
     const worker = async () => {
       const api = tenantDeviceConfigApi(cid)
@@ -183,9 +187,9 @@ export function GeofencePanel({
         const item = items[cursor++]
         if (!item) return
         try {
-          await api.updateBasic(item.id, { longitude: item.longitude, latitude: item.latitude })
+          await api.updateBasic(item.sn, { longitude: item.longitude, latitude: item.latitude })
         } catch (error) {
-          failedIds.add(item.id)
+          failedIds.add(item.sn)
           failures.push({ error })
         }
       }
@@ -194,7 +198,7 @@ export function GeofencePanel({
       await Promise.all(Array.from({ length: Math.min(4, items.length) }, () => worker()))
       const next = new Map(originals.current)
       for (const item of items) {
-        if (!failedIds.has(item.id)) next.set(item.id, [item.longitude, item.latitude])
+        if (!failedIds.has(item.sn)) next.set(item.sn, [item.longitude, item.latitude])
       }
       originals.current = next
       dirtyDevices.current = failedIds.size > 0
@@ -219,8 +223,8 @@ export function GeofencePanel({
   }
 
   const located = site.longitude != null && site.latitude != null
-  const unlocated = (devices.data ?? []).filter((device) => draft.get(device.id) == null)
-  const placed = (devices.data ?? []).filter((device) => draft.get(device.id) != null)
+  const unlocated = (devices.data ?? []).filter((device) => draft.get(device.deviceSn) == null)
+  const placed = (devices.data ?? []).filter((device) => draft.get(device.deviceSn) != null)
 
   return (
     <div className="layout-fill grid h-full min-h-0 grid-cols-[300px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-3">
@@ -397,10 +401,10 @@ function DeviceList({
   error: unknown
   unlocated: SiteDevice[]
   placed: SiteDevice[]
-  movedIds: Set<number>
-  placingId: number | null
+  movedIds: Set<string>
+  placingId: string | null
   fenceDirty: boolean
-  onPlace: (id: number | null) => void
+  onPlace: (sn: string | null) => void
 }) {
   if (loading) return <Spin className="block py-8" />
   if (error) {
@@ -445,9 +449,9 @@ function DeviceGroup({
   icon: ReactNode
   title: string
   devices: SiteDevice[]
-  movedIds?: Set<number>
-  placingId: number | null
-  onPlace: (id: number | null) => void
+  movedIds?: Set<string>
+  placingId: string | null
+  onPlace: (sn: string | null) => void
 }) {
   return (
     <section>
@@ -458,23 +462,23 @@ function DeviceGroup({
       {devices.length ? (
         <ul className="m-0 list-none space-y-1 p-0">
           {devices.map((device) => (
-            <li key={device.id} className="flex items-center gap-2 py-1">
+            <li key={device.deviceSn} className="flex items-center gap-2 py-1">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm">{device.name}</div>
                 <div className="truncate font-mono text-fg-tertiary text-xs">{device.deviceSn}</div>
               </div>
-              {movedIds?.has(device.id) ? <span className="text-primary text-xs">未保存</span> : null}
+              {movedIds?.has(device.deviceSn) ? <span className="text-primary text-xs">未保存</span> : null}
               {placingId == null ? (
                 <Button
                   type="link"
                   size="small"
                   className="px-0"
                   icon={movedIds ? <AimOutlined /> : <EnvironmentOutlined />}
-                  onClick={() => onPlace(device.id)}
+                  onClick={() => onPlace(device.deviceSn)}
                 >
                   {movedIds ? '重新落点' : '放到地图'}
                 </Button>
-              ) : placingId === device.id ? (
+              ) : placingId === device.deviceSn ? (
                 <Button
                   type="link"
                   size="small"
@@ -507,10 +511,10 @@ function DeviceLayer({
 }: {
   areas: GeofenceArea[]
   devices: SiteDevice[]
-  draft: Map<number, LngLat | null>
-  placingId: number | null
-  movedIds: Set<number>
-  onMove: (id: number, lng: number, lat: number) => void
+  draft: Map<string, LngLat | null>
+  placingId: string | null
+  movedIds: Set<string>
+  onMove: (sn: string, lng: number, lat: number) => void
   onPlace: (lng: number, lat: number) => void
   ready: boolean
 }) {
@@ -518,7 +522,7 @@ function DeviceLayer({
   const points = [
     ...areas.flatMap((area) => area.ring.map(([lng, lat]) => [lat, lng] as [number, number])),
     ...devices.flatMap((device) => {
-      const at = draft.get(device.id)
+      const at = draft.get(device.deviceSn)
       return at ? [[at[1], at[0]] as [number, number]] : []
     }),
   ]
@@ -535,17 +539,17 @@ function DeviceLayer({
         </Polygon>
       ))}
       {devices.map((device) => {
-        const at = draft.get(device.id)
+        const at = draft.get(device.deviceSn)
         if (at == null) return null
         const type = device.deviceTypeId == null ? undefined : types.byId.get(device.deviceTypeId)
         const kind = deviceGlyphKind(type?.name)
-        const selected = placingId === device.id
+        const selected = placingId === device.deviceSn
         return (
           <Marker
-            key={device.id}
+            key={device.deviceSn}
             position={[at[1], at[0]]}
             draggable
-            zIndexOffset={selected || movedIds.has(device.id) ? 1000 : 0}
+            zIndexOffset={selected || movedIds.has(device.deviceSn) ? 1000 : 0}
             icon={deviceMarkerIcon({
               name: device.name,
               online: device.online,
@@ -559,7 +563,7 @@ function DeviceLayer({
             eventHandlers={{
               dragend: (event) => {
                 const latLng = (event.target as LeafletMarker).getLatLng()
-                onMove(device.id, latLng.lng, latLng.lat)
+                onMove(device.deviceSn, latLng.lng, latLng.lat)
               },
             }}
           />

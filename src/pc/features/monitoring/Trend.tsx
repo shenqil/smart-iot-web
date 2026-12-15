@@ -3,7 +3,7 @@ import type { Schemas } from '@/api/client'
 import { type ECOption, echarts, SERIES_COLORS, useECharts } from '@/shared/hooks/useECharts'
 
 export type Window = '15m' | '1h' | '24h'
-export type Sample = NonNullable<Schemas['AdminMonitoringSnapshot']['series'][string]>[number]
+export type Sample = NonNullable<Schemas['DtoMonitoringSnapshot']['series'][string]>[number]
 
 const windows = { '15m': 900, '1h': 3600, '24h': 86400 }
 export const format = (value?: number) =>

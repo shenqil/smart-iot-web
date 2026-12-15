@@ -34,8 +34,11 @@ export function useRelayControl(device: AppDevice, realtime: Realtime | undefine
   const online = realtime?.online ?? device.online
   const blocked = relayBlockedReason(device, online)
   const key = realtimeKey(companyId, device.deviceSn)
-  const linksKey = relayLinksKey(companyId, device.id)
-  const { data: linkList } = useQuery({ ...relayLinksQuery(companyId, device.id), enabled: device.relays.length > 0 })
+  const linksKey = relayLinksKey(companyId, device.deviceSn)
+  const { data: linkList } = useQuery({
+    ...relayLinksQuery(companyId, device.deviceSn),
+    enabled: device.relays.length > 0,
+  })
   /** 通道号 -> 联动与接管状态 (只有被联动控制或已接管的通道) */
   const links = useMemo(() => new Map<number, RelayLink>((linkList ?? []).map((l) => [l.channel, l])), [linkList])
 
@@ -60,7 +63,10 @@ export function useRelayControl(device: AppDevice, realtime: Realtime | undefine
     setBusy((s) => new Set(s).add(ch))
     let outcome: ControlOutcome
     try {
-      outcome = interpretControl({ ok: true, data: await controlRelay(companyId, device.id, ch, state, takeover) })
+      outcome = interpretControl({
+        ok: true,
+        data: await controlRelay(companyId, device.deviceSn, ch, state, takeover),
+      })
     } catch (error) {
       outcome = interpretControl({ ok: false, error })
       if (outcome.global) handleGlobalError(error)
@@ -118,7 +124,7 @@ export function useRelayControl(device: AppDevice, realtime: Realtime | undefine
   const release = async (relay: AppRelay) => {
     const name = channelName(relay)
     try {
-      const r = await releaseRelayHold(companyId, device.id, relay.channel)
+      const r = await releaseRelayHold(companyId, device.deviceSn, relay.channel)
       message.success(r.released ? `${name}已恢复自动控制` : `${name}未处于手动接管`)
     } catch (error) {
       const o = interpretControl({ ok: false, error })

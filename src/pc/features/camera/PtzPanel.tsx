@@ -14,7 +14,7 @@ import { controlPTZ, PTZ } from './api'
  * - 鼠标 / 触屏用 Pointer 事件并捕获指针，拖出按钮后松开也能停止；键盘 Enter / 空格按住同理
  * - 松开后锁定 1s，并在 500ms、900ms 补充调用 stop
  */
-export function PtzPanel({ deviceId, ptz, zoom }: { deviceId: number; ptz: boolean; zoom: boolean }) {
+export function PtzPanel({ deviceSn, ptz, zoom }: { deviceSn: string; ptz: boolean; zoom: boolean }) {
   const companyId = useCompanyId()
 
   const handleError = (e: unknown, action: 'start' | 'stop') => {
@@ -28,7 +28,7 @@ export function PtzPanel({ deviceId, ptz, zoom }: { deviceId: number; ptz: boole
 
   const { active, locked, speed, setSpeed, uncertain, retryStop, bindDirection } = usePtzControl({
     companyId,
-    deviceId,
+    deviceSn,
     initialSpeed: 1,
     control: controlPTZ,
     onError: handleError,

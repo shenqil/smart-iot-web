@@ -12,7 +12,7 @@ const latency = [
   ['继电器下发至 ACK', 'relay'],
 ] as const
 
-type Resource = Schemas['AdminMonitoringResource']
+type Resource = Schemas['DtoMonitoringResource']
 
 function ResourceMetrics({ resource }: { resource?: Resource }) {
   const disks = resource?.disks

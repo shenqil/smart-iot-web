@@ -31,14 +31,14 @@ const FORM_TABS = new Set(['basic', 'camera'])
  */
 export function DeviceConfigPage({
   cfg,
-  id,
+  deviceSn,
   backTo,
   extraTabs = [],
   headerExtra,
   notice,
 }: {
   cfg: DeviceConfigApi
-  id: number
+  deviceSn: string
   backTo: string
   extraTabs?: ExtraTab[]
   headerExtra?: (d: DeviceDetail) => ReactNode
@@ -52,8 +52,8 @@ export function DeviceConfigPage({
   const [dirty, setDirty] = useState(false)
   const markDirty = useCallback((v: boolean) => setDirty(v), [])
 
-  const key = deviceDetailKey(cfg, id)
-  const { data: d, isPending } = useQuery({ queryKey: key, queryFn: () => cfg.detail(id) })
+  const key = deviceDetailKey(cfg, deviceSn)
+  const { data: d, isPending } = useQuery({ queryKey: key, queryFn: () => cfg.detail(deviceSn) })
 
   const types = useDeviceTypes()
   const [selectedTypeId, setSelectedTypeId] = useState<number | null | undefined>(undefined)
@@ -72,8 +72,10 @@ export function DeviceConfigPage({
       setParams({}, { replace: true })
     } else if (!isVideo && tab === 'camera') {
       setParams({}, { replace: true })
+    } else if (!cfg.automation && ['linkage', 'schedules'].includes(tab)) {
+      setParams({}, { replace: true })
     }
-  }, [isVideo, tab, setParams])
+  }, [isVideo, tab, setParams, cfg.automation])
 
   const saved = (next: DeviceDetail) => {
     qc.setQueryData(key, next)
@@ -82,14 +84,14 @@ export function DeviceConfigPage({
     setDirty(false)
   }
   const basic = useMutation({
-    mutationFn: (b: Parameters<DeviceConfigApi['updateBasic']>[1]) => cfg.updateBasic(id, b),
+    mutationFn: (b: Parameters<DeviceConfigApi['updateBasic']>[1]) => cfg.updateBasic(deviceSn, b),
     onSuccess: (r) => {
       saved(r)
       notify.success('基本信息已保存')
     },
   })
   const sensors = useMutation({
-    mutationFn: (s: Parameters<DeviceConfigApi['updateSensors']>[1]) => cfg.updateSensors(id, s),
+    mutationFn: (s: Parameters<DeviceConfigApi['updateSensors']>[1]) => cfg.updateSensors(deviceSn, s),
     onSuccess: (r) => {
       saved(r)
       qc.invalidateQueries({ queryKey: linkageKeys.all(cfg) })
@@ -97,16 +99,16 @@ export function DeviceConfigPage({
     },
   })
   const relays = useMutation({
-    mutationFn: (s: Parameters<DeviceConfigApi['updateRelays']>[1]) => cfg.updateRelays(id, s),
+    mutationFn: (s: Parameters<DeviceConfigApi['updateRelays']>[1]) => cfg.updateRelays(deviceSn, s),
     onSuccess: (r) => {
       saved(r)
       qc.invalidateQueries({ queryKey: linkageKeys.all(cfg) })
-      qc.invalidateQueries({ queryKey: schedulesKey(cfg, id) })
+      qc.invalidateQueries({ queryKey: schedulesKey(cfg, deviceSn) })
       notify.success('继电器配置已保存')
     },
   })
   const camera = useMutation({
-    mutationFn: (c: Parameters<DeviceConfigApi['updateCamera']>[1]) => cfg.updateCamera(id, c),
+    mutationFn: (c: Parameters<DeviceConfigApi['updateCamera']>[1]) => cfg.updateCamera(deviceSn, c),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: key })
       setDirty(false)
@@ -183,7 +185,11 @@ export function DeviceConfigPage({
                 <Space size="small">
                   {!isVideo && (
                     <Tooltip title={d.online ? '断开后设备会自动重连' : '设备当前离线'}>
-                      <Button size="small" icon={<DisconnectOutlined />} onClick={() => confirmDisconnect(cfg, id)}>
+                      <Button
+                        size="small"
+                        icon={<DisconnectOutlined />}
+                        onClick={() => confirmDisconnect(cfg, deviceSn)}
+                      >
                         断开连接
                       </Button>
                     </Tooltip>
@@ -264,16 +270,20 @@ export function DeviceConfigPage({
                         />
                       ),
                     },
-                    {
-                      key: 'linkage',
-                      label: '告警联动',
-                      children: <LinkageEditor cfg={cfg} deviceId={d.id} />,
-                    },
-                    {
-                      key: 'schedules',
-                      label: '定时开关',
-                      children: <SchedulesEditor cfg={cfg} device={d} />,
-                    },
+                    ...(cfg.automation
+                      ? [
+                          {
+                            key: 'linkage',
+                            label: '告警联动',
+                            children: <LinkageEditor cfg={cfg} deviceSn={d.deviceSn} />,
+                          },
+                          {
+                            key: 'schedules',
+                            label: '定时开关',
+                            children: <SchedulesEditor cfg={cfg} device={d} />,
+                          },
+                        ]
+                      : []),
                     ...extraTabs,
                   ]
             }

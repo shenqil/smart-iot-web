@@ -5,7 +5,7 @@ import type { Portal } from '@/lib/portal'
 /** 数据端"我的关注"设备 (名称为关注时的快照，设备树未加载该园区时显示) */
 export interface FavoriteDevice {
   siteId: number
-  deviceId: number
+  deviceSn: string
   name: string
 }
 
@@ -34,12 +34,12 @@ export const usePref = create<PrefState>()(
       toggleFavorite: (companyId, d) =>
         set((s) => {
           const list = s.favorites[companyId] ?? []
-          const exists = list.some((f) => f.deviceId === d.deviceId && f.siteId === d.siteId)
+          const exists = list.some((f) => f.deviceSn === d.deviceSn && f.siteId === d.siteId)
           return {
             favorites: {
               ...s.favorites,
               [companyId]: exists
-                ? list.filter((f) => !(f.deviceId === d.deviceId && f.siteId === d.siteId))
+                ? list.filter((f) => !(f.deviceSn === d.deviceSn && f.siteId === d.siteId))
                 : [...list, d],
             },
           }
@@ -48,6 +48,22 @@ export const usePref = create<PrefState>()(
       setSiderCollapsed: (siderCollapsed) => set({ siderCollapsed }),
       setScopeTreeCollapsed: (scopeTreeCollapsed) => set({ scopeTreeCollapsed }),
     }),
-    { name: 'siot.pref', storage: createJSONStorage(() => localStorage) },
+    {
+      name: 'siot.pref',
+      version: 2,
+      storage: createJSONStorage(() => localStorage),
+      migrate: (persisted) => {
+        const state = (persisted ?? {}) as Partial<PrefState>
+        const nextFavorites: Record<string, FavoriteDevice[]> = {}
+        for (const [cid, list] of Object.entries(state.favorites ?? {})) {
+          if (!Array.isArray(list)) continue
+          const valid = list.filter(
+            (f): f is FavoriteDevice => typeof f?.deviceSn === 'string' && f.deviceSn.length > 0,
+          )
+          if (valid.length > 0) nextFavorites[cid] = valid
+        }
+        return { ...state, favorites: nextFavorites } as PrefState
+      },
+    },
   ),
 )

@@ -13,19 +13,19 @@ export interface HistoryDownload {
   onProgress?: (received: number) => void
 }
 
-export type HistorySample = Schemas['AppHistorySample']
+export type HistorySample = Schemas['DtoHistorySample']
 export type HistorySeries = Map<number, [number, number][]>
 
 function requestParams(o: HistoryDownload) {
   return {
-    path: { deviceSn: o.deviceSn },
+    path: { sn: o.deviceSn },
     header: companyHeader(o.companyId),
   }
 }
 
 /** 按时间分桶的曲线。每个桶保留最早的一帧。 */
 export async function downloadHistory(o: HistoryDownload): Promise<HistorySample> {
-  const { data } = await api.GET('/api/v1/app/devices/{deviceSn}/history', {
+  const { data } = await api.GET('/api/v1/app/devices/{sn}/history', {
     params: {
       ...requestParams(o),
       query: { start: o.start, end: o.end, points: o.points ?? HISTORY_POINTS },
@@ -85,7 +85,7 @@ async function readStream(body: ReadableStream<Uint8Array>, onProgress?: (receiv
 
 /** 流式下载原始历史。响应不以 ]}` 结尾时视为未完成。 */
 export async function downloadHistoryExport(o: HistoryDownload): Promise<Uint8Array<ArrayBuffer>> {
-  const { data: body } = await api.GET('/api/v1/app/devices/{deviceSn}/history/export', {
+  const { data: body } = await api.GET('/api/v1/app/devices/{sn}/history/export', {
     params: { ...requestParams(o), query: { start: o.start, end: o.end } },
     parseAs: 'stream',
     signal: o.signal,

@@ -26,7 +26,7 @@ import {
  * 设备配置 · 挂载园区 (企业端)：只含本企业园区。
  * 接口为"全集替换"，增删前先取当前全部挂载，再按差异提交
  */
-export function DeviceSitesTab({ deviceId }: { deviceId: number }) {
+export function DeviceSitesTab({ deviceSn }: { deviceSn: string }) {
   const cid = useCompanyId()
   const api = tenantDeviceApi(cid)
   const qc = useQueryClient()
@@ -34,9 +34,9 @@ export function DeviceSitesTab({ deviceId }: { deviceId: number }) {
   const refresh = () => invalidateTenant(qc, cid, 'devices', 'sites', 'company')
 
   const save = async (add: number[], remove: number[]) => {
-    const ids = nextSiteIds(await api.mountedSiteIds(deviceId), add, remove)
+    const ids = nextSiteIds(await api.mountedSiteIds(deviceSn), add, remove)
     if (ids.length > MAX_DEVICE_SITES) throw new Error(`一台设备最多挂载 ${MAX_DEVICE_SITES} 个园区`)
-    return api.setSites(deviceId, ids)
+    return api.setSites(deviceSn, ids)
   }
 
   const unmount = (ids: Key[], clear?: () => void) =>
@@ -78,8 +78,8 @@ export function DeviceSitesTab({ deviceId }: { deviceId: number }) {
       <PageTable<MountedSite>
         bare
         prefix="s_"
-        queryKey={tenantDeviceKeys.sites(cid, deviceId)}
-        fetcher={(q) => api.sites(deviceId, q)}
+        queryKey={tenantDeviceKeys.sites(cid, deviceSn)}
+        fetcher={(q) => api.sites(deviceSn, q)}
         columns={columns}
         rowKey="id"
         keywordPlaceholder="园区名称"
@@ -97,8 +97,8 @@ export function DeviceSitesTab({ deviceId }: { deviceId: number }) {
       <RelationModal<AvailableSite>
         open={adding}
         title="挂载到园区"
-        queryKey={tenantDeviceKeys.sites(cid, deviceId)}
-        fetchAvailable={(q) => api.availableSites(deviceId, q)}
+        queryKey={tenantDeviceKeys.sites(cid, deviceSn)}
+        fetchAvailable={(q) => api.availableSites(deviceSn, q)}
         rowKey={(r) => r.id}
         keywordPlaceholder="搜索园区名称"
         label={(r) => r.name}

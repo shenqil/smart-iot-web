@@ -15,16 +15,16 @@ function ComparisonContent({ device }: { device: AppDevice }) {
 
 /** 日 / 月环比 (FRONTEND_DESIGN §5.3)：针对普通设备的传感器通道日/月环比趋势分析 */
 export default function ComparisonPage() {
-  const { siteId, deviceId } = useScope()
+  const { siteId, deviceSn } = useScope()
   const companyId = useCompanyId()
   const devices = useQuery({
     ...appSiteDevicesQuery(companyId, siteId ?? 0),
-    enabled: Boolean(siteId && deviceId),
+    enabled: Boolean(siteId && deviceSn),
   })
-  const device = devices.data?.find((d) => d.id === deviceId)
+  const device = devices.data?.find((d) => d.deviceSn === deviceSn)
   const sensors = byChannel(device?.sensors)
 
-  if (!siteId || !deviceId) {
+  if (!siteId || !deviceSn) {
     return (
       <Card variant="borderless" className="layout-fill">
         <Empty description="请在左侧选择具体设备查看环比数据" />
@@ -52,5 +52,5 @@ export default function ComparisonPage() {
     )
   }
 
-  return <ComparisonContent key={device.id} device={device} />
+  return <ComparisonContent key={device.deviceSn} device={device} />
 }

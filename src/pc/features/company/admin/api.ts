@@ -3,15 +3,15 @@ import { api, type Schemas, unwrap } from '@/api/client'
 import type { PageResult } from '@/api/page'
 import type { PageParams } from '@/api/types'
 
-export type Company = Schemas['Company']
-export type CompanyDetail = Schemas['CompanyDetail']
-export type CompanyBody = Schemas['CreateCompanyReqBody']
+export type Company = Schemas['DtoCompany']
+export type CompanyDetail = Schemas['DtoCompanyDetail']
+export type CompanyBody = Schemas['DtoCompanyCreate']
 /** 修改企业 (部分更新：未传的字段不修改；expiredAt 传 null 表示不过期) */
-export type CompanyUpdateBody = Schemas['UpdateCompanyReqBody']
-export type Member = Schemas['Member']
-export type UserRow = Schemas['User']
-export type DeviceRow = Schemas['CompanyDevice']
-export type SiteRow = Schemas['CompanySite']
+export type CompanyUpdateBody = Schemas['DtoCompanyUpdate']
+export type Member = Schemas['DtoMember']
+export type UserRow = Schemas['DtoUser']
+export type DeviceRow = Schemas['DtoCompanyDevice']
+export type SiteRow = Schemas['DtoCompanySite']
 
 export const companyKeys = {
   all: ['admin', 0, 'companies'] as const,
@@ -56,9 +56,12 @@ export const companyApi = {
     unwrap(api.GET('/api/v1/admin/companies/{id}/devices', { params: { path: { id }, query: q as never } })),
   availableDevices: (id: number, q: Partial<PageParams>) =>
     unwrap(api.GET('/api/v1/admin/companies/{id}/devices/available', { params: { path: { id }, query: q as never } })),
-  /** 批量授权 / 撤销 (设备 × 企业) */
-  batchDevices: (deviceIds: number[], companyIds: number[], action: 'add' | 'remove') =>
-    unwrap(api.POST('/api/v1/admin/devices/companies/batch', { body: { deviceIds, companyIds, action } })),
+  /** 关联公海设备到企业 */
+  claimDevices: (companyId: number, deviceSns: string[]) =>
+    unwrap(api.PUT('/api/v1/admin/companies/{id}/devices', { ...p(companyId), body: { deviceSns } })),
+  /** 将企业设备解除归属（回公海，同时解除园区挂载） */
+  removeDevices: (companyId: number, deviceSns: string[]) =>
+    unwrap(api.DELETE('/api/v1/admin/companies/{id}/devices', { ...p(companyId), body: { deviceSns } })),
 
   sites: (id: number, q: PageParams) =>
     unwrap(api.GET('/api/v1/admin/companies/{id}/sites', { params: { path: { id }, query: q as never } })) as Promise<

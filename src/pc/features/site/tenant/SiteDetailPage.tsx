@@ -81,12 +81,12 @@ export default function SiteDetailPage() {
       },
     })
 
-  const unmount = (ids: Key[], clear?: () => void) =>
+  const unmount = (sns: Key[], clear?: () => void) =>
     confirmAction({
-      title: `从本园区解除 ${ids.length} 台设备？`,
+      title: `从本园区解除 ${sns.length} 台设备？`,
       content: '设备仍属于本企业；不再挂载任何园区的设备在数据使用端不可见。',
       okText: '解除挂载',
-      onOk: () => api.unmount(id, ids as number[]),
+      onOk: () => api.unmount(id, sns.map(String)),
       successText: affectedText('解除'),
       onDone: () => {
         clear?.()
@@ -140,7 +140,7 @@ export default function SiteDetailPage() {
       width: 100,
       fixed: 'right',
       render: (_, r) => (
-        <Button type="link" size="small" danger onClick={() => unmount([r.id])}>
+        <Button type="link" size="small" danger onClick={() => unmount([r.deviceSn])}>
           解除挂载
         </Button>
       ),
@@ -231,7 +231,7 @@ export default function SiteDetailPage() {
                         queryKey={tenantSiteKeys.devices(cid, id)}
                         fetcher={(q) => api.devices(id, q)}
                         columns={columns}
-                        rowKey="id"
+                        rowKey="deviceSn"
                         keywordPlaceholder="SN / 名称 / SIM / MAC"
                         defaultSort="name"
                         filters={[
@@ -287,7 +287,7 @@ export default function SiteDetailPage() {
         title={`挂载设备到「${s?.name ?? ''}」`}
         queryKey={tenantSiteKeys.devices(cid, id)}
         fetchAvailable={(q) => api.availableDevices(id, q)}
-        rowKey={(r) => r.id}
+        rowKey={(r) => r.deviceSn}
         keywordPlaceholder="搜索 SN / 名称 / SIM / MAC"
         label={(r) => (
           <span>
@@ -309,7 +309,7 @@ export default function SiteDetailPage() {
         onConfirm={async (items) => {
           const r = await api.mount(
             id,
-            items.map((i) => i.key as number),
+            items.map((i) => String(i.key)),
           )
           notify.success(affectedText('挂载')(r))
           refresh()

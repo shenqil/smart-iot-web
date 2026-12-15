@@ -30,11 +30,11 @@ export function DeviceHero({
   const { siteId } = useScope()
   const isVideo = isVideoDeviceType(type?.name)
   const { data: alarm } = useQuery({
-    ...scopedUnprocessedCountQuery(companyId, { deviceId: device.id }),
+    ...scopedUnprocessedCountQuery(companyId, { deviceSn: device.deviceSn }),
     enabled: !isVideo,
   })
   const alarmCount = !isVideo && alarm ? formatUnprocessedCount(alarm) : null
-  const alarmsLink = `/app/${companyId}/alarms?deviceId=${device.id}${siteId ? `&siteId=${siteId}` : ''}`
+  const alarmsLink = `/app/${companyId}/alarms?deviceSn=${encodeURIComponent(device.deviceSn)}${siteId ? `&siteId=${siteId}` : ''}`
 
   return (
     <div id="device-hero" className="flex flex-wrap items-center gap-4 rounded-lg bg-container px-5 py-4">
@@ -45,6 +45,7 @@ export function DeviceHero({
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="m-0 truncate font-semibold text-fg text-lg">{device.name}</h2>
           <OnlineTag online={online} />
+          {device.onlineState === 'fault' && <Tag color="error">损坏</Tag>}
           {device.status !== 'active' && <EnumTag value={device.status} defs={DEVICE_STATUS} />}
           {type && (
             <Tag variant="filled" className="m-0">

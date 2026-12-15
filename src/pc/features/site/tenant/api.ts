@@ -4,12 +4,12 @@ import { fetchAllPages } from '@/api/page'
 import type { PageParams } from '@/api/types'
 import { useCompanyId } from '@/hooks/session'
 
-export type Site = Schemas['CompanySite']
-export type SiteDetail = Schemas['TenantSiteDetail']
-export type SiteBody = Schemas['CreateSiteReqBody']
+export type Site = Schemas['DtoCompanySite']
+export type SiteDetail = Schemas['DtoSiteDetail']
+export type SiteBody = Schemas['DtoSiteCreate']
 /** 修改园区 (部分更新：未传不修改；经纬度成对传 null 清除；images 传值即整体替换) */
-export type SiteUpdateBody = Schemas['UpdateSiteReqBody']
-export type SiteDevice = Schemas['CompanyDevice']
+export type SiteUpdateBody = Schemas['DtoSiteUpdate']
+export type SiteDevice = Schemas['DtoCompanyDevice']
 export type SiteStatus = Site['status']
 
 export const tenantSiteKeys = {
@@ -40,10 +40,10 @@ export function tenantSiteApi(cid: number) {
           params: { header, path: { id }, query: q },
         }),
       ),
-    mount: (id: number, deviceIds: number[]) =>
-      unwrap(api.POST('/api/v1/tenant/sites/{id}/devices', { ...p(id), body: { deviceIds } })),
-    unmount: (id: number, deviceIds: number[]) =>
-      unwrap(api.DELETE('/api/v1/tenant/sites/{id}/devices', { ...p(id), body: { deviceIds } })),
+    mount: (id: number, deviceSns: string[]) =>
+      unwrap(api.POST('/api/v1/tenant/sites/{id}/devices', { ...p(id), body: { deviceSns } })),
+    unmount: (id: number, deviceSns: string[]) =>
+      unwrap(api.DELETE('/api/v1/tenant/sites/{id}/devices', { ...p(id), body: { deviceSns } })),
   }
 }
 

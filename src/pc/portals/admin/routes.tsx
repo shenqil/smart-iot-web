@@ -43,16 +43,16 @@ export const adminRoutes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('@/features/device/admin/DeviceListPage')).default }),
       },
       {
-        path: ':id',
+        path: ':sn',
         handle: { crumb: '设备配置' },
         lazy: async () => ({ Component: (await import('@/features/device/admin/DeviceDetailPage')).default }),
       },
     ],
   },
   {
-    path: 'linkages',
-    handle: { crumb: '联动总览' },
-    lazy: async () => ({ Component: (await import('@/features/linkage/AdminLinkagePage')).default }),
+    path: 'logs',
+    handle: { crumb: '系统日志' },
+    lazy: async () => ({ Component: (await import('@/features/logs/AdminLogsPage')).default }),
   },
   {
     path: 'dicts',

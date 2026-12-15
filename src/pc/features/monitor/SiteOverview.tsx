@@ -40,8 +40,8 @@ export function SiteOverview({ siteId }: { siteId: number }) {
   const list = devices.data ?? []
   const online = list.filter((d) => d.online).length
   const address = site && [site.province, site.city, site.district, site.address].filter(Boolean).join(' ')
-  const alarmsOf = new Map<number, number>()
-  for (const a of unprocessed?.records ?? []) alarmsOf.set(a.deviceId, (alarmsOf.get(a.deviceId) ?? 0) + 1)
+  const alarmsOf = new Map<string, number>()
+  for (const a of unprocessed?.records ?? []) alarmsOf.set(a.deviceSn, (alarmsOf.get(a.deviceSn) ?? 0) + 1)
   const geofences = parseGeofences(site?.properties)
   const siteCenter =
     site?.latitude != null && site?.longitude != null
@@ -73,7 +73,7 @@ export function SiteOverview({ siteId }: { siteId: number }) {
               <button
                 type="button"
                 className="flex w-full cursor-pointer items-start gap-2 rounded-md border-0 bg-transparent px-2 py-1.5 text-left hover:bg-layout"
-                onClick={() => select({ siteId, deviceId: a.deviceId })}
+                onClick={() => select({ siteId, deviceSn: a.deviceSn })}
               >
                 <AlarmLevelTag level={a.level} />
                 <span className="min-w-0 flex-1">
@@ -147,11 +147,12 @@ export function SiteOverview({ siteId }: { siteId: number }) {
             geofences={geofences}
             devices={list.map((d) => ({
               ...d,
-              alarms: alarmsOf.get(d.id) ?? 0,
+              id: d.deviceSn,
+              alarms: alarmsOf.get(d.deviceSn) ?? 0,
               typeName: types.nameOf(d.deviceTypeId),
               iconUrl: d.deviceTypeId != null ? types.byId.get(d.deviceTypeId)?.iconUrl || undefined : undefined,
             }))}
-            onSelect={(id) => select({ siteId, deviceId: id })}
+            onSelect={(sn) => select({ siteId, deviceSn: sn })}
           />
         </Card>
         {latestCard}

@@ -15,7 +15,7 @@ import { fmtDateTime } from '@/lib/time'
 import { FRONTEND_CONFIG_KEY } from '@/stores/sysConfig'
 import { loadFrontendConfig } from './api'
 
-type SysConfig = Schemas['AdminSysConfig']
+type SysConfig = Schemas['DtoSysConfig']
 
 interface FormValues {
   key: string

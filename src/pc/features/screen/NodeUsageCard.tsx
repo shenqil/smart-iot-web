@@ -1,17 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, companyHeader, unwrap } from '@/api/client'
-import { useCompanyId } from '@/hooks/session'
+import { api, unwrap } from '@/api/client'
+import { useMe } from '@/hooks/session'
 import type { Rect } from './layout'
 import { Panel, PanelEmpty, PanelError } from './Panel'
 
 const NODE_LABELS: Record<string, string> = { server: 'Server', core: 'Core', gateway: 'Gateway' }
 
 export function NodeUsageCard({ metric, rect }: { metric: 'cpu' | 'memory'; rect: Rect }) {
-  const companyId = useCompanyId()
+  const me = useMe()
+  const isAdmin = me.systemRole === 'admin'
   const usage = useQuery({
-    queryKey: ['app', companyId, 'node-usage'],
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/api/v1/app/node-usage', { signal, params: { header: companyHeader(companyId) } })),
+    queryKey: ['admin', 0, 'monitoring', 'resources'],
+    queryFn: ({ signal }) => unwrap(api.GET('/api/v1/admin/monitoring/resources', { signal })),
+    enabled: isAdmin,
     refetchInterval: 30_000,
     staleTime: 25_000,
     meta: { silent: true },
@@ -21,7 +22,9 @@ export function NodeUsageCard({ metric, rect }: { metric: 'cpu' | 'memory'; rect
 
   return (
     <Panel title={title} rect={rect}>
-      {usage.isError && !usage.data ? (
+      {!isAdmin ? (
+        <PanelEmpty>节点资源仅平台管理员可见</PanelEmpty>
+      ) : usage.isError && !usage.data ? (
         <PanelError onRetry={() => usage.refetch()} />
       ) : usage.isPending ? (
         <PanelEmpty>正在加载…</PanelEmpty>

@@ -40,21 +40,21 @@ export const orderedChecked = (s: ChannelSelection) => {
   return s.order.filter((n) => set.has(n))
 }
 
-const storeKey = (cid: number, deviceId: number) => `siot.export.${cid}.${deviceId}`
+const storeKey = (cid: number, deviceKey: string | number) => `siot.export.${cid}.${deviceKey}`
 
 /** 每台设备记住上次的通道选择 (仅本机便利，读写失败忽略) */
-export function loadSelection(cid: number, deviceId: number): ChannelSelection | null {
+export function loadSelection(cid: number, deviceKey: string | number): ChannelSelection | null {
   try {
-    const v = JSON.parse(localStorage.getItem(storeKey(cid, deviceId)) ?? 'null')
+    const v = JSON.parse(localStorage.getItem(storeKey(cid, deviceKey)) ?? 'null')
     return v && Array.isArray(v.order) && Array.isArray(v.checked) ? v : null
   } catch {
     return null
   }
 }
 
-export function saveSelection(cid: number, deviceId: number, s: ChannelSelection) {
+export function saveSelection(cid: number, deviceKey: string | number, s: ChannelSelection) {
   try {
-    localStorage.setItem(storeKey(cid, deviceId), JSON.stringify(s))
+    localStorage.setItem(storeKey(cid, deviceKey), JSON.stringify(s))
   } catch {
     // 隐私模式等不可用时忽略
   }

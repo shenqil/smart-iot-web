@@ -22,10 +22,22 @@ export const myCompaniesQuery = queryOptions({
 
 /** 登录：保存令牌并预填 me 缓存 */
 export async function login(username: string, password: string) {
-  const r = await unwrap(api.POST('/api/v1/auth/login', { body: { username, password } }))
+  const r = await unwrap(api.POST('/api/v1/auth/login', { body: { username, password, clientType: 'web' } }))
   queryClient.clear()
   useSession.getState().setSession(r.token, r.expiresAt)
   if (r.user) queryClient.setQueryData(authKeys.me, r.user)
+  return r
+}
+
+/** 刷新当前令牌（7 天滑动续期） */
+export async function refreshToken() {
+  const prevToken = useSession.getState().token
+  if (!prevToken) return null
+  const r = await unwrap(api.POST('/api/v1/auth/refresh'))
+  // 防止续期请求在途时用户已退出或切换账号，误将旧会话写回
+  if (useSession.getState().token === prevToken) {
+    useSession.getState().updateToken(r.token, r.expiresAt)
+  }
   return r
 }
 

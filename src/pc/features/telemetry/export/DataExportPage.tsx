@@ -43,7 +43,7 @@ export default function DataExportPage() {
   const company = useCurrentCompany()
   const types = useDeviceTypes()
   const [params, setParams] = useSearchParams()
-  const deviceId = Number(params.get('deviceId')) || null
+  const deviceSn = params.get('deviceSn') || null
   const [keyword, setKeyword] = useState('')
   const [range, setRange] = useState<Range | null>(() => rangePresets()[0].value)
   const [selection, setSelection] = useState<ChannelSelection>({ order: [], checked: [] })
@@ -57,9 +57,9 @@ export default function DataExportPage() {
   })
   // 通道配置以设备详情为准 (与配置页共用缓存)
   const detail = useQuery({
-    queryKey: ['tenant', cid, 'devices', 'detail', deviceId ?? 0],
-    queryFn: () => tenantDeviceConfigApi(cid).detail(deviceId as number),
-    enabled: deviceId != null,
+    queryKey: ['tenant', cid, 'devices', 'detail', deviceSn ?? ''],
+    queryFn: () => tenantDeviceConfigApi(cid).detail(deviceSn as string),
+    enabled: Boolean(deviceSn),
   })
   const device = detail.data
   const sensors = device?.sensors ?? []
@@ -67,7 +67,7 @@ export default function DataExportPage() {
   // 切换设备 / 配置变化：恢复该设备上次的通道选择，并与当前配置对齐
   useEffect(() => {
     if (!device) return
-    setSelection(reconcileSelection(loadSelection(cid, device.id), device.sensors))
+    setSelection(reconcileSelection(loadSelection(cid, device.deviceSn), device.sensors))
   }, [device, cid])
 
   // 离开页面时取消进行中的导出
@@ -75,7 +75,7 @@ export default function DataExportPage() {
 
   const changeSelection = (s: ChannelSelection) => {
     setSelection(s)
-    if (device) saveSelection(cid, device.id, s)
+    if (device) saveSelection(cid, device.deviceSn, s)
   }
 
   const channels = exportChannels(sensors, orderedChecked(selection))
@@ -136,8 +136,9 @@ export default function DataExportPage() {
   // 已选设备不在搜索结果中时补进选项，保证显示名称
   const options = (devices.data?.records ?? [])
     .filter((d) => !isVideoDeviceType(types.nameOf(d.deviceTypeId)))
-    .map((d) => ({ value: d.id, d }))
-  if (device && !options.some((o) => o.value === device.id)) options.unshift({ value: device.id, d: device })
+    .map((d) => ({ value: d.deviceSn, d }))
+  if (device && !options.some((o) => o.value === device.deviceSn))
+    options.unshift({ value: device.deviceSn, d: device })
 
   const percent =
     progress?.phase === 'write' && progress.total ? Math.round((progress.done / progress.total) * 100) : undefined
@@ -150,12 +151,12 @@ export default function DataExportPage() {
             <Select
               showSearch
               allowClear
-              value={deviceId ?? undefined}
+              value={deviceSn ?? undefined}
               placeholder="搜索 SN / 名称"
               filterOption={false}
               onSearch={setKeyword}
               loading={devices.isFetching}
-              onChange={(id?: number) => setParams(id ? { deviceId: String(id) } : {}, { replace: true })}
+              onChange={(sn?: string) => setParams(sn ? { deviceSn: sn } : {}, { replace: true })}
               options={options.map(({ value, d }) => ({
                 value,
                 label: (
@@ -190,7 +191,7 @@ export default function DataExportPage() {
             />
           </Form.Item>
           <Form.Item label="导出通道" required>
-            {deviceId == null ? (
+            {!deviceSn ? (
               <div className="text-fg-tertiary">请先选择设备</div>
             ) : detail.isPending ? (
               <div className="text-fg-tertiary">加载通道配置…</div>
@@ -198,7 +199,7 @@ export default function DataExportPage() {
               <>
                 <ChannelOrderList sensors={sensors} value={selection} onChange={changeSelection} />
                 {!sensors.length && (
-                  <Link to={`/tenant/${cid}/devices/${deviceId}?tab=sensors`}>
+                  <Link to={`/tenant/${cid}/devices/${encodeURIComponent(deviceSn)}?tab=sensors`}>
                     <Button className="mt-2" icon={<SettingOutlined />}>
                       去配置传感器
                     </Button>
@@ -225,7 +226,7 @@ export default function DataExportPage() {
           </div>
         </Card>
         <Card variant="borderless">
-          {device?.status === 'fault' && (
+          {device?.onlineState === 'fault' && (
             <Alert className="mb-3" type="warning" showIcon title="该设备已被标记为损坏，可能缺少近期数据" />
           )}
           {progress ? (

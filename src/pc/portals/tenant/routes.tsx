@@ -30,7 +30,7 @@ export const tenantRoutes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('@/features/device/tenant/DeviceListPage')).default }),
       },
       {
-        path: ':id',
+        path: ':sn',
         handle: { crumb: '设备配置' },
         lazy: async () => ({ Component: (await import('@/features/device/tenant/DeviceDetailPage')).default }),
       },

@@ -2,8 +2,8 @@ import { queryOptions } from '@tanstack/react-query'
 import { api, companyHeader, type Schemas, unwrap } from '@/api/client'
 import { fetchAllPages } from '@/api/page'
 
-export type AppDevice = Schemas['AppDevice']
-export type DeviceSummary = Schemas['AppDeviceSummary']
+export type AppDevice = Schemas['DtoDeviceWithChannels']
+export type DeviceSummary = Schemas['DtoDeviceSummary']
 
 /** 数据端：某园区下全部设备 (含在线状态与通道配置)，30s 刷新在线状态。maxPages 防止把截断结果当成全部。 */
 export const appSiteDevicesQuery = (companyId: number, siteId: number, maxPages = 25) =>

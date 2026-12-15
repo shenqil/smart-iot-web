@@ -41,7 +41,7 @@ function useViewport() {
 }
 
 /**
- * 数据大屏 (FRONTEND_DESIGN §5.7) `/screen/:companyId?siteId&deviceId`
+ * 数据大屏 (FRONTEND_DESIGN §5.7) `/screen/:companyId?siteId&deviceSn`
  * - 地图铺满页面；面板按 1920 × 1080 设计稿等比缩放后叠在地图上，画布随屏幕比例伸缩，卡片贴住左、右、下边
  * - 左栏 (园区) 与「设备信息」固定；其余卡片按当前设备的通道配置与园区有无摄像头编排 (layout.ts)
  */
@@ -63,9 +63,9 @@ function ScreenBody() {
   const mapRef = useRef<LeafletMap | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const [layer, setLayer] = useState<TdtLayerName>('img')
-  const [cameraId, setCameraId] = useState<number | null>(null)
+  const [cameraId, setCameraId] = useState<string | null>(null)
   // 地图气泡：默认不显示，点击地图上的设备后显示
-  const [bubbleId, setBubbleId] = useState<number | null>(null)
+  const [bubbleId, setBubbleId] = useState<string | null>(null)
   const unlock = useRelayUnlock()
 
   useEffect(() => {
@@ -91,7 +91,7 @@ function ScreenBody() {
   const cameras = devices.filter(isCamera)
   const candidates = devices.filter((d) => !isCamera(d))
   // 当前设备：URL 指定的 › 第一个 (摄像头不参与切换，在「实时监控」里看)
-  const device = candidates.find((d) => d.id === Number(params.get('deviceId'))) ?? candidates[0]
+  const device = candidates.find((d) => d.deviceSn === params.get('deviceSn')) ?? candidates[0]
 
   const censusQ = useQuery({
     ...unprocessedAlarmCountsQuery(companyId, site ? { siteId: site.id, levels: true } : {}),
@@ -104,8 +104,8 @@ function ScreenBody() {
     meta: { silent: true },
   })
   const censusSite = censusQ.data?.sites[0]
-  const deviceAlarm = new Map<number, number>()
-  for (const d of censusSite?.devices ?? []) deviceAlarm.set(d.deviceId, d.count)
+  const deviceAlarm = new Map<string, number>()
+  for (const d of censusSite?.devices ?? []) deviceAlarm.set(d.deviceSn, d.count)
   const siteTotal = censusQ.data
     ? { count: censusSite?.count ?? 0, capped: (censusSite?.count ?? 0) >= 100 }
     : undefined
@@ -131,13 +131,13 @@ function ScreenBody() {
     cameras: cameras.length > 0,
   })
 
-  const select = (next: { siteId?: number; deviceId?: number }) =>
+  const select = (next: { siteId?: number; deviceSn?: string }) =>
     setParams(
       () => {
         const p = new URLSearchParams()
         const sid = next.siteId ?? siteId
         if (sid) p.set('siteId', String(sid))
-        if (next.deviceId) p.set('deviceId', String(next.deviceId))
+        if (next.deviceSn) p.set('deviceSn', next.deviceSn)
         return p
       },
       { replace: true },
@@ -162,9 +162,10 @@ function ScreenBody() {
       ? [
           {
             ...d,
+            id: d.deviceSn,
             longitude: d.longitude,
             latitude: d.latitude,
-            alarms: deviceAlarm.get(d.id) ?? 0,
+            alarms: deviceAlarm.get(d.deviceSn) ?? 0,
             typeName: typeName(d),
             iconUrl: typeIcon(d),
           },
@@ -172,8 +173,8 @@ function ScreenBody() {
       : [],
   )
   const online = devices.filter((d) => d.online).length
-  const backTo = `/app/${companyId}/monitor${site ? `?siteId=${site.id}${device ? `&deviceId=${device.id}` : ''}` : ''}`
-  const recordsLink = `/app/${companyId}/operations${site ? `?siteId=${site.id}${device ? `&deviceId=${device.id}` : ''}` : ''}`
+  const backTo = `/app/${companyId}/monitor${site ? `?siteId=${site.id}${device ? `&deviceSn=${encodeURIComponent(device.deviceSn)}` : ''}` : ''}`
+  const recordsLink = `/app/${companyId}/operations${site ? `?siteId=${site.id}${device ? `&deviceSn=${encodeURIComponent(device.deviceSn)}` : ''}` : ''}`
   const ctlTop = plan.bottomTop != null ? plan.bottomTop - 50 : plan.height - 20 - 40
 
   return (
@@ -185,15 +186,15 @@ function ScreenBody() {
             layer={layer}
             site={site}
             points={points}
-            selectedId={device?.id ?? null}
-            isCamera={(id) => cameras.some((c) => c.id === id)}
-            onPick={(id) => {
-              select({ deviceId: id })
-              setBubbleId(id)
+            selectedId={device?.deviceSn ?? null}
+            isCamera={(sn) => cameras.some((c) => c.deviceSn === sn)}
+            onPick={(sn) => {
+              select({ deviceSn: sn })
+              setBubbleId(sn)
             }}
-            onPickCamera={(id) => {
-              setCameraId(id)
-              setBubbleId(id)
+            onPickCamera={(sn) => {
+              setCameraId(sn)
+              setBubbleId(sn)
             }}
             padding={padding}
             bubbleId={bubbleId}
@@ -259,13 +260,13 @@ function ScreenBody() {
               typeIcon={typeIcon}
               cameraId={cameraId}
               onCamera={setCameraId}
-              onDevice={(id) => {
+              onDevice={(sn) => {
                 setBubbleId(null)
-                select({ deviceId: id })
+                select({ deviceSn: sn })
               }}
-              onAlarmPick={(id) => {
-                if (candidates.some((d) => d.id === id)) select({ deviceId: id })
-                else if (cameras.some((c) => c.id === id)) setCameraId(id)
+              onAlarmPick={(sn) => {
+                if (candidates.some((d) => d.deviceSn === sn)) select({ deviceSn: sn })
+                else if (cameras.some((c) => c.deviceSn === sn)) setCameraId(sn)
               }}
               unlock={unlock}
               recordsLink={recordsLink}
@@ -383,17 +384,17 @@ function SiteStage({
   alarmsPending: boolean
   alarmsFailed: boolean
   onRetry: () => void
-  deviceAlarm: Map<number, number>
+  deviceAlarm: Map<string, number>
   siteTotal: { count: number; capped: boolean } | undefined
   levels: Parameters<typeof AlarmCard>[0]['levels']
   censusFailed: boolean
   online: number
   typeName: (d: AppDevice) => string
   typeIcon: (d: AppDevice) => string | undefined
-  cameraId: number | null
-  onCamera: (id: number) => void
-  onDevice: (id: number) => void
-  onAlarmPick: (deviceId: number) => void
+  cameraId: string | null
+  onCamera: (sn: string) => void
+  onDevice: (sn: string) => void
+  onAlarmPick: (deviceSn: string) => void
   unlock: ReturnType<typeof useRelayUnlock>
   recordsLink: string
 }) {
@@ -429,7 +430,7 @@ function SiteStage({
         typeIcon={device ? typeIcon(device) : undefined}
         siteName={site.name}
         realtime={realtime}
-        alarms={device ? (deviceAlarm.get(device.id) ?? 0) : 0}
+        alarms={device ? (deviceAlarm.get(device.deviceSn) ?? 0) : 0}
       />
       {plan.right.map(({ card, rect }) =>
         card === 'camera' ? (
@@ -438,23 +439,23 @@ function SiteStage({
           <NodeUsageCard key={card} metric={card} rect={rect} />
         ) : !device ? null : card === 'realtime' ? (
           <RealtimeCard
-            key={`rt-${device.id}`}
+            key={`rt-${device.deviceSn}`}
             device={device}
             realtime={realtime}
             failed={realtimeFailed}
             rect={rect}
           />
         ) : (
-          <OperationsCard key={`ops-${device.id}`} device={device} rect={rect} />
+          <OperationsCard key={`ops-${device.deviceSn}`} device={device} rect={rect} />
         ),
       )}
       {device &&
         plan.bottom.map(({ card, rect }) =>
           card === 'trend' ? (
-            <TrendCard key={`trend-${device.id}`} device={device} rect={rect} />
+            <TrendCard key={`trend-${device.deviceSn}`} device={device} rect={rect} />
           ) : (
             <RelayCard
-              key={`relay-${device.id}`}
+              key={`relay-${device.deviceSn}`}
               device={device}
               realtime={realtime}
               rect={rect}

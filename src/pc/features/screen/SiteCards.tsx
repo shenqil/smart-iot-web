@@ -245,7 +245,7 @@ export function AlarmCard({
   alarmsPending: boolean
   alarmsFailed: boolean
   onRetry: () => void
-  onPick: (deviceId: number) => void
+  onPick: (deviceSn: string) => void
 }) {
   return (
     <Panel
@@ -282,7 +282,7 @@ export function AlarmCard({
           {(alarms ?? []).map((a) => {
             const at = a.createdAt
             return (
-              <button key={a.id} type="button" className="screen-row" onClick={() => onPick(a.deviceId)}>
+              <button key={a.id} type="button" className="screen-row" onClick={() => onPick(a.deviceSn)}>
                 <span
                   className="w-9 flex-none rounded-[3px] border border-solid py-px text-center text-[12px]"
                   style={{ color: LEVEL_COLOR[a.level], borderColor: LEVEL_COLOR[a.level] }}

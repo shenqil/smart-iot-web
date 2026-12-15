@@ -2,9 +2,9 @@ import type { Schemas } from '@/api/client'
 import { decimalsOf } from '@/lib/resolution'
 import { dayjs } from '@/lib/time'
 
-export type AppSensor = Schemas['AppSensorChannel']
-export type AppRelay = Schemas['AppRelayChannel']
-export type Realtime = Schemas['AppRealtime']
+export type AppSensor = Schemas['DtoSensorChannel']
+export type AppRelay = Schemas['DtoRelayChannel']
+export type Realtime = Schemas['DtoRealtime']
 /** 读数数组：下标即通道号，null 表示该通道无读数 */
 export type Readings = readonly (number | null)[]
 
@@ -58,9 +58,9 @@ export const isVideoDeviceType = (typeName: string | null | undefined) =>
   Boolean(typeName && /视频|摄像/.test(typeName))
 
 /** 继电器不可操作的原因 (已确认决策 #8：已配置 + 在线 + 设备启用)；可操作时返回 null */
-export function relayBlockedReason(device: { status: string }, online: boolean): string | null {
+export function relayBlockedReason(device: { status: string; onlineState?: string }, online: boolean): string | null {
   if (device.status === 'inactive') return '设备已停用'
-  if (device.status === 'fault') return '设备已损坏'
+  if (device.onlineState === 'fault') return '设备已损坏'
   if (!online) return '设备离线'
   return null
 }

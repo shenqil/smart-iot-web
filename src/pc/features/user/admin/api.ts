@@ -2,11 +2,11 @@ import { queryOptions } from '@tanstack/react-query'
 import { api, type Schemas, unwrap } from '@/api/client'
 import type { PageParams } from '@/api/types'
 
-export type User = Schemas['User']
-export type UserDetail = Schemas['AdminUserDetail']
-export type UserCreateBody = Schemas['CreateUserReqBody']
-export type UserUpdateBody = Schemas['UpdateUserReqBody']
-export type Membership = Schemas['AdminUserMembership']
+export type User = Schemas['DtoUser']
+export type UserDetail = Schemas['DtoUserDetail']
+export type UserCreateBody = Schemas['DtoUserCreate']
+export type UserUpdateBody = Schemas['DtoUserUpdate']
+export type Membership = Schemas['DtoUserMembership']
 export type CompanyRole = 'admin' | 'user'
 
 export const userKeys = {

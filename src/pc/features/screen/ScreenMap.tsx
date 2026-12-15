@@ -84,13 +84,13 @@ export function ScreenMap({
   layer: TdtLayerName
   site: SiteView
   points: ScreenMapPoint[]
-  selectedId: number | null
-  isCamera: (id: number) => boolean
-  onPick: (id: number) => void
-  onPickCamera: (id: number) => void
+  selectedId: string | null
+  isCamera: (id: string) => boolean
+  onPick: (id: string) => void
+  onPickCamera: (id: string) => void
   padding: FitPadding
   /** 显示气泡的标点 (null 不显示) */
-  bubbleId: number | null
+  bubbleId: string | null
   onBubbleClose: () => void
   renderBubble: (p: ScreenMapPoint) => ReactNode
 }) {

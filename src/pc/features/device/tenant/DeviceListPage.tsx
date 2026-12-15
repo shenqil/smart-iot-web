@@ -28,7 +28,7 @@ export default function DeviceListPage() {
   const sites = useQuery(tenantSitesAllQuery(cid))
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
-  const configPath = (id: number) => `/tenant/${cid}/devices/${id}`
+  const configPath = (sn: string) => `/tenant/${cid}/devices/${encodeURIComponent(sn)}`
 
   // 概览页"登记设备"快捷入口：?create=1
   useEffect(() => {
@@ -44,12 +44,12 @@ export default function DeviceListPage() {
     )
   }, [params, setParams])
 
-  const remove = (ids: Key[], clear?: () => void) =>
+  const remove = (sns: Key[], clear?: () => void) =>
     confirmAction({
-      title: `将 ${ids.length} 台设备移出本企业？`,
+      title: `将 ${sns.length} 台设备移出本企业？`,
       content: DEVICE_REMOVE_TIP,
       okText: '移出',
-      onOk: () => api.remove(ids as number[]),
+      onOk: () => api.remove(sns.map(String)),
       successText: affectedText('移出'),
       onDone: () => {
         clear?.()
@@ -65,10 +65,10 @@ export default function DeviceListPage() {
       fixed: 'right',
       render: (_, r) => (
         <Space size={0}>
-          <Button type="link" size="small" icon={<SettingOutlined />} onClick={() => navigate(configPath(r.id))}>
+          <Button type="link" size="small" icon={<SettingOutlined />} onClick={() => navigate(configPath(r.deviceSn))}>
             配置
           </Button>
-          <Button type="link" size="small" danger onClick={() => remove([r.id])}>
+          <Button type="link" size="small" danger onClick={() => remove([r.deviceSn])}>
             移出
           </Button>
         </Space>
@@ -84,7 +84,7 @@ export default function DeviceListPage() {
         queryKey={tenantDeviceKeys.list(cid)}
         fetcher={api.list}
         columns={columns}
-        rowKey="id"
+        rowKey="deviceSn"
         keywordPlaceholder="SN / 名称 / SIM / MAC"
         defaultSort="-createdAt"
         filters={[
@@ -113,7 +113,7 @@ export default function DeviceListPage() {
         open={creating}
         defaultSiteIds={siteFilter ? [Number(siteFilter)] : undefined}
         onClose={() => setCreating(false)}
-        onSaved={(id) => navigate(configPath(id))}
+        onSaved={(sn) => navigate(configPath(sn))}
       />
     </>
   )

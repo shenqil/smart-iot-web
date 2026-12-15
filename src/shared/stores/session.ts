@@ -3,9 +3,12 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 
 interface SessionState {
   token: string | null
-  /** RFC3339，令牌过期时间 (后端 Auth.TokenTTL，默认 12h，无续期) */
+  /** RFC3339，令牌过期时间 (后端 7 天滑动续期) */
   expiresAt: string | null
+  /** 登录会话序号：新登录递增，静默续期保持不变，用于多标签页区分“续期”与“切换账号” */
+  sessionId: number
   setSession: (token: string, expiresAt: string) => void
+  updateToken: (token: string, expiresAt: string) => void
   clear: () => void
 }
 
@@ -16,7 +19,9 @@ export const useSession = create<SessionState>()(
     (set) => ({
       token: null,
       expiresAt: null,
-      setSession: (token, expiresAt) => set({ token, expiresAt }),
+      sessionId: 0,
+      setSession: (token, expiresAt) => set((s) => ({ token, expiresAt, sessionId: s.sessionId + 1 })),
+      updateToken: (token, expiresAt) => set({ token, expiresAt }),
       clear: () => set({ token: null, expiresAt: null }),
     }),
     { name: SESSION_STORAGE_KEY, storage: createJSONStorage(() => localStorage) },

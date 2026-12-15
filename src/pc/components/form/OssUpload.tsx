@@ -6,8 +6,8 @@ import { api, unwrap } from '@/api/client'
 import { errorText } from '@/api/errors'
 import { notify } from '@/app/notify'
 
-type Scene = Schemas['UploadPolicyReqBody']['scene']
-type ContentType = Schemas['UploadPolicyReqBody']['contentType']
+type Scene = Schemas['DtoUploadPolicyInput']['scene']
+type ContentType = Schemas['DtoUploadPolicyInput']['contentType']
 
 const ICON_SCENES: Scene[] = ['device-type-icon', 'sensor-icon', 'relay-icon']
 const IMAGE_TYPES: ContentType[] = ['image/png', 'image/jpeg', 'image/webp']

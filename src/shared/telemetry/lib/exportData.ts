@@ -10,7 +10,7 @@ export interface SensorConfig {
   unit?: string
   resolution?: number
 }
-export type HistoryRecord = Omit<Schemas['AppReadingRecord'], 'vals'> & {
+export type HistoryRecord = Omit<Schemas['DtoReadingRecord'], 'vals'> & {
   vals: (number | null)[] | null
 }
 

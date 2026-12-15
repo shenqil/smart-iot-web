@@ -12,7 +12,6 @@ import {
 const op = (p: Partial<RelayOp>): RelayOp =>
   ({
     id: 1,
-    deviceId: 1,
     deviceSn: 'GW',
     channel: 0,
     source: 'manual',

@@ -24,7 +24,7 @@ function Screen({ children }: { children: React.ReactNode }) {
  */
 export function LiveView({ device }: { device: AppDevice }) {
   const companyId = useCompanyId()
-  const live = useQuery(cameraLiveQuery(companyId, device.id))
+  const live = useQuery(cameraLiveQuery(companyId, device.deviceSn))
   const v = live.data
   if (live.isPending)
     return (
@@ -62,7 +62,7 @@ export function LiveView({ device }: { device: AppDevice }) {
 export function VideoPanel({ device }: { device: AppDevice }) {
   const companyId = useCompanyId()
   // 与 LiveView 共用同一个查询 (缓存)，这里只读取云台能力
-  const v = useQuery(cameraLiveQuery(companyId, device.id)).data
+  const v = useQuery(cameraLiveQuery(companyId, device.deviceSn)).data
   const controls = v?.provider === 'ezviz' && (v.ptz || v.zoom)
 
   return (
@@ -76,7 +76,7 @@ export function VideoPanel({ device }: { device: AppDevice }) {
         {controls && v && (
           <div className="flex flex-col justify-center rounded-lg border border-line border-solid bg-container px-3 py-3.5">
             <div className="mb-2.5 text-center font-medium text-fg text-sm">云台控制</div>
-            <PtzPanel deviceId={device.id} ptz={v.ptz} zoom={v.zoom} />
+            <PtzPanel deviceSn={device.deviceSn} ptz={v.ptz} zoom={v.zoom} />
           </div>
         )}
       </div>

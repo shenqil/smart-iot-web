@@ -107,7 +107,7 @@ export function HistoryPanel({
     return () => {
       ctrl.abort()
     }
-  }, [companyId, device.id, range, reloadKey])
+  }, [companyId, device.deviceSn, range, reloadKey])
 
   const sampleChannel = useCallback(
     async (channel: number, from?: number, to?: number) => {

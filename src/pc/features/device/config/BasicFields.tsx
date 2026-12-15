@@ -6,14 +6,11 @@ import { useDeviceTypes } from '@/features/dict/api'
 export const SYNC_PROVIDER_OPTIONS = [{ value: 'xph', label: '新普惠 (xph)' }] as const
 
 /** 设备基本信息字段 (登记与修改共用；SN 与通道数只在登记时填写) */
-/** showFault：设备已被系统标记为损坏时显示 (不可选) 的"损坏"选项，人工只能改为启用 / 停用 */
 export function BasicFields({
-  showFault = false,
   isVideo = false,
   disableDeviceType = false,
   onDeviceTypeChange,
 }: {
-  showFault?: boolean
   isVideo?: boolean
   disableDeviceType?: boolean
   onDeviceTypeChange?: (id: number | null | undefined) => void
@@ -103,17 +100,12 @@ export function BasicFields({
           <Input />
         </Form.Item>
       </div>
-      <Form.Item
-        name="status"
-        label="状态"
-        tooltip="停用的设备立即断开且不能接入；故障的设备更换为与规格相符的硬件后改为启用即可重新接入"
-      >
+      <Form.Item name="status" label="状态" tooltip="停用的设备立即断开且不能接入">
         <Radio.Group
           optionType="button"
           options={[
             { value: 'active', label: '启用' },
             { value: 'inactive', label: '停用' },
-            ...(showFault ? [{ value: 'fault', label: '损坏', disabled: true }] : []),
           ]}
         />
       </Form.Item>

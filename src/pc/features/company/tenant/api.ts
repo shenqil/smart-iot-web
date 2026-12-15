@@ -1,9 +1,9 @@
 import { queryOptions } from '@tanstack/react-query'
 import { api, companyHeader, type Schemas, unwrap } from '@/api/client'
 
-export type TenantCompany = Schemas['CompanyDetail']
+export type TenantCompany = Schemas['DtoCompanyDetail']
 /** 企业端可修改的资料 (部分更新)；名称、状态、过期时间只能由平台修改 */
-export type CompanyTenantBody = Schemas['UpdateCompanyReqBody']
+export type CompanyTenantBody = Schemas['DtoCompanyUpdate']
 
 export const tenantCompanyKey = (cid: number) => ['tenant', cid, 'company'] as const
 

@@ -1,8 +1,8 @@
 import { api, companyHeader, type Schemas, unwrap } from '@/api/client'
 import type { PageParams } from '@/api/types'
 
-export type Member = Schemas['Member']
-export type MemberCreateBody = Schemas['UserCreate']
+export type Member = Schemas['DtoMember']
+export type MemberCreateBody = Schemas['DtoMemberCreate']
 
 export const tenantUserKeys = {
   all: (cid: number) => ['tenant', cid, 'users'] as const,

@@ -156,13 +156,13 @@ export function sameLngLat(a: LngLat | null, b: LngLat | null) {
 
 /** 相对原始坐标有改动、并且已经落在地图上的设备 */
 export function changedPositions(
-  originals: ReadonlyMap<number, LngLat | null>,
-  drafts: ReadonlyMap<number, LngLat | null>,
+  originals: ReadonlyMap<string, LngLat | null>,
+  drafts: ReadonlyMap<string, LngLat | null>,
 ) {
-  const moved: { id: number; longitude: number; latitude: number }[] = []
-  for (const [id, draft] of drafts) {
-    if (draft == null || sameLngLat(originals.get(id) ?? null, draft)) continue
-    moved.push({ id, longitude: draft[0], latitude: draft[1] })
+  const moved: { sn: string; longitude: number; latitude: number }[] = []
+  for (const [sn, draft] of drafts) {
+    if (draft == null || sameLngLat(originals.get(sn) ?? null, draft)) continue
+    moved.push({ sn, longitude: draft[0], latitude: draft[1] })
   }
   return moved
 }

@@ -2,8 +2,8 @@ import { Card, Empty, Progress, Statistic, Table, Tag } from 'antd'
 import type { Schemas } from '@/api/client'
 import { format, type Sample, Trend, type Window } from './Trend'
 
-type Resource = Schemas['AdminMonitoringResource']
-type Point = Schemas['AdminMonitoringResourcePoint']
+type Resource = Schemas['DtoMonitoringResource']
+type Point = Schemas['DtoMonitoringResourcePoint']
 
 export const nodeLabel = (node: string) => ({ server: 'Server', core: 'Core', gateway: 'Gateway' })[node] ?? node
 export const memoryPercent = (memory?: Resource['memory']) =>

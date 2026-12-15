@@ -68,8 +68,7 @@ export function BasicForm({
           await onSave({
             ...v,
             readInterval: v.readInterval ?? device.readInterval ?? 60,
-            // 损坏 (fault) 只能由系统设置：未改为启用 / 停用时不提交状态
-            ...(status === 'fault' ? {} : { status }),
+            status,
             ...(!isVideo && (device.sync != null || sync?.enabled)
               ? {
                   sync: {
@@ -85,21 +84,16 @@ export function BasicForm({
           })
         }}
       >
-        {device.status === 'fault' && (
+        {device.onlineState === 'fault' && (
           <Alert
             className="mb-4"
             type="error"
             showIcon
             title="设备已被系统标记为损坏"
-            description="设备上报的传感器 / 继电器路数少于登记的通道数，已断开且不能接入 (详情见告警记录)。通道数登记后不可修改：请更换为相符的设备，或删除后按实际规格重新登记；处理后把状态改为「启用」并保存，设备重连即可上线。"
+            description="设备上报的传感器 / 继电器路数少于登记的通道数，已断开且不能接入 (详情见告警记录)。通道数登记后不可修改：请更换为相符的设备，或删除后按实际规格重新登记。"
           />
         )}
-        <BasicFields
-          showFault={device.status === 'fault'}
-          isVideo={isVideo}
-          disableDeviceType
-          onDeviceTypeChange={onDeviceTypeChange}
-        />
+        <BasicFields isVideo={isVideo} disableDeviceType onDeviceTypeChange={onDeviceTypeChange} />
         <Button type="primary" htmlType="submit" loading={saving}>
           保存基本信息
         </Button>

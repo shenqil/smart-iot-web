@@ -10,7 +10,9 @@ describe('usePtzControl', () => {
   })
 
   it('初始状态为未激活、未锁定，默认速度为 1', () => {
-    const { result } = renderHook(() => usePtzControl({ companyId: 1, deviceId: 2, control: controlMock as never }))
+    const { result } = renderHook(() =>
+      usePtzControl({ companyId: 1, deviceSn: 'CAM002', control: controlMock as never }),
+    )
     expect(result.current.active).toBeNull()
     expect(result.current.locked).toBe(false)
     expect(result.current.speed).toBe(1)
@@ -18,7 +20,9 @@ describe('usePtzControl', () => {
   })
 
   it('支持修改速度', () => {
-    const { result } = renderHook(() => usePtzControl({ companyId: 1, deviceId: 2, control: controlMock as never }))
+    const { result } = renderHook(() =>
+      usePtzControl({ companyId: 1, deviceSn: 'CAM002', control: controlMock as never }),
+    )
     act(() => {
       result.current.setSpeed(2)
     })
@@ -26,25 +30,29 @@ describe('usePtzControl', () => {
   })
 
   it('start 时发送 start 指令，stop 时等待 start 并发送 stop', async () => {
-    const { result } = renderHook(() => usePtzControl({ companyId: 1, deviceId: 2, control: controlMock as never }))
+    const { result } = renderHook(() =>
+      usePtzControl({ companyId: 1, deviceSn: 'CAM002', control: controlMock as never }),
+    )
     act(() => {
       result.current.start(0)
     })
     expect(result.current.active).toBe(0)
-    expect(controlMock).toHaveBeenCalledWith(1, 2, { action: 'start', direction: 0, speed: 1 })
+    expect(controlMock).toHaveBeenCalledWith(1, 'CAM002', { action: 'start', direction: 0, speed: 1 })
 
     await act(async () => {
       await result.current.stop()
     })
     expect(result.current.active).toBeNull()
     expect(result.current.locked).toBe(true)
-    expect(controlMock).toHaveBeenLastCalledWith(1, 2, { action: 'stop', direction: 0, speed: 1 })
+    expect(controlMock).toHaveBeenLastCalledWith(1, 'CAM002', { action: 'stop', direction: 0, speed: 1 })
   })
 
   it('松开后锁定 1s，并在 500ms 和 900ms 触发两次补充 stop', async () => {
     vi.useFakeTimers()
     try {
-      const { result } = renderHook(() => usePtzControl({ companyId: 1, deviceId: 2, control: controlMock as never }))
+      const { result } = renderHook(() =>
+        usePtzControl({ companyId: 1, deviceSn: 'CAM002', control: controlMock as never }),
+      )
       act(() => {
         result.current.start(2)
       })
@@ -83,7 +91,7 @@ describe('usePtzControl', () => {
 
     const onError = vi.fn()
     const { result } = renderHook(() =>
-      usePtzControl({ companyId: 1, deviceId: 2, control: controlMock as never, onError }),
+      usePtzControl({ companyId: 1, deviceSn: 'CAM002', control: controlMock as never, onError }),
     )
 
     act(() => {

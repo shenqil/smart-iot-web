@@ -10,8 +10,8 @@ export const realtimeQuery = (companyId: number, deviceSn: string) =>
     queryKey: realtimeKey(companyId, deviceSn),
     queryFn: ({ signal }) =>
       unwrap(
-        api.GET('/api/v1/app/devices/{deviceSn}/realtime', {
-          params: { path: { deviceSn }, header: companyHeader(companyId) },
+        api.GET('/api/v1/app/devices/{sn}/realtime', {
+          params: { path: { sn: deviceSn }, header: companyHeader(companyId) },
           signal,
         }),
       ),

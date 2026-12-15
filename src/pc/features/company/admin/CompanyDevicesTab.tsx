@@ -29,13 +29,13 @@ export function CompanyDevicesTab({ companyId }: { companyId: number }) {
     qc.invalidateQueries({ queryKey: ['admin', 0, 'devices'] })
   }
 
-  const revoke = (ids: Key[], clear?: () => void) =>
+  const revoke = (sns: Key[], clear?: () => void) =>
     confirmAction({
-      title: `撤销 ${ids.length} 台设备的授权？`,
-      content: '设备将从本企业的所有园区解除挂载，企业成员不再能看到这些设备；设备配置与其他企业的授权不受影响。',
-      okText: '撤销授权',
-      onOk: () => companyApi.batchDevices(ids as number[], [companyId], 'remove'),
-      successText: (r) => `已撤销 ${(r as { affected: number }).affected} 台设备的授权`,
+      title: `解除 ${sns.length} 台设备的企业归属？`,
+      content: '设备将退回公海并从本企业所有园区解除挂载，企业成员不再能看到这些设备；设备基础配置保留。',
+      okText: '解除归属',
+      onOk: () => companyApi.removeDevices(companyId, sns.map(String)),
+      successText: (r) => `已解除 ${(r as { affected: number }).affected} 台设备的归属`,
       onDone: () => {
         clear?.()
         refresh()
@@ -48,8 +48,8 @@ export function CompanyDevicesTab({ companyId }: { companyId: number }) {
       title: '操作',
       width: 100,
       render: (_, r) => (
-        <Button type="link" size="small" danger onClick={() => revoke([r.id])}>
-          撤销授权
+        <Button type="link" size="small" danger onClick={() => revoke([r.deviceSn])}>
+          解除归属
         </Button>
       ),
     },
@@ -63,7 +63,7 @@ export function CompanyDevicesTab({ companyId }: { companyId: number }) {
         queryKey={companyKeys.devices(companyId)}
         fetcher={(q) => companyApi.devices(companyId, q)}
         columns={columns}
-        rowKey="id"
+        rowKey="deviceSn"
         keywordPlaceholder="SN / 名称 / SIM / MAC"
         defaultSort="-createdAt"
         filters={[
@@ -90,10 +90,10 @@ export function CompanyDevicesTab({ companyId }: { companyId: number }) {
       />
       <RelationModal<DeviceRow>
         open={adding}
-        title="授权设备给企业"
+        title="关联公海设备到企业"
         queryKey={companyKeys.devices(companyId)}
         fetchAvailable={(q) => companyApi.availableDevices(companyId, q)}
-        rowKey={(r) => r.id}
+        rowKey={(r) => r.deviceSn}
         keywordPlaceholder="搜索 SN / 名称"
         label={(r) => (
           <span>
@@ -112,12 +112,11 @@ export function CompanyDevicesTab({ companyId }: { companyId: number }) {
         ]}
         okText="授权"
         onConfirm={async (items) => {
-          const r = await companyApi.batchDevices(
-            items.map((i) => i.key as number),
-            [companyId],
-            'add',
+          const r = await companyApi.claimDevices(
+            companyId,
+            items.map((i) => String(i.key)),
           )
-          notify.success(`已授权 ${r.affected} 台设备 (授权后需企业管理员挂载到园区，数据使用端才可见)`)
+          notify.success(`已关联 ${r.affected} 台设备 (需企业管理员挂载到园区后，数据使用端才可见)`)
           refresh()
         }}
         onClose={() => setAdding(false)}

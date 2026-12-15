@@ -10,23 +10,25 @@ import { LinkageEditor } from '@/features/device/config/LinkageEditor'
  * 以及哪些规则在控制它的继电器。与设备配置的「告警联动」页签相同，平台管理端与企业管理端共用。
  */
 export function LinkageOverview({ cfg }: { cfg: DeviceConfigApi }) {
+  const auto = cfg.automation
   const [params, setParams] = useSearchParams()
-  const deviceId = Number(params.get('device')) || undefined
+  const deviceSn = params.get('device') || undefined
   const [keyword, setKeyword] = useState('')
   const search = useQuery({
     queryKey: [...cfg.keyPrefix, 'linkage-device-search', keyword],
-    queryFn: () => cfg.searchDevices(keyword),
+    queryFn: () => (auto ? auto.searchDevices(keyword) : Promise.resolve([])),
+    enabled: Boolean(auto),
     staleTime: 30_000,
   })
   // 从链接打开时，选择框需要显示设备名
   const current = useQuery({
-    queryKey: deviceDetailKey(cfg, deviceId ?? 0),
-    queryFn: () => cfg.detail(deviceId as number),
-    enabled: deviceId != null,
+    queryKey: deviceDetailKey(cfg, deviceSn ?? ''),
+    queryFn: () => cfg.detail(deviceSn as string),
+    enabled: Boolean(deviceSn),
   })
-  const options = (search.data ?? []).map((d) => ({ value: d.id, label: `${d.name} (${d.deviceSn})` }))
-  if (current.data && !options.some((o) => o.value === current.data.id))
-    options.unshift({ value: current.data.id, label: `${current.data.name} (${current.data.deviceSn})` })
+  const options = (search.data ?? []).map((d) => ({ value: d.deviceSn, label: `${d.name} (${d.deviceSn})` }))
+  if (current.data && !options.some((o) => o.value === current.data.deviceSn))
+    options.unshift({ value: current.data.deviceSn, label: `${current.data.name} (${current.data.deviceSn})` })
 
   return (
     <div className="layout-fill">
@@ -38,15 +40,15 @@ export function LinkageOverview({ cfg }: { cfg: DeviceConfigApi }) {
           placeholder="搜索设备 SN / 名称"
           filterOption={false}
           loading={search.isFetching}
-          value={deviceId}
+          value={deviceSn}
           onSearch={setKeyword}
-          onChange={(id?: number) => setParams(id ? { device: String(id) } : {}, { replace: true })}
+          onChange={(sn?: string) => setParams(sn ? { device: sn } : {}, { replace: true })}
           options={options}
           notFoundContent={search.isFetching ? '搜索中…' : '没有匹配的设备'}
         />
       </div>
-      {deviceId ? (
-        <LinkageEditor cfg={cfg} deviceId={deviceId} />
+      {deviceSn ? (
+        <LinkageEditor cfg={cfg} deviceSn={deviceSn} />
       ) : (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}

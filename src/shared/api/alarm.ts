@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api, companyHeader, type Schemas, unwrap } from '@/api/client'
 import { currentOperatorName } from '@/lib/operator'
 
-export type AlarmView = Schemas['AppAlarm']
+export type AlarmView = Schemas['DtoAlarm']
 
 /** 未处理告警数 (顶栏数字，后端最多数到 100，超过显示 99+)，60s 刷新；失败不打扰用户 */
 export const unprocessedAlarmCountQuery = (companyId: number) =>
@@ -49,7 +49,7 @@ export const formatCensusCount = (count: number) => formatUnprocessedCount({ cou
 /** 某个范围 (园区 / 设备，可按级别) 的未处理告警数 {count, capped}，60s 刷新 */
 export const scopedUnprocessedCountQuery = (
   companyId: number,
-  scope: { siteId?: number; deviceId?: number; level?: number },
+  scope: { siteId?: number; deviceSn?: string; level?: number },
 ) =>
   queryOptions({
     queryKey: ['app', companyId, 'alarms', 'unprocessed-count', scope],
@@ -69,7 +69,7 @@ export const formatUnprocessedCount = (c: { count: number; capped: boolean }) =>
 
 export interface AlarmQuery {
   siteId?: number
-  deviceId?: number
+  deviceSn?: string
   level?: number
   type?: AlarmView['type']
   processed?: 'true' | 'false'
