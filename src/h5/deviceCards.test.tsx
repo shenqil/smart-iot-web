@@ -22,10 +22,10 @@ const device = {
   sensors: [{ channel: 0, label: '温度', unit: '℃', resolution: 0.1, rangeMin: 0, rangeMax: 60 }],
   relays: [],
 } as unknown as AppDevice
-function setup(element: React.ReactNode) {
+function setup(element: React.ReactNode, seedRealtime = true) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   qc.setQueryData(['detail'], device)
-  qc.setQueryData(['realtime'], { online: true, sensors: [26.8] })
+  if (seedRealtime) qc.setQueryData(['realtime'], { online: true, sensors: [26.8] })
   render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>{element}</MemoryRouter>
@@ -50,8 +50,8 @@ describe('设备卡片数据状态', () => {
     expect(qc.getQueryData(['detail'])).toEqual(device)
     expect(screen.getByText('暂不可用')).toBeInTheDocument()
   })
-  it('列表状态跟随实时缓存，避免元数据离线但读数显示在线', async () => {
-    const qc = setup(
+  it.each([false, true])('设备列表项不请求或展示实时读数，实时缓存存在=%s', (seedRealtime) => {
+    setup(
       <DeviceListItem
         device={device}
         typeName="气象站"
@@ -59,63 +59,13 @@ describe('设备卡片数据状态', () => {
         favorite={false}
         onFavorite={() => {}}
       />,
+      seedRealtime,
     )
-    expect(screen.getByRole('status', { name: '在线' })).toBeInTheDocument()
-    expect(screen.getByText(/26\.8/)).toBeInTheDocument()
-    await act(async () => qc.setQueryData(['realtime'], { online: false, sensors: [26.8] }))
-    await waitFor(() => expect(screen.getByRole('status', { name: '离线' })).toBeInTheDocument())
-  })
-  it('实时请求失败时标明刷新失败，不用空白冒充无读数', async () => {
-    mock.realtime.mockRejectedValue(new Error('网络中断'))
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    render(
-      <QueryClientProvider client={qc}>
-        <MemoryRouter>
-          <DeviceListItem
-            device={device}
-            typeName="气象站"
-            to="/h5/3/devices?deviceSn=A"
-            favorite={false}
-            onFavorite={() => {}}
-          />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    )
-    expect(await screen.findByText(/刷新失败/)).toBeInTheDocument()
+    expect(screen.getByText('温室 A')).toBeInTheDocument()
+    expect(screen.getByText('气象站 · A')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: '离线' })).toBeInTheDocument()
     expect(screen.queryByText(/26\.8/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/等待上报/)).not.toBeInTheDocument()
-  })
-  it('已查询但没有上报时标明等待，视频设备不显示采集提示', async () => {
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    qc.setQueryData(['realtime'], { online: true, sensors: [] })
-    const { rerender } = render(
-      <QueryClientProvider client={qc}>
-        <MemoryRouter>
-          <DeviceListItem
-            device={device}
-            typeName="气象站"
-            to="/h5/3/devices?deviceSn=A"
-            favorite={false}
-            onFavorite={() => {}}
-          />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    )
-    expect(screen.getByText(/等待上报/)).toBeInTheDocument()
-    rerender(
-      <QueryClientProvider client={qc}>
-        <MemoryRouter>
-          <DeviceListItem
-            device={{ ...device, online: true, sensors: [] }}
-            typeName="视频监控"
-            to="/h5/3/devices?deviceSn=A"
-            favorite={false}
-            onFavorite={() => {}}
-          />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    )
-    expect(screen.getByRole('status', { name: '在线' })).toBeInTheDocument()
-    expect(screen.queryByText(/等待上报/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/温度/)).not.toBeInTheDocument()
+    expect(mock.realtime).not.toHaveBeenCalled()
   })
 })

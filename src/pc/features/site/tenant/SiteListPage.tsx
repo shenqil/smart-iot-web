@@ -137,14 +137,6 @@ export default function SiteListPage() {
               className="overflow-hidden"
               cover={<SiteCover src={r.coverImage} />}
               onClick={() => navigate(detailPath(r.id))}
-              actions={[
-                <Tooltip key="edit" title="编辑">
-                  <EditOutlined aria-label="编辑" onClick={stop(() => setEditing(r))} />
-                </Tooltip>,
-                <Tooltip key="delete" title="删除">
-                  <DeleteOutlined aria-label="删除" className="text-danger!" onClick={stop(() => remove([r.id]))} />
-                </Tooltip>,
-              ]}
             >
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
@@ -153,8 +145,31 @@ export default function SiteListPage() {
               <div className="mt-1 truncate text-fg-secondary text-xs">
                 <EnvironmentOutlined /> {joinAddress(r) || '未填写地址'}
               </div>
-              <div className="mt-1 text-fg-tertiary text-xs">
-                {r.longitude != null ? '已定位' : '未定位'} · {r.images?.length ?? 0} 张图片
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="text-fg-tertiary text-xs">
+                  {r.longitude != null ? '已定位' : '未定位'} · {r.images?.length ?? 0} 张图片
+                </span>
+                <div className="flex shrink-0 gap-1">
+                  <Tooltip title="编辑">
+                    <Button
+                      type="text"
+                      size="small"
+                      aria-label="编辑"
+                      icon={<EditOutlined />}
+                      onClick={stop(() => setEditing(r))}
+                    />
+                  </Tooltip>
+                  <Tooltip title="删除">
+                    <Button
+                      type="text"
+                      size="small"
+                      danger
+                      aria-label="删除"
+                      icon={<DeleteOutlined />}
+                      onClick={stop(() => remove([r.id]))}
+                    />
+                  </Tooltip>
+                </div>
               </div>
             </Card>
           ),

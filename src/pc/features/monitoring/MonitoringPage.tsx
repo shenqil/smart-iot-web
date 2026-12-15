@@ -90,7 +90,7 @@ export default function MonitoringPage() {
     { title: 'HTTP P95 · 5 分钟', key: 'http95', unit: 'ms' },
   ]
   return (
-    <div className="space-y-4 pb-4">
+    <div className="layout-fill gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="m-0 text-xl font-semibold">系统监控</h1>
@@ -118,6 +118,8 @@ export default function MonitoringPage() {
       {data && (
         <>
           <Tabs
+            className="layout-fill"
+            classNames={{ content: 'overflow-auto overscroll-contain' }}
             activeKey={tab}
             onChange={setTab}
             destroyOnHidden

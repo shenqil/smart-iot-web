@@ -110,33 +110,10 @@ export const DeviceListItem = memo(function DeviceListItem({
   favorite: boolean
   onFavorite: () => void
 }) {
-  const cid = useCompanyId()
-  const visible = useVisible()
-  const { ref, inView } = useInView<HTMLElement>({ rootMargin: '120px' })
-  const sensor = byChannel(device.sensors)[0]
-  const isVideo = isVideoDeviceType(typeName)
-  const track = !isVideo && !!sensor
-  const q = useQuery({
-    ...realtimeQuery(cid, device.deviceSn),
-    enabled: visible && inView && track,
-  })
-  const reading = track && sensor ? readSensor(sensor, q.data?.sensors) : null
-  const shown = reading && reading.state !== 'empty' && reading.state !== 'invalid' ? reading : null
-  const note = !track
-    ? null
-    : q.isError
-      ? '刷新失败'
-      : !q.isFetched
-        ? null
-        : !reading || reading.state === 'empty'
-          ? '等待上报'
-          : reading.state === 'invalid'
-            ? '无读数'
-            : null
   const tile = deviceTileStyle(typeName)
 
   return (
-    <article ref={ref} className="lg-list-row" style={{ gap: 10 }}>
+    <article className="lg-list-row" style={{ gap: 10 }}>
       <Link to={to} className="lg-row lg-grow" style={{ gap: 10 }}>
         <span className="lg-tile lg-tile-sm" style={{ background: tile.bg }}>
           <Icon name={tile.icon} size={18} />
@@ -145,22 +122,11 @@ export const DeviceListItem = memo(function DeviceListItem({
           <span className="lg-list-name lg-ellipsis">{device.name}</span>
           <span className="lg-list-sub lg-ellipsis">
             {typeName} · {device.deviceSn}
-            {shown ? (
-              <>
-                {' · '}
-                {shown.name}{' '}
-                <b style={{ color: 'var(--lg-green)' }}>
-                  {shown.text}
-                  {sensor?.unit}
-                </b>
-              </>
-            ) : null}
-            {note ? ` · ${note}` : null}
           </span>
         </span>
       </Link>
       <div className="lg-row" style={{ gap: 6, flex: 'none' }}>
-        <DeviceStatus online={deviceOnline(device, q.data)} onlineState={device.onlineState} />
+        <DeviceStatus online={device.online} onlineState={device.onlineState} />
         {device.status !== 'active' && <StatusTag tone="warning">停用</StatusTag>}
         <button
           type="button"
