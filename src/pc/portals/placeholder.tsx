@@ -6,6 +6,6 @@ export function placeholderRoute(path: string, crumb: string, milestone: string,
   return {
     path,
     handle: { crumb },
-    Component: () => <PagePlaceholder title={crumb} milestone={milestone} items={items} />,
+    element: <PagePlaceholder title={crumb} milestone={milestone} items={items} />,
   }
 }

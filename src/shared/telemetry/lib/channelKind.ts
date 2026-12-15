@@ -22,16 +22,7 @@ export type SensorKind =
   | 'generic'
 
 export type RelayKind =
-  | 'valve'
-  | 'sprinkler'
-  | 'light'
-  | 'fan'
-  | 'pump'
-  | 'roller'
-  | 'heater'
-  | 'door'
-  | 'alarm'
-  | 'power'
+  'valve' | 'sprinkler' | 'light' | 'fan' | 'pump' | 'roller' | 'heater' | 'door' | 'alarm' | 'power'
 
 /** 主题色：亮色背景上对比度足够，与主色 (青绿) 区分开 */
 export const SENSOR_TONE: Record<SensorKind, string> = {

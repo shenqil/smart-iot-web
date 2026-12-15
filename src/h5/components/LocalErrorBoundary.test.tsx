@@ -9,6 +9,11 @@ function Bomb({ shouldThrow }: { shouldThrow: boolean }) {
   return <div>Component Works Normal</div>
 }
 
+function DynamicBomb({ shouldFail }: { shouldFail: () => boolean }) {
+  if (shouldFail()) throw new Error('First try failed')
+  return <div>Recovered Successfully</div>
+}
+
 describe('LocalErrorBoundary', () => {
   it('renders children when no error occurs', () => {
     render(
@@ -41,14 +46,9 @@ describe('LocalErrorBoundary', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     let fail = true
 
-    function DynamicBomb() {
-      if (fail) throw new Error('First try failed')
-      return <div>Recovered Successfully</div>
-    }
-
     render(
       <LocalErrorBoundary>
-        <DynamicBomb />
+        <DynamicBomb shouldFail={() => fail} />
       </LocalErrorBoundary>,
     )
 

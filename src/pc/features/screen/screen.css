@@ -218,19 +218,9 @@
   cursor: pointer;
 }
 
-.screen-btn:hover:not(:disabled) {
-  background: rgb(34 211 238 / 0.18);
-}
-
 .screen-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.screen-btn:focus-visible,
-.screen-row:focus-visible {
-  outline: 2px solid var(--sc-accent);
-  outline-offset: 1px;
 }
 
 .screen-btn.is-active {
@@ -270,6 +260,16 @@
 
 button.screen-row {
   cursor: pointer;
+}
+
+.screen-btn:focus-visible,
+.screen-row:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 1px;
+}
+
+.screen-btn:hover:not(:disabled) {
+  background: rgb(34 211 238 / 0.18);
 }
 
 button.screen-row:hover {

@@ -60,13 +60,14 @@ body {
 
   /* 链上容器的子元素：默认保持自然高度；带 .layout-fill 的占满剩余高度 (:where 不计优先级) */
   :where(
-    .page-content,
-    .layout-fill,
-    .ant-card.layout-fill > .ant-card-body,
-    .ant-tabs.layout-fill > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content-active,
-    .ant-table-wrapper.layout-fill > .ant-spin > .ant-spin-container,
-    .ant-table-wrapper.layout-fill > .ant-spin > .ant-spin-container > .ant-table > .ant-table-container
-  ) > * {
+      .page-content,
+      .layout-fill,
+      .ant-card.layout-fill > .ant-card-body,
+      .ant-tabs.layout-fill > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content-active,
+      .ant-table-wrapper.layout-fill > .ant-spin > .ant-spin-container,
+      .ant-table-wrapper.layout-fill > .ant-spin > .ant-spin-container > .ant-table > .ant-table-container
+    )
+    > * {
     flex-shrink: 0;
   }
 
@@ -106,8 +107,8 @@ body {
     .scope-tree .star-btn[data-on="false"] {
       opacity: 0;
     }
-    .scope-tree .ant-tree-treenode:hover .star-btn,
-    .scope-tree .star-btn:focus-visible {
+    .scope-tree .star-btn:focus-visible,
+    .scope-tree .ant-tree-treenode:hover .star-btn {
       opacity: 1;
     }
   }

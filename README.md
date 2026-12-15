@@ -26,11 +26,11 @@ cd web && pnpm gen:api     # 生成 src/api/schema.d.ts
 
 ## 常用命令
 
-| 命令 | 说明 |
-| :--- | :--- |
-| `pnpm check` | Biome + 类型检查 + 单测 (提交前) |
-| `pnpm build` | 生产构建，产物在 `dist/` |
-| `pnpm format` | 自动格式化与整理 import |
+| 命令          | 说明                             |
+| :------------ | :------------------------------- |
+| `pnpm check`  | Biome + 类型检查 + 单测 (提交前) |
+| `pnpm build`  | 生产构建，产物在 `dist/`         |
+| `pnpm format` | 自动格式化与整理 import          |
 
 ## 目录
 

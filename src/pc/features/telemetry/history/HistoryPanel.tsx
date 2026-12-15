@@ -41,10 +41,7 @@ function presetRange(p: Exclude<Preset, 'custom'>): [number, number] {
 }
 
 type Status =
-  | { kind: 'loading' }
-  | { kind: 'ready'; count: number }
-  | { kind: 'error'; message: string }
-  | { kind: 'canceled' }
+  { kind: 'loading' } | { kind: 'ready'; count: number } | { kind: 'error'; message: string } | { kind: 'canceled' }
 
 type Series = Map<number, [number, number][]>
 
