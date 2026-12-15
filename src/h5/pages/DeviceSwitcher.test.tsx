@@ -30,7 +30,7 @@ function renderSwitcher(siteId?: number) {
       <MemoryRouter>{children}</MemoryRouter>
     </QueryClientProvider>
   )
-  return render(<DeviceSwitcher open close={() => {}} currentId={1} siteId={siteId} />, { wrapper })
+  return render(<DeviceSwitcher open close={() => {}} currentSn="E001" siteId={siteId} />, { wrapper })
 }
 
 describe('切换设备', () => {

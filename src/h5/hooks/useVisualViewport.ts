@@ -102,6 +102,7 @@ export function useVisualViewport() {
       if (keyboard !== lastKeyboard) {
         lastKeyboard = keyboard
         root.style.setProperty('--keyboard-inset', keyboard)
+        root.classList.toggle('h5-keyboard-open', next.keyboard > 0)
       }
       if (height !== lastHeight) {
         lastHeight = height

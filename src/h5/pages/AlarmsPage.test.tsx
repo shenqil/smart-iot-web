@@ -1,8 +1,6 @@
 import { type AlarmView, fetchAlarmPage } from '@shared/api/alarm'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { ConfigProvider } from 'antd-mobile'
-import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AlarmsPage from './AlarmsPage'
@@ -28,7 +26,6 @@ vi.mock('@shared/api/alarm', async (importOriginal) => {
 
 const alarm = (id: number, processed: boolean, description: string): AlarmView => ({
   id,
-  deviceId: 8,
   deviceName: '东区泵站',
   deviceSn: `SN-${id}`,
   type: 'threshold',
@@ -70,15 +67,13 @@ function setup(initialUrl = '/h5/3/alarms') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } })
   render(
     <QueryClientProvider client={client}>
-      <ConfigProvider locale={zhCN}>
-        <MemoryRouter initialEntries={[initialUrl]}>
-          <LocationProbe />
-          <Routes>
-            <Route path="/h5/:companyId/alarms" element={<AlarmsPage />} />
-            <Route path="/h5/:companyId/alarms/:alarmId" element={<AlarmsPage />} />
-          </Routes>
-        </MemoryRouter>
-      </ConfigProvider>
+      <MemoryRouter initialEntries={[initialUrl]}>
+        <LocationProbe />
+        <Routes>
+          <Route path="/h5/:companyId/alarms" element={<AlarmsPage />} />
+          <Route path="/h5/:companyId/alarms/:alarmId" element={<AlarmsPage />} />
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -96,25 +91,20 @@ describe('告警页 Tab 切换', () => {
     expect(await screen.findByText('温度过高')).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms')
 
-    fireEvent.click(screen.getByText('已处理'))
+    fireEvent.click(screen.getByRole('tab', { name: '已处理' }))
     expect(await screen.findByText('压力已恢复')).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms')
 
-    fireEvent.click(screen.getByText('全部'))
+    fireEvent.click(screen.getByRole('tab', { name: '全部' }))
     expect(await screen.findByText('全部告警记录')).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms')
 
-    fireEvent.click(screen.getByText('未处理'))
+    fireEvent.click(screen.getByRole('tab', { name: '未处理' }))
     expect(await screen.findByText('温度过高')).toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms')
 
     await waitFor(() => {
-      expect(vi.mocked(fetchAlarmPage).mock.calls.map(([, q]) => q.processed)).toEqual([
-        'false',
-        'true',
-        undefined,
-        'false',
-      ])
+      expect(vi.mocked(fetchAlarmPage).mock.calls.map(([, q]) => q.processed)).toEqual(['false', 'true', undefined])
     })
   })
 
@@ -124,20 +114,20 @@ describe('告警页 Tab 切换', () => {
       return { records: [alarm(11, false, '未处理设备告警')], hasMore: false }
     })
 
-    setup('/h5/3/alarms?deviceId=8&processed=false')
+    setup('/h5/3/alarms?deviceSn=SN-8&processed=false')
 
     expect(await screen.findByText('未处理设备告警')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByText('已处理'))
+    fireEvent.click(screen.getByRole('tab', { name: '已处理' }))
     expect(await screen.findByText('已处理设备告警')).toBeInTheDocument()
-    expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms?deviceId=8&processed=false')
+    expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/alarms?deviceSn=SN-8&processed=false')
 
     fireEvent.click(screen.getByRole('button', { name: '筛选告警' }))
     fireEvent.click(screen.getByRole('button', { name: '紧急' }))
 
     await waitFor(() => {
       const lastQuery = vi.mocked(fetchAlarmPage).mock.calls.at(-1)?.[1]
-      expect(lastQuery).toMatchObject({ deviceId: 8, level: 1, processed: 'true' })
+      expect(lastQuery).toMatchObject({ deviceSn: 'SN-8', level: 1, processed: 'true' })
     })
   })
 

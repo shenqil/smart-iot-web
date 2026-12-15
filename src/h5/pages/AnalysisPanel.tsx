@@ -6,7 +6,6 @@ import { channelColor } from '@shared/telemetry/lib/channelColor'
 import { dailySeries, hourlySeries } from '@shared/telemetry/lib/comparison'
 import { byChannel, channelName } from '@shared/telemetry/lib/realtime'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Checkbox } from 'antd-mobile'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { errorText } from '@/api/errors'
@@ -121,8 +120,11 @@ export default function AnalysisPanel({
   useEffect(() => {
     if (!onFilter) return
     onFilter(
-      <button type="button" className="h5-icon-button" aria-label="分析条件" onClick={() => openSheetRef.current()}>
-        <Icon name="filter" size={19} />
+      <button type="button" className="lg-glass lg-press" aria-label="分析条件" onClick={() => openSheetRef.current()}>
+        <span style={{ color: 'var(--lg-green)' }}>
+          <Icon name="filter" size={20} />
+        </span>
+        <span>条件</span>
       </button>,
     )
     return () => onFilter(null)
@@ -130,9 +132,16 @@ export default function AnalysisPanel({
   return (
     <>
       {onFilter ? null : (
-        <Button fill="none" aria-label="分析条件" onClick={openSheet}>
-          <Icon name="filter" />
-        </Button>
+        <button
+          type="button"
+          className="lg-btn lg-btn-ghost lg-btn-sm"
+          style={{ marginBottom: 12 }}
+          aria-label="分析条件"
+          onClick={openSheet}
+        >
+          <Icon name="filter" size={16} />
+          分析条件
+        </button>
       )}
       {mode === 'history' ? (
         <History device={device} channels={valid} start={rangeStart} end={rangeEnd} bindRefresh={bindRefresh} />
@@ -144,9 +153,9 @@ export default function AnalysisPanel({
         visible={open}
         close={() => setOpen(false)}
         footer={
-          <Button block color="primary" onClick={apply}>
+          <button type="button" className="lg-btn lg-btn-primary" onClick={apply}>
             应用条件
-          </Button>
+          </button>
         }
       >
         {mode === 'history' ? (
@@ -168,25 +177,31 @@ export default function AnalysisPanel({
             />
             {historyPreset === 'custom' && (
               <>
-                <label className="h5-field">
-                  开始时间
-                  <input
-                    type="datetime-local"
-                    value={start}
-                    min={earliestDate().format('YYYY-MM-DDTHH:mm')}
-                    max={bizNow().format('YYYY-MM-DDTHH:mm')}
-                    onChange={(e) => setStart(e.target.value)}
-                  />
-                </label>
-                <label className="h5-field">
-                  结束时间
-                  <input
-                    type="datetime-local"
-                    value={end}
-                    max={bizNow().format('YYYY-MM-DDTHH:mm')}
-                    onChange={(e) => setEnd(e.target.value)}
-                  />
-                </label>
+                <div className="lg-field">
+                  <label htmlFor="lg-ana-start">开始时间</label>
+                  <div className="lg-input-wrap">
+                    <input
+                      id="lg-ana-start"
+                      type="datetime-local"
+                      value={start}
+                      min={earliestDate().format('YYYY-MM-DDTHH:mm')}
+                      max={bizNow().format('YYYY-MM-DDTHH:mm')}
+                      onChange={(e) => setStart(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="lg-field">
+                  <label htmlFor="lg-ana-end">结束时间</label>
+                  <div className="lg-input-wrap">
+                    <input
+                      id="lg-ana-end"
+                      type="datetime-local"
+                      value={end}
+                      max={bizNow().format('YYYY-MM-DDTHH:mm')}
+                      onChange={(e) => setEnd(e.target.value)}
+                    />
+                  </div>
+                </div>
               </>
             )}
           </>
@@ -202,33 +217,46 @@ export default function AnalysisPanel({
               onChange={(v) => setDraftPeriod(v === 'month' ? 'month' : 'day')}
             />
             {draftPeriod === 'day' ? (
-              <label className="h5-field">
-                日期
-                <input
-                  type="date"
-                  value={draftDate}
-                  max={bizNow().format('YYYY-MM-DD')}
-                  onChange={(e) => {
-                    if (e.target.value && e.target.value <= bizNow().format('YYYY-MM-DD')) setDraftDate(e.target.value)
-                  }}
-                />
-              </label>
+              <div className="lg-field">
+                <label htmlFor="lg-ana-date">日期</label>
+                <div className="lg-input-wrap">
+                  <input
+                    id="lg-ana-date"
+                    type="date"
+                    value={draftDate}
+                    max={bizNow().format('YYYY-MM-DD')}
+                    onChange={(e) => {
+                      if (e.target.value && e.target.value <= bizNow().format('YYYY-MM-DD'))
+                        setDraftDate(e.target.value)
+                    }}
+                  />
+                </div>
+              </div>
             ) : (
-              <label className="h5-field">
-                月份
-                <input
-                  type="month"
-                  value={draftMonth}
-                  max={bizNow().format('YYYY-MM')}
-                  onChange={(e) => {
-                    if (e.target.value && e.target.value <= bizNow().format('YYYY-MM')) setDraftMonth(e.target.value)
-                  }}
-                />
-              </label>
+              <div className="lg-field">
+                <label htmlFor="lg-ana-month">月份</label>
+                <div className="lg-input-wrap">
+                  <input
+                    id="lg-ana-month"
+                    type="month"
+                    value={draftMonth}
+                    max={bizNow().format('YYYY-MM')}
+                    onChange={(e) => {
+                      if (e.target.value && e.target.value <= bizNow().format('YYYY-MM')) setDraftMonth(e.target.value)
+                    }}
+                  />
+                </div>
+              </div>
             )}
-            <Checkbox checked={draftOverlay} onChange={(v) => setDraftOverlay(v)}>
-              叠加{draftPeriod === 'day' ? '前一天' : '上月'}
-            </Checkbox>
+            <label className="lg-row" style={{ gap: 8, marginBottom: 14, fontSize: 14, fontWeight: 650 }}>
+              <input
+                type="checkbox"
+                checked={draftOverlay}
+                onChange={(e) => setDraftOverlay(e.target.checked)}
+                style={{ width: 18, height: 18, accentColor: 'var(--lg-green)' }}
+              />
+              <span>叠加{draftPeriod === 'day' ? '前一天' : '上月'}</span>
+            </label>
           </>
         )}
         <FilterOptions
@@ -403,9 +431,9 @@ function HistorySensorCard({
       title={`${channelName(sensor)} · 通道 ${sensor.channel}${sensor.unit ? `（${sensor.unit}）` : ''}`}
       extra={
         zoom ? (
-          <Button size="mini" fill="none" onClick={() => setZoom(null)}>
+          <button type="button" className="lg-sec-link" onClick={() => setZoom(null)}>
             重置范围
-          </Button>
+          </button>
         ) : undefined
       }
     >
@@ -518,7 +546,7 @@ function HistoryChart({
   return (
     <div
       ref={ref}
-      className="h5-chart is-single"
+      style={{ width: '100%', height: 220 }}
       role="img"
       aria-label={`${channelName(sensor)}历史曲线，单位${unit || '无'}，可缩放与点击读数`}
     />
@@ -675,5 +703,12 @@ function CompareChart({
     [categories, current, previous, labels, unit],
   )
   const { ref } = useECharts(option)
-  return <div ref={ref} className="h5-chart" role="img" aria-label={`当前周期和上一周期对比，单位${unit}`} />
+  return (
+    <div
+      ref={ref}
+      style={{ width: '100%', height: 220 }}
+      role="img"
+      aria-label={`当前周期和上一周期对比，单位${unit}`}
+    />
+  )
 }

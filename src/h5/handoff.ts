@@ -21,7 +21,7 @@ const destinations = [
 
 type HandoffDestination = (typeof destinations)[number]
 
-const FORWARDED_PARAMS = ['deviceId', 'mode', 'tab', 'status', 'severity'] as const
+const FORWARDED_PARAMS = ['deviceSn', 'mode', 'tab', 'status', 'severity'] as const
 
 function parsePositiveId(value: string | null): number | null {
   if (!value || !/^\d+$/.test(value)) return null
@@ -89,8 +89,8 @@ export async function h5HandoffLoader({ request }: LoaderFunctionArgs) {
   }
 
   const [me, companies] = (await Promise.all([meResponse.json(), companiesResponse.json()])) as [
-    Schemas['Profile'],
-    Schemas['MyCompany'][] | null,
+    Schemas['DtoProfile'],
+    Schemas['DtoMyCompany'][] | null,
   ]
   const companyList = companies ?? []
 

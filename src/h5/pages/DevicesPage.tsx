@@ -2,59 +2,59 @@ import type { AppDevice } from '@shared/api/device'
 import { useDeviceTypes } from '@shared/api/dict'
 import { appSitesQuery } from '@shared/api/site'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Button } from 'antd-mobile'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { listDevices } from '../api'
 import { DeviceBookmarkCard, DeviceListItem } from '../deviceCards'
-import { deviceFilterLabels, positiveId, readDeviceFilters } from '../filters'
+import { deviceFilterLabels, readDeviceFilters } from '../filters'
 import { preferenceKey, useMobilePreferences } from '../preferences'
 import { Empty, FilterOptions, Icon, MobileListView, Page, SearchFilterBar, Sheet } from '../ui'
 import DevicePage from './DevicePage'
 
 export default function DevicesPage() {
   const [params] = useSearchParams()
-  const id = positiveId(params.get('deviceId'))
+  const sn = params.get('deviceSn')?.trim() || null
   return (
     <>
-      <div className={id ? 'h5-page-slot is-hidden' : 'h5-page-slot'}>
+      <div style={{ display: sn ? 'none' : 'contents' }}>
         <DeviceList />
       </div>
-      {id && <DevicePage key={id} id={id} />}
+      {sn && <DevicePage key={sn} deviceSn={sn} />}
     </>
   )
 }
 
 function DeviceList() {
-  const cid = useCompanyId(),
-    me = useMe(),
-    location = useLocation(),
-    isTabActive = location.pathname.endsWith('/devices') && !new URLSearchParams(location.search).has('deviceId'),
-    [params, setParams] = useSearchParams(),
-    currentFilters = readDeviceFilters(params)
+  const cid = useCompanyId()
+  const me = useMe()
+  const location = useLocation()
+  const [params, setParams] = useSearchParams()
+  const isTabActive = location.pathname.endsWith('/devices') && !params.has('deviceSn')
+  const currentFilters = readDeviceFilters(params)
 
   const filtersRef = useRef(currentFilters)
-  if (isTabActive) {
-    filtersRef.current = currentFilters
-  }
-  const filters = isTabActive ? currentFilters : filtersRef.current,
-    mode = params.get('mode'),
-    goal = params.get('goal')
-  const [search, setSearch] = useState(params.get('keyword') ?? ''),
-    [open, setOpen] = useState(false),
-    [siteSwitchSeq, setSiteSwitchSeq] = useState(0)
-  const types = useDeviceTypes(),
-    sites = useQuery(appSitesQuery(cid)),
-    entry = useMobilePreferences((s) => s.entries[preferenceKey(me.id, cid)])
-  const [shown, setShown] = useState(20),
-    bookmarks = (mode === 'favorites' ? entry?.favorites : entry?.recent) ?? [],
-    isBookmarks = ['favorites', 'recent'].includes(mode ?? '')
-  const sitesRef = useRef<HTMLDivElement>(null)
+  if (isTabActive) filtersRef.current = currentFilters
+  const filters = isTabActive ? currentFilters : filtersRef.current
+  const mode = params.get('mode')
+  const goal = params.get('goal')
+
+  const [search, setSearch] = useState(params.get('keyword') ?? '')
+  const [open, setOpen] = useState(false)
+  const [siteSwitchSeq, setSiteSwitchSeq] = useState(0)
+  const [shown, setShown] = useState(20)
+
+  const types = useDeviceTypes()
+  const sites = useQuery(appSitesQuery(cid))
+  const entry = useMobilePreferences((s) => s.entries[preferenceKey(me.id, cid)])
+  const bookmarks = (mode === 'favorites' ? entry?.favorites : entry?.recent) ?? []
+  const isBookmarks = ['favorites', 'recent'].includes(mode ?? '')
+
   const siteList = sites.data ?? []
   const hasSites = siteList.length > 0
   const currentSite = siteList.find((s) => s.id === filters.siteId)
   const orphanedSiteFilter = sites.isSuccess && !hasSites && filters.siteId != null
+
   const query = useInfiniteQuery({
     queryKey: ['app', cid, 'devices', 'mobile-list', filters],
     initialPageParam: 1,
@@ -62,22 +62,13 @@ function DeviceList() {
     getNextPageParam: (last) => (last.page * last.pageSize < last.totalCount ? last.page + 1 : undefined),
     enabled: !isBookmarks && isTabActive,
   })
+
   const keyword = params.get('keyword') ?? ''
   useEffect(() => {
     if (!isTabActive) return
     setSearch(keyword)
   }, [keyword, isTabActive])
-  useEffect(() => {
-    if (!isTabActive || isBookmarks || !sites.isSuccess) return
-    const sidebar = sitesRef.current
-    const siteKey = filters.siteId == null ? 'all' : String(filters.siteId)
-    const item = sidebar?.querySelector<HTMLButtonElement>(`[data-site-key="${siteKey}"]`)
-    if (!item || !sidebar) return
-    const itemBounds = item.getBoundingClientRect()
-    const sidebarBounds = sidebar.getBoundingClientRect()
-    sidebar.scrollTop +=
-      Math.min(0, itemBounds.top - sidebarBounds.top) + Math.max(0, itemBounds.bottom - sidebarBounds.bottom)
-  }, [isTabActive, isBookmarks, sites.isSuccess, filters.siteId])
+
   useEffect(() => {
     if (!isTabActive || search === keyword) return
     const timer = setTimeout(() => {
@@ -90,9 +81,10 @@ function DeviceList() {
         },
         { replace: true },
       )
-    }, 400)
+    }, 360)
     return () => clearTimeout(timer)
   }, [search, keyword, setParams, isTabActive])
+
   const setFilter = (key: string, value: string) =>
     setParams((old) => {
       const p = new URLSearchParams(old)
@@ -100,6 +92,7 @@ function DeviceList() {
       else p.delete(key)
       return p
     })
+
   const selectSite = (nextSiteId: number | undefined) => {
     if (nextSiteId === filters.siteId) return
     setParams(
@@ -113,127 +106,140 @@ function DeviceList() {
     )
     setSiteSwitchSeq((n) => n + 1)
   }
+
   const clearFilters = () =>
     setParams((old) => {
       const next = new URLSearchParams()
-      const keyword = old.get('keyword')
-      const siteId = old.get('siteId')
-      if (keyword) next.set('keyword', keyword)
-      if (siteId && !orphanedSiteFilter) next.set('siteId', siteId)
+      const kw = old.get('keyword')
+      const sid = old.get('siteId')
+      if (kw) next.set('keyword', kw)
+      if (sid && !orphanedSiteFilter) next.set('siteId', sid)
       if (goal) next.set('goal', goal)
       return next
     })
+
   const devices = useMemo(
-    () => [...new Map((query.data?.pages.flatMap((p) => p.records ?? []) ?? []).map((d) => [d.id, d])).values()],
+    () => [...new Map((query.data?.pages.flatMap((p) => p.records ?? []) ?? []).map((d) => [d.deviceSn, d])).values()],
     [query.data?.pages],
   )
   const totalCount = query.data?.pages[0]?.totalCount
-  const favoriteIds = useMemo(() => new Set((entry?.favorites ?? []).map((f) => f.id)), [entry?.favorites])
+  const onlineCount = devices.filter((d) => d.online).length
+  const favoriteSns = useMemo(() => new Set((entry?.favorites ?? []).map((f) => f.deviceSn)), [entry?.favorites])
+
   const toggleFavorite = useCallback(
     (d: AppDevice) => {
-      useMobilePreferences.getState().toggle(me.id, cid, { id: d.id, name: d.name, siteId: filters.siteId })
+      useMobilePreferences.getState().toggle(me.id, cid, { deviceSn: d.deviceSn, name: d.name, siteId: filters.siteId })
     },
     [me.id, cid, filters.siteId],
   )
 
-  const base = `/h5/${cid}`,
-    bookmarksFiltered = bookmarks.filter((d) => d.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())),
-    modalFilterLabels = deviceFilterLabels(
-      { ...filters, siteId: undefined },
-      { type: filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : undefined },
-    ),
-    summaryFilterLabels = orphanedSiteFilter
-      ? deviceFilterLabels(filters, { type: filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : undefined })
-      : modalFilterLabels
+  const base = `/h5/${cid}`
+  const bookmarksFiltered = bookmarks.filter(
+    (d) =>
+      d.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()) ||
+      d.deviceSn.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  )
+  const modalFilterLabels = deviceFilterLabels(
+    { ...filters, siteId: undefined },
+    { type: filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : undefined },
+  )
+  const summaryFilterLabels = orphanedSiteFilter
+    ? deviceFilterLabels(filters, { type: filters.deviceTypeId ? types.nameOf(filters.deviceTypeId) : undefined })
+    : modalFilterLabels
+
   return (
     <Page
-      className={!isBookmarks ? 'h5-page-split' : undefined}
-      scrollResetToken={siteSwitchSeq}
-      title={
-        mode === 'favorites'
-          ? '我的关注'
-          : mode === 'recent'
-            ? '最近访问'
-            : filters.siteId
-              ? (currentSite?.name ?? '园区设备')
-              : '全部设备'
-      }
+      header={isBookmarks}
       back={isBookmarks}
-      tools={
-        <div className="h5-chrome-tools">
-          <SearchFilterBar
-            value={search}
-            onChange={setSearch}
-            placeholder={
-              isBookmarks
-                ? '搜索已保存的设备名称'
-                : currentSite
-                  ? `搜索「${currentSite.name}」设备`
-                  : '搜索名称、设备 SN'
-            }
-            onFilter={!isBookmarks ? () => setOpen(true) : undefined}
-            filterLabel="筛选设备"
-            filterActive={modalFilterLabels.length > 0}
-          />
-        </div>
-      }
+      scrollResetToken={siteSwitchSeq}
+      title={mode === 'favorites' ? '我的关注' : mode === 'recent' ? '最近访问' : '设备'}
     >
+      {!isBookmarks && (
+        <>
+          <h1 className="lg-page-title">设备</h1>
+          <p className="lg-page-sub">
+            {typeof totalCount === 'number'
+              ? `共 ${totalCount} 台 · 当前已载入在线 ${onlineCount} 台`
+              : '按园区与类型浏览全部设备'}
+          </p>
+        </>
+      )}
+
+      <SearchFilterBar
+        value={search}
+        onChange={setSearch}
+        placeholder={
+          isBookmarks
+            ? '搜索已保存的设备名称或 SN'
+            : currentSite
+              ? `搜索「${currentSite.name}」设备`
+              : '搜索设备名称、SN'
+        }
+        onFilter={!isBookmarks ? () => setOpen(true) : undefined}
+        filterLabel="筛选设备"
+        filterActive={modalFilterLabels.length > 0}
+      />
+
       {isBookmarks ? (
         <>
-          <p className="h5-muted">
+          <p className="lg-hint lg-hint-light">
             {mode === 'favorites' ? '本账号在当前企业的关注设备' : '本账号在当前企业最近访问的设备'}
           </p>
           {bookmarksFiltered.length ? (
-            <div className="h5-grid-two">
+            <div className="lg-metric-grid">
               {bookmarksFiltered.slice(0, shown).map((d) => (
-                <div key={d.id}>
+                <div key={d.deviceSn}>
                   <DeviceBookmarkCard bookmark={d} />
                   {mode === 'favorites' && (
-                    <Button
-                      size="mini"
-                      fill="none"
+                    <button
+                      type="button"
+                      className="lg-sec-link"
+                      style={{ color: '#fff', fontSize: 12, marginTop: 4 }}
                       onClick={() => useMobilePreferences.getState().toggle(me.id, cid, d)}
                     >
                       移除关注
-                    </Button>
+                    </button>
                   )}
                 </div>
               ))}
             </div>
           ) : (
-            <Empty title="暂无设备">
-              <Link to={`${base}/devices`}>去查看设备</Link>
-            </Empty>
+            <div className="lg-card">
+              <Empty title="暂无设备" icon={mode === 'favorites' ? 'heart' : 'history'}>
+                <Link className="lg-sec-link" to={`${base}/devices`}>
+                  去查看设备
+                  <Icon name="chevR" size={15} />
+                </Link>
+              </Empty>
+            </div>
           )}
           {shown < bookmarksFiltered.length && (
-            <Button block onClick={() => setShown((v) => v + 20)}>
+            <button type="button" className="lg-btn lg-btn-ghost" onClick={() => setShown((v) => v + 20)}>
               加载更多
-            </Button>
+            </button>
           )}
         </>
       ) : (
-        <div className="h5-devices-split">
+        <div className="lg-device-layout">
           {(hasSites || sites.isError) && (
-            <div ref={sitesRef} className="h5-devices-sites" role="tablist" aria-label="园区">
+            <div className="lg-rail lg-glass" role="tablist" aria-label="园区">
               <button
-                data-site-key="all"
                 type="button"
                 role="tab"
                 aria-selected={filters.siteId == null}
-                className={`h5-switch-site${filters.siteId == null ? ' is-current' : ''}`}
+                className={filters.siteId == null ? 'active' : undefined}
                 onClick={() => selectSite(undefined)}
               >
-                <span>全部</span>
+                全部
               </button>
               {sites.isError ? (
                 <button
                   type="button"
-                  className="h5-devices-sites-retry"
                   onClick={() => {
                     void sites.refetch()
                   }}
                 >
-                  园区加载失败，点此重试
+                  重试
                 </button>
               ) : (
                 siteList.map((item) => {
@@ -241,77 +247,102 @@ function DeviceList() {
                   return (
                     <button
                       key={item.id}
-                      data-site-key={String(item.id)}
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      className={`h5-switch-site${active ? ' is-current' : ''}`}
+                      className={active ? 'active' : undefined}
                       onClick={() => selectSite(item.id)}
                     >
-                      <span>{item.name}</span>
+                      {item.name}
                     </button>
                   )
                 })
               )}
             </div>
           )}
-          <div className="h5-devices-pane">
-            <div className="h5-devices-pane-head">
-              <div className="h5-switch-summary">
-                <span>{currentSite ? currentSite.name : filters.siteId ? '当前园区' : '全部园区'}</span>
-                {typeof totalCount === 'number' && !query.isPending && <span>共 {totalCount} 台</span>}
+
+          <div className="lg-device-col">
+            <div className="lg-row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+              <div className="lg-count-line" style={{ margin: 0 }}>
+                {currentSite ? currentSite.name : '全部园区'}
+                {typeof totalCount === 'number' && !query.isPending ? ` · ${totalCount} 台` : ''}
               </div>
               {summaryFilterLabels.length > 0 && (
-                <div className="h5-filter-summary">
-                  {summaryFilterLabels.map((label) => (
-                    <span key={label}>{label}</span>
-                  ))}
-                  <button type="button" className="h5-icon-button" aria-label="清除筛选" onClick={clearFilters}>
-                    <Icon name="close" size={16} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  aria-label="清除筛选"
+                  className="lg-chip active"
+                  style={{ minHeight: 28, padding: '3px 10px', fontSize: 11.5 }}
+                  onClick={clearFilters}
+                >
+                  {summaryFilterLabels.join(' · ')}
+                  <Icon name="close" size={12} />
+                </button>
               )}
             </div>
-            <div className="h5-devices-list">
-              <MobileListView
-                items={devices}
-                renderItem={(d) => (
-                  <DeviceListItem
-                    device={d}
-                    typeName={types.nameOf(d.deviceTypeId)}
-                    to={`${base}/devices?deviceId=${d.id}${filters.siteId ? `&siteId=${filters.siteId}` : ''}${goal === 'history' && d.sensors.length ? '&tab=history' : ''}`}
-                    favorite={favoriteIds.has(d.id)}
-                    onFavorite={() => toggleFavorite(d)}
-                  />
-                )}
-                keyExtractor={(d) => d.id}
-                isPending={query.isPending}
-                isError={query.isError}
-                error={query.error}
-                onRetry={() => {
-                  void query.refetch()
-                }}
-                hasMore={!!query.hasNextPage}
-                loadMore={async () => {
-                  await query.fetchNextPage()
-                }}
-                emptyTitle={
-                  filters.keyword ? '没有匹配的设备' : currentSite ? '当前园区暂无设备' : '当前条件下暂无设备'
-                }
-              />
-            </div>
+
+            <MobileListView
+              items={devices}
+              renderItem={(d) => (
+                <DeviceListItem
+                  device={d}
+                  typeName={types.nameOf(d.deviceTypeId)}
+                  to={`${base}/devices?deviceSn=${encodeURIComponent(d.deviceSn)}${filters.siteId ? `&siteId=${filters.siteId}` : ''}${goal === 'history' && d.sensors.length ? '&tab=history' : ''}`}
+                  favorite={favoriteSns.has(d.deviceSn)}
+                  onFavorite={() => toggleFavorite(d)}
+                />
+              )}
+              keyExtractor={(d) => d.deviceSn}
+              isPending={query.isPending}
+              isError={query.isError}
+              error={query.error}
+              onRetry={() => {
+                void query.refetch()
+              }}
+              onRefresh={async () => {
+                await query.refetch()
+              }}
+              hasMore={!!query.hasNextPage}
+              loadMore={async () => {
+                await query.fetchNextPage()
+              }}
+              emptyTitle={filters.keyword ? '没有匹配的设备' : currentSite ? '当前园区暂无设备' : '当前条件下暂无设备'}
+            />
           </div>
         </div>
       )}
-      <Sheet title="筛选" visible={open} close={() => setOpen(false)}>
+
+      <Sheet
+        title="筛选设备"
+        visible={open}
+        close={() => setOpen(false)}
+        footer={
+          <>
+            <button
+              type="button"
+              className="lg-btn lg-btn-ghost"
+              style={{ flex: '0 0 108px' }}
+              onClick={() => {
+                clearFilters()
+                setOpen(false)
+              }}
+            >
+              重置
+            </button>
+            <button type="button" className="lg-btn lg-btn-primary" onClick={() => setOpen(false)}>
+              确定
+            </button>
+          </>
+        }
+      >
         <FilterOptions
-          label="类型"
+          label="设备类型"
           value={filters.deviceTypeId ? String(filters.deviceTypeId) : ''}
           options={[{ label: '全部', value: '' }, ...types.list.map((t) => ({ label: t.name, value: String(t.id) }))]}
           onChange={(v) => setFilter('deviceTypeId', v)}
         />
         <FilterOptions
-          label="告警"
+          label="告警状态"
           value={filters.hasAlarm ? 'true' : ''}
           options={[
             { label: '全部', value: '' },

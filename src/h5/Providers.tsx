@@ -1,64 +1,36 @@
-import { ConfigProvider, Dialog, Toast } from 'antd-mobile'
-import zhCN from 'antd-mobile/es/locales/zh-CN'
 import { type ReactNode, useEffect } from 'react'
 import { bindNotify, type NoticeDialog } from '@/shared/notify'
+import { FeedbackHost, mobileDialog, mobileToast } from './components/feedback'
+import { GlassBackground } from './components/GlassBackground'
 import { useVisualViewport } from './hooks/useVisualViewport'
 import './styles/index.css'
-import './react19-mobile'
 
 function FeedbackBridge() {
   useEffect(() => {
-    const getContainer = () => document.querySelector('.mobile-root') as HTMLElement
-    const dialog = (options: NoticeDialog, confirm: boolean) => {
-      Dialog.show({
-        getContainer,
+    const dialog = (options: NoticeDialog, confirmOnly: boolean) => {
+      void mobileDialog.confirm({
         title: options.title,
         content: options.content,
-        closeOnAction: true,
-        actions: [
-          ...(confirm
-            ? [
-                {
-                  key: 'cancel',
-                  text: options.cancelText ?? '取消',
-                  onClick: async () => {
-                    await options.onCancel?.()
-                  },
-                },
-              ]
-            : []),
-          {
-            key: 'ok',
-            text: options.okText ?? '确定',
-            bold: true,
-            danger: options.okButtonProps?.danger,
-            onClick: async () => {
-              await options.onOk?.()
-            },
-          },
-        ],
+        confirmText: options.okText ?? '确定',
+        cancelText: options.cancelText ?? '取消',
+        danger: options.okButtonProps?.danger,
+        confirmOnly,
+        onConfirm: options.onOk,
+        onCancel: options.onCancel,
         afterClose: options.afterClose,
       })
     }
     const unbind = bindNotify({
-      success: (content) => {
-        Toast.show({ getContainer, content, icon: 'success' })
-      },
-      info: (content) => {
-        Toast.show({ getContainer, content })
-      },
-      warning: (content) => {
-        Toast.show({ getContainer, content })
-      },
-      error: (content) => {
-        Toast.show({ getContainer, content, icon: 'fail' })
-      },
-      modal: { confirm: (options) => dialog(options, true), warning: (options) => dialog(options, false) },
+      success: (content) => mobileToast.show({ content }),
+      info: (content) => mobileToast.show({ content }),
+      warning: (content) => mobileToast.show({ content }),
+      error: (content) => mobileToast.show({ content, duration: 2800 }),
+      modal: { confirm: (options) => dialog(options, false), warning: (options) => dialog(options, true) },
     })
     return () => {
       unbind()
-      Dialog.clear()
-      Toast.clear()
+      mobileDialog.clear()
+      mobileToast.clear()
     }
   }, [])
   return null
@@ -67,11 +39,11 @@ function FeedbackBridge() {
 export default function MobileProviders({ children }: { children: ReactNode }) {
   useVisualViewport()
   return (
-    <ConfigProvider locale={zhCN}>
-      <div className="mobile-root">
-        <FeedbackBridge />
-        {children}
-      </div>
-    </ConfigProvider>
+    <div className="mobile-root">
+      <GlassBackground />
+      <FeedbackBridge />
+      <FeedbackHost />
+      {children}
+    </div>
   )
 }

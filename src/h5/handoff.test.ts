@@ -12,8 +12,8 @@ afterEach(() => {
 
 describe('H5 小程序 handoff 路径解析', () => {
   it('支持二级业务页与详情参数透传', () => {
-    expect(resolveHandoffPath(12, new URLSearchParams('target=devices&deviceId=88&mode=favorites'))).toBe(
-      '/h5/12/devices?deviceId=88&mode=favorites',
+    expect(resolveHandoffPath(12, new URLSearchParams('target=devices&deviceSn=SN088&mode=favorites'))).toBe(
+      '/h5/12/devices?deviceSn=SN088&mode=favorites',
     )
     expect(resolveHandoffPath(12, new URLSearchParams('target=sites&siteId=5'))).toBe('/h5/12/sites/5')
     expect(resolveHandoffPath(12, new URLSearchParams('target=alarms&alarmId=9'))).toBe('/h5/12/alarms/9')

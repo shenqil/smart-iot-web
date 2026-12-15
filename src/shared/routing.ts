@@ -12,7 +12,7 @@ export function mobileEquivalent(pathname: string, search: string): string | nul
       ? 'alarms'
       : tab === 'operations'
         ? 'operations'
-        : params.has('deviceId')
+        : params.has('deviceSn')
           ? 'devices'
           : params.has('siteId')
             ? 'devices'

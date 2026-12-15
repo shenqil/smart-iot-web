@@ -1,7 +1,7 @@
-import { Button, ErrorBlock } from 'antd-mobile'
 import { isRouteErrorResponse, useNavigate, useRouteError } from 'react-router'
 import { errorText } from '@/api/errors'
 import { backToMiniProgram, isMiniProgram, relaunchMiniProgramLogin } from '@/shared/miniprogram'
+import { Icon } from './Icon'
 
 function routeErrorMessage(error: unknown): string {
   if (isRouteErrorResponse(error)) {
@@ -27,11 +27,19 @@ export function MobileRouteError() {
   }
 
   return (
-    <div className="mobile-content">
-      <ErrorBlock title="暂时无法打开页面" description={routeErrorMessage(error)} />
-      <Button block onClick={handleAction}>
-        {embedded ? (unauthorized ? '返回重新登录' : '返回小程序') : '返回首页'}
-      </Button>
+    <div className="h5-app">
+      <div className="h5-page">
+        <div className="lg-card lg-empty" style={{ marginTop: 48 }}>
+          <div className="lg-empty-halo" style={{ color: 'var(--lg-red)' }}>
+            <Icon name="alert" size={28} />
+          </div>
+          <div className="lg-empty-title">暂时无法打开页面</div>
+          <div className="lg-empty-desc">{routeErrorMessage(error)}</div>
+          <button type="button" className="lg-btn lg-btn-primary" style={{ marginTop: 20 }} onClick={handleAction}>
+            {embedded ? (unauthorized ? '返回重新登录' : '返回小程序') : '返回首页'}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -43,11 +51,19 @@ export function MobileNotFound({ onHome }: { onHome: () => void }) {
     onHome()
   }
   return (
-    <div className="mobile-content">
-      <ErrorBlock status="empty" title="页面不存在" />
-      <Button block onClick={handleAction}>
-        {embedded ? '返回小程序' : '返回首页'}
-      </Button>
+    <div className="h5-app">
+      <div className="h5-page">
+        <div className="lg-card lg-empty" style={{ marginTop: 48 }}>
+          <div className="lg-empty-halo">
+            <Icon name="search" size={28} />
+          </div>
+          <div className="lg-empty-title">页面不存在</div>
+          <div className="lg-empty-desc">链接可能已失效或地址有误</div>
+          <button type="button" className="lg-btn lg-btn-primary" style={{ marginTop: 20 }} onClick={handleAction}>
+            {embedded ? '返回小程序' : '返回首页'}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

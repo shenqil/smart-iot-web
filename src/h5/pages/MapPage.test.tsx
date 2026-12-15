@@ -50,7 +50,7 @@ const sites = vi.hoisted(() => ({
   }[],
 }))
 const devices = vi.hoisted(() => ({ current: [] as AppDevice[] }))
-const alarmDevices = vi.hoisted(() => ({ current: [] as { deviceId: number; count: number }[] }))
+const alarmDevices = vi.hoisted(() => ({ current: [] as { deviceSn: string; count: number }[] }))
 
 vi.mock('@shared/api/site', () => ({
   appSitesQuery: () => ({ queryKey: ['sites'], queryFn: async () => sites.current }),
@@ -62,17 +62,18 @@ vi.mock('@shared/api/alarm', () => ({
   }),
 }))
 
-const device = (patch: Partial<AppDevice> & Pick<AppDevice, 'id' | 'name'>): AppDevice => ({
+const device = (patch: Partial<AppDevice> & Pick<AppDevice, 'deviceSn' | 'name'>): AppDevice => ({
+  companyId: 3,
   coverImage: '',
   createdAt: '2026-01-01T00:00:00Z',
   createdBy: null,
   description: '',
-  deviceSn: `SN${patch.id}`,
   deviceTypeId: 1,
   latitude: null,
   longitude: null,
   macAddress: '',
   online: true,
+  onlineState: 'online',
   readInterval: 60,
   relayChannels: 0,
   relays: [],
@@ -113,7 +114,7 @@ afterEach(() => {
 describe('园区设备地图', () => {
   it('地址栏上的园区不存在时不改显示另一座园区', async () => {
     sites.current = [site(2, '东区')]
-    devices.current = [device({ id: 8, name: '东区泵站', longitude: 120.1, latitude: 30.2 })]
+    devices.current = [device({ deviceSn: 'SN8', name: '东区泵站', longitude: 120.1, latitude: 30.2 })]
     appSiteDevicesQuery.mockImplementation(() => ({
       queryKey: ['devices', 'unused'],
       queryFn: async () => devices.current,
@@ -127,10 +128,10 @@ describe('园区设备地图', () => {
   it('标点使用未处理告警数，没有坐标的设备仍列出并可进入告警', async () => {
     sites.current = [site(2, '东区', 120, 30)]
     devices.current = [
-      device({ id: 8, name: '东区泵站', longitude: 120.1, latitude: 30.2 }),
-      device({ id: 9, name: '库房', online: false }),
+      device({ deviceSn: 'SN8', name: '东区泵站', longitude: 120.1, latitude: 30.2 }),
+      device({ deviceSn: 'SN9', name: '库房', online: false, onlineState: 'offline' }),
     ]
-    alarmDevices.current = [{ deviceId: 8, count: 3 }]
+    alarmDevices.current = [{ deviceSn: 'SN8', count: 3 }]
     appSiteDevicesQuery.mockImplementation((_companyId: number, siteId: number, maxPages: number) => ({
       queryKey: ['devices', siteId, maxPages],
       queryFn: async () => devices.current,
@@ -140,17 +141,17 @@ describe('园区设备地图', () => {
     expect(screen.getByText('库房')).toBeInTheDocument()
     expect(screen.getByText(/无坐标 1 台/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '东区泵站 · 3 条未处理告警' }))
-    expect(screen.getAllByRole('link', { name: '查看设备告警 ›' }).map((link) => link.getAttribute('href'))).toContain(
-      '/h5/3/alarms?deviceId=8&processed=false&siteId=2',
+    expect(screen.getAllByRole('link', { name: '告警' }).map((link) => link.getAttribute('href'))).toContain(
+      '/h5/3/alarms?deviceSn=SN8&processed=false&siteId=2',
     )
-    expect(screen.getAllByRole('link', { name: '查看设备详情 ›' }).map((link) => link.getAttribute('href'))).toContain(
-      '/h5/3/devices?siteId=2&deviceId=9',
+    expect(screen.getAllByRole('link', { name: '详情' }).map((link) => link.getAttribute('href'))).toContain(
+      '/h5/3/devices?siteId=2&deviceSn=SN9',
     )
   })
 
   it('设备都没有坐标、园区也没有中心点时说明原因', async () => {
     sites.current = [site(2, '东区')]
-    devices.current = [device({ id: 9, name: '库房' })]
+    devices.current = [device({ deviceSn: 'SN9', name: '库房' })]
     appSiteDevicesQuery.mockImplementation((_companyId: number, siteId: number, maxPages: number) => ({
       queryKey: ['devices', siteId, maxPages],
       queryFn: async () => devices.current,

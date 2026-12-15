@@ -135,22 +135,22 @@ describe('设备列表页', () => {
     const filterBtn = screen.getByRole('button', { name: '筛选设备' })
     fireEvent.click(filterBtn)
 
-    expect(screen.getByRole('group', { name: '类型' })).toBeInTheDocument()
-    expect(screen.getByRole('group', { name: '告警' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '设备类型' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '告警状态' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: '园区' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: '有未处理告警' }))
     await waitFor(() => {
-      expect(filterBtn).toHaveClass('is-active')
+      expect(filterBtn.querySelector('.lg-filter-dot')).toBeInTheDocument()
     })
 
-    fireEvent.click(screen.getByRole('button', { name: '关闭筛选' }))
+    fireEvent.click(screen.getByRole('button', { name: '关闭筛选设备' }))
     fireEvent.click(screen.getByRole('button', { name: '清除筛选' }))
 
     await waitFor(() => {
       expect(router.state.location.search).toBe('?siteId=20')
     })
-    expect(filterBtn).not.toHaveClass('is-active')
+    expect(filterBtn.querySelector('.lg-filter-dot')).not.toBeInTheDocument()
   })
 
   it('没有园区时隐藏左侧园区栏并正常展示全部设备', async () => {
@@ -241,7 +241,6 @@ describe('设备列表页', () => {
       renderDevicesPage()
       expect(await screen.findByText('东区水泵')).toBeInTheDocument()
 
-      const main = screen.getByRole('main')
       const sidebar = screen.getByRole('tablist', { name: '园区' })
       const westTab = screen.getByRole('tab', { name: '西区' })
       vi.spyOn(sidebar, 'getBoundingClientRect').mockReturnValue({
@@ -267,19 +266,12 @@ describe('设备列表页', () => {
         toJSON: () => ({}),
       })
 
-      main.scrollTop = 420
-      fireEvent.scroll(main)
-      scrollTo.mockClear()
-
       fireEvent.click(westTab)
       await waitFor(() => {
         expect(westTab).toHaveAttribute('aria-selected', 'true')
-        expect(sidebar.scrollTop).toBe(40)
         expect(scrollTo).toHaveBeenCalledWith(0, 0)
       })
 
-      main.scrollTop = 360
-      fireEvent.scroll(main)
       fireEvent.click(screen.getByRole('tab', { name: '东区' }))
       await waitFor(() => {
         expect(screen.getByRole('tab', { name: '东区' })).toHaveAttribute('aria-selected', 'true')
@@ -289,7 +281,6 @@ describe('设备列表页', () => {
       fireEvent.click(westTab)
       await waitFor(() => {
         expect(westTab).toHaveAttribute('aria-selected', 'true')
-        expect(main.scrollTop).toBe(0)
         expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
       })
     } finally {

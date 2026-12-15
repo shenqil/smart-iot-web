@@ -90,7 +90,7 @@ describe('H5 我的', () => {
   it('从企业列表进入其他企业，并停在不可进入的企业', async () => {
     const user = userEvent.setup()
     setup()
-    await user.click(screen.getByRole('button', { name: '切换企业' }))
+    await user.click(screen.getByRole('button', { name: /切换企业/ }))
     expect(screen.getByRole('button', { name: /停用企业/ })).toBeDisabled()
     expect(screen.queryByText('当前账号没有其他可进入的企业')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { current: true }))
@@ -108,10 +108,10 @@ describe('H5 我的', () => {
     expect(await screen.findByText('密码页')).toBeInTheDocument()
   })
 
-  it('点击企业名称进入企业资料', async () => {
+  it('点击企业资料入口进入企业资料页', async () => {
     const user = userEvent.setup()
     setup()
-    await user.click(screen.getByRole('link', { name: /武汉某某科技公司/ }))
+    await user.click(screen.getByRole('link', { name: '企业资料' }))
     expect(await screen.findByText('企业资料页')).toBeInTheDocument()
   })
 

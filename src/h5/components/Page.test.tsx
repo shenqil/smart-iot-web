@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearMiniProgramEmbed, markMiniProgramEmbed } from '@/shared/miniprogram'
@@ -10,8 +10,9 @@ afterEach(() => {
   clearMiniProgramEmbed()
   vi.unstubAllGlobals()
 })
+
 describe('页面外壳', () => {
-  it('页签与导航共用固定头，普通标题不渲染禁用按钮', () => {
+  it('渲染液态玻璃顶栏、页签与主内容区，普通标题不渲染按钮', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/h5/3/fixture-head']}>
         <Page
@@ -26,45 +27,13 @@ describe('页面外壳', () => {
         </Page>
       </MemoryRouter>,
     )
-    const chrome = container.querySelector('.h5-chrome')
-    expect(chrome?.querySelector('.adm-tabs')).toBeInTheDocument()
+    expect(container.querySelector('.lg-topbar')).toBeInTheDocument()
+    expect(container.querySelector('.lg-segmented')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '设备 A' })).not.toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('读数')
   })
-  it('等待异步内容增高后恢复列表位置', () => {
-    let resize: (() => void) | undefined
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(cb: () => void) {
-          resize = cb
-        }
-        observe() {}
-        disconnect() {}
-      },
-    )
-    const fixture = () =>
-      render(
-        <MemoryRouter initialEntries={['/h5/3/fixture-scroll']}>
-          <Page title="列表">
-            <p>异步内容</p>
-          </Page>
-        </MemoryRouter>,
-      )
-    const first = fixture()
-    const old = screen.getByRole('main')
-    old.scrollTop = 320
-    fireEvent.scroll(old)
-    first.unmount()
-    fixture()
-    const current = screen.getByRole('main')
-    Object.defineProperties(current, { scrollHeight: { value: 1000 }, clientHeight: { value: 400 } })
-    resize?.()
-    expect(current.scrollTop).toBe(320)
-    expect(current.style.getPropertyValue('--collapse')).toBe('1')
-  })
 
-  it('scrollResetToken 递增时清除当前路由滚动记忆并回到顶部', () => {
+  it('scrollResetToken 递增时通过文档滚动回到顶部', () => {
     const scrollTo = vi.fn()
     vi.stubGlobal('scrollTo', scrollTo)
     const { rerender } = render(
@@ -74,9 +43,6 @@ describe('页面外壳', () => {
         </Page>
       </MemoryRouter>,
     )
-    const main = screen.getByRole('main')
-    main.scrollTop = 260
-    fireEvent.scroll(main)
     scrollTo.mockClear()
 
     rerender(
@@ -86,7 +52,6 @@ describe('页面外壳', () => {
         </Page>
       </MemoryRouter>,
     )
-    expect(screen.getByRole('main').scrollTop).toBe(0)
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
   })
 
@@ -100,7 +65,7 @@ describe('页面外壳', () => {
         </Page>
       </MemoryRouter>,
     )
-    expect(container.querySelector('.adm-nav-bar')).not.toBeInTheDocument()
+    expect(container.querySelector('.lg-topbar')).not.toBeInTheDocument()
     expect(document.title).toBe('操作记录')
     expect(screen.getByRole('main')).toHaveTextContent('记录内容')
   })
@@ -121,7 +86,7 @@ describe('页面外壳', () => {
         </Page>
       </MemoryRouter>,
     )
-    expect(container.querySelector('.adm-nav-bar')).not.toBeInTheDocument()
+    expect(container.querySelector('.lg-topbar')).not.toBeInTheDocument()
     expect(container.querySelector('.h5-chrome-tools')).toHaveTextContent('搜索栏')
     expect(document.title).toBe('设备详情')
     window.history.replaceState(null, '', '/')

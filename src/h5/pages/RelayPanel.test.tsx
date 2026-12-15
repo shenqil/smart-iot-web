@@ -2,9 +2,9 @@ import type { AppDevice } from '@shared/api/device'
 import { controlRelay, relayLinksKey } from '@shared/api/relay'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { Dialog, Toast } from 'antd-mobile'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mobileDialog as Dialog, mobileToast as Toast } from '../ui'
 import RelayPanel from './RelayPanel'
 
 vi.mock('@shared/api/relay', async (orig) => ({
@@ -12,9 +12,10 @@ vi.mock('@shared/api/relay', async (orig) => ({
   controlRelay: vi.fn(),
 }))
 const device = {
-  id: 7,
+  deviceSn: 'PUMP007',
   name: '水泵',
   online: true,
+  onlineState: 'online',
   status: 'active',
   readInterval: 60,
   sensors: [],
@@ -25,11 +26,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 beforeEach(() => {
-  vi.spyOn(Toast, 'show').mockReturnValue({ close: vi.fn() } as never)
+  vi.spyOn(Toast, 'show').mockImplementation(() => {})
 })
 function setup() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  qc.setQueryData(relayLinksKey(3, 7), [])
+  qc.setQueryData(relayLinksKey(3, 'PUMP007'), [])
   const router = createMemoryRouter(
     [
       {
@@ -75,9 +76,9 @@ describe('移动继电器确认与设备回报', () => {
     )
     setup()
     await act(async () => fireEvent.click(screen.getByRole('switch')))
-    expect(screen.getByText('通道 0 · 已关闭')).toBeInTheDocument()
+    expect(screen.getByText(/已关闭/)).toBeInTheDocument()
     await act(async () => respond({ status: 'timeout', actualState: null }))
-    expect(screen.getByText('通道 0 · 已关闭')).toBeInTheDocument()
+    expect(screen.getByText(/已关闭/)).toBeInTheDocument()
     expect(Toast.show).toHaveBeenCalledWith(expect.objectContaining({ content: '设备未应答，结果未知' }))
   })
 })

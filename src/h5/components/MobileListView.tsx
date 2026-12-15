@@ -1,5 +1,5 @@
-import { InfiniteScroll, PullToRefresh } from 'antd-mobile'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { PullRefresh } from './PullRefresh'
 import { Empty, Failure, Loading } from './primitives'
 
 export interface MobileListViewProps<T> {
@@ -17,11 +17,64 @@ export interface MobileListViewProps<T> {
   emptyContent?: ReactNode
   header?: ReactNode
   footer?: ReactNode
+  /** 是否用玻璃卡片包裹列表项 */
+  cardWrap?: boolean
+}
+
+function LoadMoreSentinel({ hasMore, loadMore }: { hasMore: boolean; loadMore: () => Promise<void> }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [loading, setLoading] = useState(false)
+  const loadingRef = useRef(false)
+
+  useEffect(() => {
+    if (!hasMore || typeof IntersectionObserver === 'undefined') return
+    const el = ref.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingRef.current) {
+          loadingRef.current = true
+          setLoading(true)
+          void loadMore().finally(() => {
+            loadingRef.current = false
+            setLoading(false)
+          })
+        }
+      },
+      { rootMargin: '160px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasMore, loadMore])
+
+  return (
+    <div ref={ref} style={{ textAlign: 'center', padding: '12px 0 6px' }}>
+      {hasMore ? (
+        <button
+          type="button"
+          className="lg-btn lg-btn-ghost lg-btn-sm"
+          disabled={loading}
+          onClick={() => {
+            if (loadingRef.current) return
+            loadingRef.current = true
+            setLoading(true)
+            void loadMore().finally(() => {
+              loadingRef.current = false
+              setLoading(false)
+            })
+          }}
+        >
+          {loading ? '加载中…' : '加载更多'}
+        </button>
+      ) : (
+        <span className="lg-hint lg-hint-light">没有更多了</span>
+      )}
+    </div>
+  )
 }
 
 /**
- * 标准移动端列表视图容器：
- * 统一收敛 PullToRefresh (下拉刷新) + InfiniteScroll (触底分页) + 骨架/加载态 + 错误重试 + 空状态
+ * 液态玻璃移动端列表容器：文档流下拉刷新 + 触底加载 + 骨架/错误/空态
  */
 export function MobileListView<T>({
   items,
@@ -38,6 +91,7 @@ export function MobileListView<T>({
   emptyContent,
   header,
   footer,
+  cardWrap = true,
 }: MobileListViewProps<T>) {
   const content = (
     <div className="h5-list-view">
@@ -47,26 +101,37 @@ export function MobileListView<T>({
       ) : isError && !items.length ? (
         <Failure error={error} retry={onRetry} />
       ) : items.length ? (
-        <div className="h5-list-body">
-          {items.map((item, index) => (
-            <div key={keyExtractor(item, index)} className="h5-list-item-wrapper">
-              {renderItem(item, index)}
-            </div>
-          ))}
-        </div>
+        cardWrap ? (
+          <div className="lg-card lg-card-tight">
+            {items.map((item, index) => (
+              <div key={keyExtractor(item, index)}>
+                {index > 0 && <div className="lg-divider" />}
+                {renderItem(item, index)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div>
+            {items.map((item, index) => (
+              <div key={keyExtractor(item, index)}>{renderItem(item, index)}</div>
+            ))}
+          </div>
+        )
       ) : (
-        <Empty title={emptyTitle}>{emptyContent}</Empty>
+        <div className="lg-card">
+          <Empty title={emptyTitle}>{emptyContent}</Empty>
+        </div>
       )}
 
       {isError && items.length > 0 && <Failure error={error} retry={onRetry} />}
 
-      {loadMore && <InfiniteScroll hasMore={hasMore && !isError} loadMore={loadMore} />}
+      {loadMore && items.length > 0 && <LoadMoreSentinel hasMore={hasMore && !isError} loadMore={loadMore} />}
       {footer}
     </div>
   )
 
   if (onRefresh) {
-    return <PullToRefresh onRefresh={onRefresh}>{content}</PullToRefresh>
+    return <PullRefresh onRefresh={onRefresh}>{content}</PullRefresh>
   }
 
   return content

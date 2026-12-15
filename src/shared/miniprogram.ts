@@ -7,9 +7,15 @@ interface WxMiniProgramApi {
   postMessage?: (options: { data: unknown }) => void
 }
 
+interface MiniProgramHandoffBridge {
+  /** 小程序运行期向内嵌 H5 注入/更新最新令牌（不刷新页面、不丢当前浏览状态） */
+  setToken: (token: string, expiresAt?: string) => void
+}
+
 declare global {
   interface Window {
     __wxjs_environment?: string
+    __SIOT_HANDOFF__?: MiniProgramHandoffBridge
     wx?: {
       miniProgram?: WxMiniProgramApi
     }
@@ -69,4 +75,29 @@ export function relaunchMiniProgramLogin(reason: 'expired' | 'unauthorized' = 'e
     return true
   }
   return false
+}
+
+/**
+ * 安装小程序运行期令牌注入入口（仅在小程序内嵌模式启用）：
+ * 1. `window.__SIOT_HANDOFF__.setToken(token, expiresAt)`
+ * 2. `window.postMessage({ type: 'SIOT_SET_TOKEN', token, expiresAt }, ...)`
+ */
+export function installMiniProgramTokenBridge(onToken: (token: string, expiresAt: string) => void): () => void {
+  if (typeof window === 'undefined' || !isMiniProgram()) return () => {}
+  const apply = (token: unknown, expiresAt?: unknown) => {
+    if (typeof token !== 'string' || !token.trim()) return
+    onToken(token.trim(), typeof expiresAt === 'string' ? expiresAt : '')
+  }
+  window.__SIOT_HANDOFF__ = { setToken: apply }
+  const onMessage = (e: MessageEvent) => {
+    const data = e.data
+    if (data && typeof data === 'object' && (data as { type?: unknown }).type === 'SIOT_SET_TOKEN') {
+      apply((data as { token?: unknown }).token, (data as { expiresAt?: unknown }).expiresAt)
+    }
+  }
+  window.addEventListener('message', onMessage)
+  return () => {
+    window.removeEventListener('message', onMessage)
+    delete window.__SIOT_HANDOFF__
+  }
 }

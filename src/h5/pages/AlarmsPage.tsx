@@ -9,8 +9,7 @@ import {
 import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Checkbox, TextArea } from 'antd-mobile'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { BIZ_TZ, bizNow, dayjs, fmtDateTime } from '@/lib/time'
@@ -22,6 +21,7 @@ import {
   DetailList,
   Failure,
   FilterOptions,
+  Icon,
   Loading,
   MobileListView,
   Page,
@@ -40,6 +40,7 @@ const TYPES: Record<string, string> = {
   fault: '故障',
   relay_failed: '定时开关失败',
 }
+
 function fmtAlarmTime(v: string | null | undefined) {
   if (!v) return '—'
   const t = dayjs(v).tz(BIZ_TZ)
@@ -60,13 +61,13 @@ function alarmListFilters(params: URLSearchParams, processed: ProcessedTab): Omi
   const level = Number(params.get('level'))
   const type = params.get('type')
   const siteId = positiveId(params.get('siteId'))
-  const deviceId = positiveId(params.get('deviceId'))
+  const deviceSn = params.get('deviceSn')?.trim() || undefined
   const keyword = params.get('keyword')?.trim() ?? ''
   const start = params.get('start') || undefined
   const end = params.get('end') || undefined
   return {
     ...(siteId ? { siteId } : {}),
-    ...(deviceId ? { deviceId } : {}),
+    ...(deviceSn ? { deviceSn } : {}),
     ...(level >= 1 && level <= 4 ? { level } : {}),
     ...(type && type in TYPES ? { type: type as AlarmQuery['type'] } : {}),
     ...(processed === 'all' ? {} : { processed }),
@@ -81,6 +82,7 @@ export default function AlarmsPage() {
   const { alarmId } = useParams()
   return alarmId ? <AlarmDetail id={Number(alarmId)} /> : <AlarmList />
 }
+
 function AlarmRow({
   alarm,
   to,
@@ -88,7 +90,6 @@ function AlarmRow({
   checked,
   showStatus,
   onCheck,
-  onProcess,
 }: {
   alarm: AlarmView
   to: string
@@ -96,82 +97,83 @@ function AlarmRow({
   checked: boolean
   showStatus: boolean
   onCheck: (checked: boolean) => void
-  onProcess: () => void
 }) {
-  const title = alarm.description || '设备告警'
-  const when = alarm.lastAlarmAt || alarm.createdAt
-  const meta = [
-    alarm.deviceName,
-    `SN ${alarm.deviceSn}`,
-    TYPES[alarm.type] ?? alarm.type,
-    alarm.alarmCount > 1 ? `${alarm.alarmCount}次` : '',
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const body = (
-    <>
-      <span className="h5-alarm-mark" aria-hidden />
-      <span className="h5-alarm-main">
-        <strong>{title}</strong>
-        <small>
-          <span className="h5-alarm-level">{LEVELS[alarm.level] ?? `级别${alarm.level}`}</span>
-          {meta ? ` · ${meta}` : ''}
-        </small>
-      </span>
-    </>
-  )
+  const severe = alarm.level <= 2
   return (
-    <article className={`h5-alarm-item level-${alarm.level}`}>
-      {multi && !alarm.processed && <Checkbox checked={checked} onChange={onCheck} aria-label={`选择${title}`} />}
-      {multi && !alarm.processed ? (
-        <button type="button" className="h5-alarm-open" onClick={() => onCheck(!checked)}>
-          {body}
-        </button>
-      ) : (
-        <Link className="h5-alarm-open" to={to}>
-          {body}
-        </Link>
+    <div className="lg-list-row" style={{ alignItems: 'flex-start', gap: 10 }}>
+      {multi && !alarm.processed && (
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onCheck(e.target.checked)}
+          aria-label={`选择告警 ${alarm.description || alarm.id}`}
+          style={{ width: 20, height: 20, marginTop: 10, accentColor: 'var(--lg-green)', flex: 'none' }}
+        />
       )}
-      <div className="h5-alarm-side">
-        <time dateTime={when}>{fmtAlarmTime(when)}</time>
-        {!alarm.processed && !multi && (
-          <Button size="mini" fill="none" onClick={onProcess}>
-            处理
-          </Button>
-        )}
-        {alarm.processed && showStatus && <small>已处理</small>}
-        {alarm.processed && !showStatus && alarm.processorName && <small>{alarm.processorName}</small>}
-      </div>
-    </article>
+      <Link to={to} className="lg-row lg-grow" style={{ alignItems: 'flex-start', gap: 11 }}>
+        <span
+          className="lg-tile lg-tile-sm"
+          style={{
+            background: severe ? 'linear-gradient(150deg,#fb7185,#e11d48)' : 'linear-gradient(150deg,#ffb340,#f07f13)',
+          }}
+        >
+          <Icon name="alert" size={18} />
+        </span>
+        <span className="lg-grow">
+          <span className="lg-tag-row" style={{ marginBottom: 4 }}>
+            <span className={`lg-tag ${severe ? 'severe' : 'warn'}`}>{LEVELS[alarm.level] ?? '告警'}</span>
+            <span className="lg-tag plain">{TYPES[alarm.type] ?? alarm.type}</span>
+            {showStatus && (
+              <span className={`lg-tag ${alarm.processed ? 'online' : 'plain'}`}>
+                {alarm.processed ? '已处理' : '未处理'}
+              </span>
+            )}
+          </span>
+          <span className="lg-list-name">{alarm.description || '设备告警'}</span>
+          <span className="lg-list-sub">
+            {alarm.deviceName || alarm.deviceSn} · {alarm.deviceSn}
+          </span>
+        </span>
+        <span
+          className="lg-muted"
+          style={{ fontSize: 11.5, whiteSpace: 'nowrap', paddingTop: 2, fontVariantNumeric: 'tabular-nums' }}
+        >
+          {fmtAlarmTime(alarm.lastAlarmAt)}
+        </span>
+      </Link>
+    </div>
   )
 }
+
 function AlarmList() {
-  const cid = useCompanyId(),
-    qc = useQueryClient(),
-    location = useLocation(),
-    isTabActive = location.pathname.endsWith('/alarms'),
-    { params, patch } = useUrlFilters(),
-    urlProcessed = parseProcessedTab(params.get('processed')),
-    [processed, setProcessed] = useState<ProcessedTab>(urlProcessed)
-  useLayoutEffect(() => {
-    setProcessed(isTabActive ? urlProcessed : 'false')
-  }, [isTabActive, urlProcessed])
-  const sites = useQuery(appSitesQuery(cid)),
-    [filter, setFilter] = useState(false),
-    [multi, setMulti] = useState(false),
-    [selected, setSelected] = useState<number[]>([]),
-    [processing, setProcessing] = useState<number[] | null>(null),
-    [text, setText] = useState(params.get('keyword') ?? '')
+  const cid = useCompanyId()
+  const location = useLocation()
+  const { params, patch } = useUrlFilters()
+  const isTabActive = location.pathname.endsWith('/alarms')
+
+  const [processed, setProcessed] = useState<ProcessedTab>(() => parseProcessedTab(params.get('processed')))
+  const urlProcessed = params.get('processed')
+  const prevUrlProcessed = useRef(urlProcessed)
+  useEffect(() => {
+    if (!isTabActive) return
+    if (urlProcessed !== prevUrlProcessed.current) {
+      prevUrlProcessed.current = urlProcessed
+      if (urlProcessed !== null) setProcessed(parseProcessedTab(urlProcessed))
+    }
+  }, [urlProcessed, isTabActive])
+
+  const [search, setSearch] = useState(params.get('keyword') ?? '')
+  const [open, setOpen] = useState(false)
+  const [multi, setMulti] = useState(false)
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  const [handling, setHandling] = useState(false)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const sites = useQuery(appSitesQuery(cid))
   const keyword = params.get('keyword') ?? ''
-  const listKey = new URLSearchParams(params)
-  listKey.delete('cursor')
-  listKey.delete('page')
-  listKey.delete('processed')
-  const filterKey = `${processed}|${listKey.toString()}`
-  const liveFilters = alarmListFilters(params, processed)
-  const filtersRef = useRef(liveFilters)
-  if (isTabActive) filtersRef.current = liveFilters
-  const filters = isTabActive ? liveFilters : filtersRef.current
+  const filters = alarmListFilters(params, processed)
+
   const query = useInfiniteQuery({
     queryKey: ['app', cid, 'alarms', 'mobile-list', filters],
     initialPageParam: undefined as string | undefined,
@@ -179,90 +181,102 @@ function AlarmList() {
       fetchAlarmPage(cid, { ...filters, ...(pageParam ? { cursor: pageParam } : {}) }, signal),
     getNextPageParam: (last) => nextAlarmCursor(last),
     enabled: isTabActive,
-    refetchInterval: isTabActive ? 60_000 : false,
   })
+
+  useEffect(() => {
+    if (!isTabActive) return
+    setSearch(keyword)
+  }, [keyword, isTabActive])
+
+  useEffect(() => {
+    if (!isTabActive || search === keyword) return
+    const timer = setTimeout(() => patch({ keyword: search.trim() }), 400)
+    return () => clearTimeout(timer)
+  }, [search, keyword, patch, isTabActive])
+
   const records = useMemo(() => {
     const rows = query.data?.pages.flatMap((page) => page.records ?? []) ?? []
-    return [...new Map(rows.map((alarm) => [alarm.id, alarm])).values()]
+    return [...new Map(rows.map((r) => [r.id, r])).values()]
   }, [query.data?.pages])
-  useEffect(() => {
-    if (!isTabActive) return
-    setText(keyword)
-  }, [keyword, isTabActive])
-  // biome-ignore lint/correctness/useExhaustiveDependencies: selection belongs to the current filter, not loaded pages
-  useEffect(() => {
-    if (!isTabActive) return
-    setSelected([])
-    setMulti(false)
-  }, [filterKey, isTabActive])
-  useEffect(() => {
-    if (!isTabActive || text === keyword) return
-    const t = setTimeout(() => patch({ keyword: text.trim() }), 500)
-    return () => clearTimeout(t)
-  }, [text, keyword, patch, isTabActive])
-  const base = `/h5/${cid}`
-  const scope = filters.deviceId
-    ? `设备 #${filters.deviceId}`
-    : filters.siteId
-      ? (sites.data?.find((s) => s.id === filters.siteId)?.name ?? '当前园区')
-      : '全部园区'
-  const summary = [
-    scope,
-    filters.level ? (LEVELS[filters.level] ?? '') : '',
-    filters.type ? (TYPES[filters.type] ?? '') : '',
-    filters.start || filters.end ? '已选时间' : '',
-    '仅保留当月与上月',
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const hasActiveFilter = Boolean(
-    filters.siteId || filters.deviceId || filters.level || filters.type || filters.start || filters.end,
+
+  const hasFilter = Boolean(
+    filters.siteId || filters.deviceSn || filters.level || filters.type || filters.start || filters.end,
   )
-  const toggle = (id: number, checked: boolean) =>
-    setSelected((v) => (checked ? (v.includes(id) ? v : [...v, id]) : v.filter((item) => item !== id)))
+
+  const submitBatch = async () => {
+    if (!picked.size || busy) return
+    setBusy(true)
+    try {
+      await processAlarms(cid, [...picked], note.trim())
+      Toast.show(`已处理 ${picked.size} 条告警`)
+      setPicked(new Set())
+      setMulti(false)
+      setHandling(false)
+      setNote('')
+      await queryClient.invalidateQueries({ queryKey: ['app', cid, 'alarms'] })
+    } catch (e) {
+      showFailure(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <Page
-      title="告警"
-      back={positiveId(params.get('deviceId')) != null}
-      tabs={[
-        { key: 'false', title: '未处理' },
-        { key: 'true', title: '已处理' },
-        { key: 'all', title: '全部' },
-      ]}
-      tab={processed}
-      onTab={(v) => {
-        const next = parseProcessedTab(v)
-        if (next === processed) return
-        qc.removeQueries({ queryKey: ['app', cid, 'alarms', 'mobile-list'] })
-        setProcessed(next)
-      }}
-      tools={
-        <div className="h5-chrome-tools">
-          <SearchFilterBar
-            placeholder="设备 SN、名称或描述"
-            value={text}
-            onChange={setText}
-            onFilter={() => setFilter(true)}
-            filterLabel="筛选告警"
-            filterActive={hasActiveFilter}
-          />
-          <div className="h5-row">
-            <small className="h5-muted">{summary}</small>
-            <Button
-              size="small"
-              fill="none"
-              onClick={() => {
-                setSelected([])
-                setMulti((v) => !v)
-              }}
-              disabled={!records.some((a) => !a.processed)}
-            >
-              {multi ? '退出多选' : '多选处理'}
-            </Button>
-          </div>
+    <Page header={false} title="告警">
+      <div className="lg-row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div>
+          <h1 className="lg-page-title">告警</h1>
+          <p className="lg-page-sub">越限、离线等异常事件集中处理</p>
         </div>
-      }
-    >
+        {processed !== 'true' && (
+          <button
+            type="button"
+            className="lg-chip"
+            style={{ marginBottom: 14 }}
+            onClick={() => {
+              setMulti((v) => !v)
+              setPicked(new Set())
+            }}
+          >
+            {multi ? '取消多选' : '批量处理'}
+          </button>
+        )}
+      </div>
+
+      <div className="lg-segmented lg-glass-strong" role="tablist">
+        {(
+          [
+            ['false', '未处理'],
+            ['true', '已处理'],
+            ['all', '全部'],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={processed === key}
+            className={processed === key ? 'active' : undefined}
+            onClick={() => {
+              setProcessed(key)
+              setMulti(false)
+              setPicked(new Set())
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <SearchFilterBar
+        value={search}
+        onChange={setSearch}
+        placeholder="搜索设备 SN / 名称、告警描述"
+        onFilter={() => setOpen(true)}
+        filterLabel="筛选告警"
+        filterActive={hasFilter}
+      />
+
       <MobileListView
         items={records}
         keyExtractor={(a) => a.id}
@@ -273,7 +287,6 @@ function AlarmList() {
           void query.refetch()
         }}
         onRefresh={async () => {
-          setSelected([])
           await query.refetch()
         }}
         hasMore={!!query.hasNextPage}
@@ -284,53 +297,60 @@ function AlarmList() {
               }
             : undefined
         }
-        emptyTitle="暂无匹配告警"
+        emptyTitle="暂无符合条件的告警"
         renderItem={(a) => (
           <AlarmRow
             alarm={a}
-            to={`${base}/alarms/${a.id}`}
+            to={`/h5/${cid}/alarms/${a.id}`}
             multi={multi}
-            checked={selected.includes(a.id)}
+            checked={picked.has(a.id)}
             showStatus={processed === 'all'}
-            onCheck={(checked) => toggle(a.id, checked)}
-            onProcess={() => setProcessing([a.id])}
+            onCheck={(v) =>
+              setPicked((prev) => {
+                const next = new Set(prev)
+                if (v) next.add(a.id)
+                else next.delete(a.id)
+                return next
+              })
+            }
           />
         )}
       />
-      {multi && <div className="h5-batch-spacer" />}
-      {multi && (
-        <div className="h5-batch-bar">
-          <span>已选 {selected.length} 条</span>
-          <Button color="primary" disabled={!selected.length} onClick={() => setProcessing(selected)}>
-            处理所选
-          </Button>
+
+      {multi && picked.size > 0 && (
+        <div className="lg-batch-bar lg-glass-strong">
+          <span style={{ fontWeight: 700, fontSize: 14 }}>已选 {picked.size} 条</span>
+          <button type="button" className="lg-btn lg-btn-primary lg-btn-sm" onClick={() => setHandling(true)}>
+            处理选中
+          </button>
         </div>
       )}
-      <Sheet title="告警筛选" visible={filter} close={() => setFilter(false)}>
+
+      <Sheet
+        title="筛选告警"
+        visible={open}
+        close={() => setOpen(false)}
+        footer={
+          <>
+            <button
+              type="button"
+              className="lg-btn lg-btn-ghost"
+              style={{ flex: '0 0 108px' }}
+              onClick={() => {
+                patch({ siteId: '', deviceSn: '', level: '', type: '', start: '', end: '', range: '' })
+                setOpen(false)
+              }}
+            >
+              重置
+            </button>
+            <button type="button" className="lg-btn lg-btn-primary" onClick={() => setOpen(false)}>
+              确定
+            </button>
+          </>
+        }
+      >
         <FilterOptions
-          label="园区"
-          value={filters.siteId ? String(filters.siteId) : ''}
-          options={[
-            { label: '全部', value: '' },
-            ...(sites.data ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
-          ]}
-          onChange={(v) => patch({ siteId: v, deviceId: '' })}
-        />
-        {filters.deviceId && (
-          <FilterOptions
-            label="设备"
-            value="current"
-            options={[
-              { label: '全部', value: '' },
-              { label: `当前设备 #${filters.deviceId}`, value: 'current' },
-            ]}
-            onChange={(v) => {
-              if (!v) patch({ deviceId: '' })
-            }}
-          />
-        )}
-        <FilterOptions
-          label="级别"
+          label="告警级别"
           value={filters.level ? String(filters.level) : ''}
           options={[
             { label: '全部', value: '' },
@@ -339,11 +359,33 @@ function AlarmList() {
           onChange={(v) => patch({ level: v })}
         />
         <FilterOptions
-          label="类型"
+          label="告警类型"
           value={filters.type ?? ''}
           options={[{ label: '全部', value: '' }, ...Object.entries(TYPES).map(([value, label]) => ({ value, label }))]}
           onChange={(v) => patch({ type: v })}
         />
+        <FilterOptions
+          label="园区"
+          value={filters.siteId ? String(filters.siteId) : ''}
+          options={[
+            { label: '全部', value: '' },
+            ...(sites.data ?? []).map((s) => ({ label: s.name, value: String(s.id) })),
+          ]}
+          onChange={(v) => patch({ siteId: v, deviceSn: '' })}
+        />
+        {filters.deviceSn && (
+          <FilterOptions
+            label="设备"
+            value="current"
+            options={[
+              { label: '全部', value: '' },
+              { label: `当前设备 ${filters.deviceSn}`, value: 'current' },
+            ]}
+            onChange={(v) => {
+              if (!v) patch({ deviceSn: '' })
+            }}
+          />
+        )}
         <TimeFilter
           start={filters.start}
           end={filters.end}
@@ -351,146 +393,148 @@ function AlarmList() {
           apply={(start, end, range) => patch({ start, end, range })}
         />
       </Sheet>
-      <ProcessSheet
-        ids={processing}
-        close={() => setProcessing(null)}
-        done={() => {
-          setSelected([])
-          setMulti(false)
-        }}
-      />
+
+      <Sheet
+        title={`批量处理 (${picked.size} 条)`}
+        visible={handling}
+        close={() => setHandling(false)}
+        footer={
+          <button type="button" className="lg-btn lg-btn-primary" disabled={busy} onClick={() => void submitBatch()}>
+            {busy ? '处理中…' : '确认处理'}
+          </button>
+        }
+      >
+        <div className="lg-field">
+          <label htmlFor="lg-batch-note">处理备注（选填）</label>
+          <div className="lg-input-wrap">
+            <textarea
+              id="lg-batch-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="例如：现场巡检已恢复"
+              maxLength={500}
+            />
+          </div>
+        </div>
+      </Sheet>
     </Page>
   )
 }
-export function ProcessSheet({ ids, close, done }: { ids: number[] | null; close: () => void; done?: () => void }) {
-  const cid = useCompanyId(),
-    me = useMe(),
-    [remark, setRemark] = useState(''),
-    [busy, setBusy] = useState(false),
-    lock = useRef(false),
-    alive = useRef(true)
-  useEffect(() => {
-    alive.current = true
-    return () => {
-      alive.current = false
-    }
-  }, [])
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each selected ID set starts a new processing form
-  useEffect(() => {
-    setRemark('')
-  }, [ids])
-  const submit = async () => {
-    if (!ids?.length || lock.current) return
-    lock.current = true
+
+function AlarmDetail({ id }: { id: number }) {
+  const cid = useCompanyId()
+  const me = useMe()
+  const qc = useQueryClient()
+  const q = useQuery(alarmDetailQuery(cid, id))
+  const a = q.data
+  const [note, setNote] = useState('')
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const handle = async () => {
+    if (!a || busy) return
     setBusy(true)
     try {
-      const result = await processAlarms(cid, ids, remark.trim())
-      if (alive.current) {
-        Toast.show({
-          content: `实际处理 ${result.affected} 条告警${result.affected < ids.length ? '，其余可能已被他人处理或不再可访问' : ''}`,
-        })
-        done?.()
-        close()
-      }
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['app', cid, 'alarms'] }),
-        queryClient.invalidateQueries({ queryKey: ['app', cid, 'devices'] }),
-      ])
+      await processAlarms(cid, [a.id], note.trim())
+      Toast.show('告警已处理')
+      setOpen(false)
+      setNote('')
+      await qc.invalidateQueries({ queryKey: ['app', cid, 'alarms'] })
     } catch (e) {
-      if (alive.current) showFailure(e)
+      showFailure(e)
     } finally {
-      lock.current = false
-      if (alive.current) setBusy(false)
+      setBusy(false)
     }
   }
-  return (
-    <Sheet
-      title={`处理 ${ids?.length ?? 0} 条告警`}
-      visible={!!ids}
-      dismissible={!busy}
-      footer={
-        <Button block color="primary" loading={busy} onClick={submit}>
-          确认处理
-        </Button>
-      }
-      close={() => {
-        if (!busy) close()
-      }}
-    >
-      <p className="h5-notice">
-        只处理所选 ID，不会处理其他记录。人工处理不代表异常已解除；处理状态对同一设备的其他授权企业共享。
-      </p>
-      <p>处理人：{me.nickname || me.username}</p>
-      <TextArea
-        placeholder="处理备注（选填）"
-        value={remark}
-        onChange={setRemark}
-        maxLength={2000}
-        showCount
-        autoSize={{ minRows: 3, maxRows: 6 }}
-        disabled={busy}
-      />
-    </Sheet>
-  )
-}
-function AlarmDetail({ id }: { id: number }) {
-  const cid = useCompanyId(),
-    query = useQuery(alarmDetailQuery(cid, id)),
-    [processing, setProcessing] = useState<number[] | null>(null),
-    a = query.data
+
   return (
     <Page title="告警详情">
-      {query.isPending ? (
+      {q.isPending ? (
         <Loading />
-      ) : query.isError ? (
-        <Failure
-          error={query.error}
-          retry={() => {
-            void query.refetch()
-          }}
-        />
+      ) : q.isError ? (
+        <Failure error={q.error} retry={() => void q.refetch()} />
       ) : (
         a && (
           <>
             <Card>
-              <div className="h5-tags">
-                <span className={`h5-level level-${a.level}`}>{LEVELS[a.level] ?? a.level}</span>
-                <StatusTag>{a.processed ? '已处理' : '未处理'}</StatusTag>
+              <div className="lg-tag-row" style={{ marginBottom: 10 }}>
+                <StatusTag tone={a.level <= 2 ? 'danger' : 'warning'}>{LEVELS[a.level] ?? '告警'}</StatusTag>
+                <StatusTag tone={a.processed ? 'success' : 'plain'}>{a.processed ? '已处理' : '未处理'}</StatusTag>
+                <StatusTag tone="plain">{TYPES[a.type] ?? a.type}</StatusTag>
               </div>
-              <h1>{a.description || '设备告警'}</h1>
-              <p>
-                {a.deviceName} · SN {a.deviceSn}
-              </p>
+              <div style={{ fontSize: 21, fontWeight: 850, lineHeight: 1.35, color: 'var(--lg-ink)' }}>
+                {a.description || '设备告警'}
+              </div>
+              <div className="lg-list-sub" style={{ marginTop: 6 }}>
+                {a.deviceName || a.deviceSn} · {a.deviceSn}
+              </div>
             </Card>
-            <Card title="告警详情">
+
+            <Card>
               <DetailList
                 items={[
-                  { label: '类型', value: TYPES[a.type] },
-                  { label: '触发时间', value: fmtDateTime(a.createdAt) },
-                  { label: '触发值', value: a.triggerValue ?? '—' },
-                  { label: '通道', value: a.channel ?? '—' },
+                  { label: '告警类型', value: TYPES[a.type] ?? a.type },
+                  { label: '首次触发', value: fmtDateTime(a.createdAt) },
+                  { label: '最近触发', value: fmtDateTime(a.lastAlarmAt) },
+                  { label: '触发次数', value: `${a.alarmCount} 次` },
+                  { label: '通道', value: a.channel != null ? `通道 ${a.channel}` : '—' },
+                  { label: '触发值', value: a.triggerValue != null ? String(a.triggerValue) : '—' },
+                  ...(a.processed
+                    ? [
+                        { label: '处理人', value: a.processorName || me.nickname || '—' },
+                        { label: '处理时间', value: fmtDateTime(a.processedAt) },
+                        { label: '处理备注', value: a.processRemark || '—' },
+                      ]
+                    : []),
                 ]}
               />
             </Card>
+
             {a.processed ? (
-              <Card title="处理信息">
-                <p>
-                  {a.processorName} · {fmtDateTime(a.processedAt)}
-                </p>
-                <p>{a.processRemark || '未填写备注'}</p>
-              </Card>
+              <div className="lg-notice lg-notice-success">该告警已完成处理</div>
             ) : (
-              <Button block color="primary" onClick={() => setProcessing([a.id])}>
+              <button type="button" className="lg-btn lg-btn-primary" onClick={() => setOpen(true)}>
                 处理此告警
-              </Button>
+              </button>
             )}
-            <Link className="h5-navigation-card" to={`/h5/${cid}/devices?deviceId=${a.deviceId}`}>
-              查看关联设备 ›
-            </Link>
+
+            <div style={{ textAlign: 'center', marginTop: 14 }}>
+              <Link
+                className="lg-sec-link"
+                style={{ color: '#fff', fontSize: 14 }}
+                to={`/h5/${cid}/devices?deviceSn=${encodeURIComponent(a.deviceSn)}`}
+              >
+                查看关联设备
+                <Icon name="chevR" size={16} />
+              </Link>
+            </div>
+
+            <Sheet
+              title="处理告警"
+              visible={open}
+              close={() => setOpen(false)}
+              footer={
+                <button type="button" className="lg-btn lg-btn-primary" disabled={busy} onClick={() => void handle()}>
+                  {busy ? '处理中…' : '确认处理'}
+                </button>
+              }
+            >
+              <div className="lg-field">
+                <label htmlFor="lg-alarm-note">处理备注（选填）</label>
+                <div className="lg-input-wrap">
+                  <textarea
+                    id="lg-alarm-note"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="填写处理过程或原因"
+                    maxLength={500}
+                  />
+                </div>
+              </div>
+            </Sheet>
           </>
         )
       )}
-      <ProcessSheet ids={processing} close={() => setProcessing(null)} />
     </Page>
   )
 }

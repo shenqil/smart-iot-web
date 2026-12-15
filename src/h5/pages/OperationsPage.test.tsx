@@ -1,8 +1,6 @@
 import { fetchOperationsPage, type RelayOp } from '@shared/api/relay'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
-import { ConfigProvider } from 'antd-mobile'
-import zhCN from 'antd-mobile/es/locales/zh-CN'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -22,7 +20,6 @@ vi.mock('@shared/api/relay', async (importOriginal) => {
 
 const record = (id: number, sn: string): RelayOp => ({
   id,
-  deviceId: 7,
   deviceName: '水泵',
   deviceSn: sn,
   channel: 1,
@@ -47,9 +44,7 @@ function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const view = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
-      <ConfigProvider locale={zhCN}>
-        <MemoryRouter initialEntries={['/h5/3/operations']}>{children}</MemoryRouter>
-      </ConfigProvider>
+      <MemoryRouter initialEntries={['/h5/3/operations']}>{children}</MemoryRouter>
     </QueryClientProvider>
   )
   render(<OperationsPage />, { wrapper: view })
@@ -71,13 +66,14 @@ describe('操作记录', () => {
     try {
       setup()
       expect(await screen.findByText('SN A001')).toBeInTheDocument()
+      const loadMore = screen.getByRole('button', { name: '加载更多' })
+      loadMore.click()
       expect(await screen.findByText('SN A002')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: '下一页' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: '上一页' })).not.toBeInTheDocument()
       expect(screen.getByText('没有更多了')).toBeInTheDocument()
       const filterBtn = screen.getByRole('button', { name: '筛选记录' })
-      expect(filterBtn.closest('.h5-search-row')).toBeInTheDocument()
-      expect(filterBtn.closest('.adm-nav-bar')).not.toBeInTheDocument()
+      expect(filterBtn.closest('.lg-searchbar')).toBeInTheDocument()
       expect(fetchOperationsPage).toHaveBeenCalledTimes(2)
       expect(vi.mocked(fetchOperationsPage).mock.calls[0]?.[1].cursor).toBeUndefined()
       expect(vi.mocked(fetchOperationsPage).mock.calls[1]?.[1].cursor).toBe('1')

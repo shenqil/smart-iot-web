@@ -9,8 +9,8 @@ beforeEach(() => {
 })
 describe('H5 URL 与筛选', () => {
   it('保留旧数据端深链条件，管理端与大屏不跳转', () => {
-    expect(mobileEquivalent('/app/3/monitor', '?deviceId=7&siteId=8&tab=history')).toBe(
-      '/h5/3/devices?deviceId=7&siteId=8&tab=history',
+    expect(mobileEquivalent('/app/3/monitor', '?deviceSn=SN007&siteId=8&tab=history')).toBe(
+      '/h5/3/devices?deviceSn=SN007&siteId=8&tab=history',
     )
     expect(mobileEquivalent('/app/3/monitor', '')).toBe('/h5/3/home')
     expect(mobileEquivalent('/app/3/alarms', '?processed=false')).toBe('/h5/3/alarms?processed=false')
@@ -43,7 +43,7 @@ describe('H5 URL 与筛选', () => {
 describe('本地偏好隔离', () => {
   it('按账号和企业隔离关注；取消关注不影响其他范围', () => {
     const s = useMobilePreferences.getState(),
-      d = { id: 1, name: '温室' }
+      d = { deviceSn: 'SN1', name: '温室' }
     s.toggle(1, 2, d)
     s.toggle(2, 2, d)
     s.toggle(1, 3, d)
@@ -55,12 +55,12 @@ describe('本地偏好隔离', () => {
   })
   it('最近访问去重、更新名称和园区，最多 20 条', () => {
     const s = useMobilePreferences.getState()
-    for (let id = 1; id <= 25; id++) s.visit(1, 2, { id, name: String(id) })
-    s.visit(1, 2, { id: 20, name: '新名称', siteId: 7 })
+    for (let id = 1; id <= 25; id++) s.visit(1, 2, { deviceSn: `SN${id}`, name: String(id) })
+    s.visit(1, 2, { deviceSn: 'SN20', name: '新名称', siteId: 7 })
     const list = useMobilePreferences.getState().entries['1:2'].recent
     expect(list).toHaveLength(20)
-    expect(list[0]).toEqual({ id: 20, name: '新名称', siteId: 7 })
-    expect(list.filter((d) => d.id === 20)).toHaveLength(1)
+    expect(list[0]).toEqual({ deviceSn: 'SN20', name: '新名称', siteId: 7 })
+    expect(list.filter((d) => d.deviceSn === 'SN20')).toHaveLength(1)
   })
 })
 describe('历史范围与畸形深链', () => {

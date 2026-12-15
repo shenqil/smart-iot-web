@@ -1,35 +1,32 @@
 import { useDeviceTypes } from '@shared/api/dict'
 import { appSitesQuery } from '@shared/api/site'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { SearchBar } from 'antd-mobile'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
 import { listDevices } from '../api'
 import { DeviceStatus } from '../components/DeviceStatus'
-import { Failure, Icon, Loading, MobileListView, Sheet } from '../ui'
+import { deviceTileStyle } from '../deviceCards'
+import { Failure, Icon, Loading, MobileListView, SearchFilterBar, Sheet } from '../ui'
 
-/** 左侧园区列表，右侧搜索与设备列表联动。 */
 export function DeviceSwitcher({
   open,
   close,
-  currentId,
+  currentSn,
   siteId,
 }: {
   open: boolean
   close: () => void
-  currentId: number
+  currentSn: string
   siteId?: number
 }) {
-  const cid = useCompanyId(),
-    navigate = useNavigate(),
-    types = useDeviceTypes()
+  const cid = useCompanyId()
+  const navigate = useNavigate()
+  const types = useDeviceTypes()
   const sites = useQuery({ ...appSitesQuery(cid), enabled: open })
   const [site, setSite] = useState<number | undefined>(siteId)
   const [search, setSearch] = useState('')
   const [keyword, setKeyword] = useState('')
-  const listRef = useRef<HTMLDivElement>(null)
-  const activeSiteRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -39,19 +36,14 @@ export function DeviceSwitcher({
   }, [open, siteId])
 
   useEffect(() => {
-    if (!open || !sites.isSuccess) return
-    activeSiteRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [open, sites.isSuccess])
-
-  useEffect(() => {
     const timer = setTimeout(() => setKeyword(search.trim()), 300)
     return () => clearTimeout(timer)
   }, [search])
 
   const siteList = sites.data ?? []
-  const hasSites = siteList.length > 0
   const currentSite = siteList.find((item) => item.id === site)
   const activeSiteId = currentSite?.id
+
   const query = useInfiniteQuery({
     queryKey: ['app', cid, 'devices', 'switcher', activeSiteId ?? 'all', keyword],
     initialPageParam: 1,
@@ -60,127 +52,108 @@ export function DeviceSwitcher({
     getNextPageParam: (last) => (last.page * last.pageSize < last.totalCount ? last.page + 1 : undefined),
     enabled: open && sites.isSuccess,
   })
+
   const devices = useMemo(
     () => [
       ...new Map(
-        (query.data?.pages.flatMap((page) => page.records ?? []) ?? []).map((device) => [device.id, device]),
+        (query.data?.pages.flatMap((page) => page.records ?? []) ?? []).map((device) => [device.deviceSn, device]),
       ).values(),
     ],
     [query.data?.pages],
   )
-  const totalCount = query.data?.pages[0]?.totalCount
-
-  const selectSite = (nextSite: number | undefined) => {
-    if (nextSite === activeSiteId) return
-    setSite(nextSite)
-    setSearch('')
-    setKeyword('')
-    if (listRef.current) listRef.current.scrollTop = 0
-  }
 
   return (
-    <Sheet title="切换设备" visible={open} close={close} className="h5-switch-sheet">
+    <Sheet title="切换设备" visible={open} close={close}>
       {sites.isLoading ? (
-        <div className="h5-switch-state">
-          <Loading />
-        </div>
+        <Loading />
       ) : sites.isError ? (
-        <div className="h5-switch-state">
-          <Failure
-            error={sites.error}
-            retry={() => {
-              void sites.refetch()
-            }}
-          />
-        </div>
+        <Failure error={sites.error} retry={() => void sites.refetch()} />
       ) : (
-        <div className="h5-switch-layout">
-          {hasSites && (
-            <div className="h5-switch-sites" role="tablist" aria-label="园区">
+        <>
+          {siteList.length > 0 && (
+            <div className="lg-chips">
               <button
-                ref={activeSiteId == null ? activeSiteRef : undefined}
                 type="button"
-                role="tab"
-                aria-selected={activeSiteId == null}
-                className={`h5-switch-site${activeSiteId == null ? ' is-current' : ''}`}
-                onClick={() => selectSite(undefined)}
+                className={`lg-chip${activeSiteId == null ? ' active' : ''}`}
+                onClick={() => setSite(undefined)}
               >
-                <span>全部</span>
+                全部
               </button>
-              {siteList.map((item) => {
-                const active = item.id === activeSiteId
-                return (
-                  <button
-                    key={item.id}
-                    ref={active ? activeSiteRef : undefined}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`h5-switch-site${active ? ' is-current' : ''}`}
-                    onClick={() => selectSite(item.id)}
-                  >
-                    <span>{item.name}</span>
-                  </button>
-                )
-              })}
+              {siteList.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={item.id === activeSiteId}
+                  className={`lg-chip${item.id === activeSiteId ? ' active' : ''}`}
+                  onClick={() => {
+                    setSite(item.id)
+                    setSearch('')
+                    setKeyword('')
+                  }}
+                >
+                  {item.name}
+                </button>
+              ))}
             </div>
           )}
-          <div className="h5-switch-pane">
-            <div className="h5-switch-search">
-              <SearchBar
-                value={search}
-                onChange={setSearch}
-                placeholder={currentSite ? `搜索「${currentSite.name}」设备` : '搜索全部设备'}
-              />
-              <div className="h5-switch-summary">
-                <span>{currentSite ? currentSite.name : '全部园区'}</span>
-                {typeof totalCount === 'number' && !query.isLoading && <span>共 {totalCount} 台</span>}
-              </div>
-            </div>
-            <div className="h5-switch-list" ref={listRef}>
-              <MobileListView
-                items={devices}
-                keyExtractor={(device) => device.id}
-                isPending={query.isLoading}
-                isError={query.isError}
-                error={query.error}
-                onRetry={() => {
-                  void query.refetch()
-                }}
-                hasMore={!!query.hasNextPage}
-                loadMore={async () => {
-                  await query.fetchNextPage()
-                }}
-                emptyTitle={keyword ? '没有匹配的设备' : currentSite ? '这个园区没有设备' : '暂无设备'}
-                emptyContent=""
-                renderItem={(device) => (
-                  <button
-                    type="button"
-                    className={`h5-switch-device${device.id === currentId ? ' is-current' : ''}`}
-                    aria-current={device.id === currentId ? 'true' : undefined}
-                    onClick={() => {
-                      navigate(
-                        `/h5/${cid}/devices?deviceId=${device.id}${activeSiteId != null ? `&siteId=${activeSiteId}` : ''}`,
-                      )
-                      close()
-                    }}
-                  >
-                    <span>
-                      <strong>{device.name}</strong>
-                      <small>
-                        {types.nameOf(device.deviceTypeId)} · SN {device.deviceSn}
-                      </small>
+
+          <SearchFilterBar
+            sticky={false}
+            value={search}
+            onChange={setSearch}
+            placeholder={currentSite ? `搜索「${currentSite.name}」设备` : '搜索全部设备'}
+          />
+
+          <MobileListView
+            items={devices}
+            keyExtractor={(device) => device.deviceSn}
+            cardWrap={false}
+            isPending={query.isLoading}
+            isError={query.isError}
+            error={query.error}
+            onRetry={() => void query.refetch()}
+            hasMore={!!query.hasNextPage}
+            loadMore={async () => {
+              await query.fetchNextPage()
+            }}
+            emptyTitle={keyword ? '没有匹配的设备' : '暂无设备'}
+            renderItem={(device) => {
+              const typeName = types.nameOf(device.deviceTypeId)
+              const tile = deviceTileStyle(typeName)
+              const isCurrent = device.deviceSn === currentSn
+              return (
+                <button
+                  type="button"
+                  className={`lg-pick-row${isCurrent ? ' sel' : ''}`}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  onClick={() => {
+                    navigate(
+                      `/h5/${cid}/devices?deviceSn=${encodeURIComponent(device.deviceSn)}${activeSiteId != null ? `&siteId=${activeSiteId}` : ''}`,
+                    )
+                    close()
+                  }}
+                >
+                  <span className="lg-tile lg-tile-sm" style={{ background: tile.bg }}>
+                    <Icon name={tile.icon} size={18} />
+                  </span>
+                  <span className="lg-grow">
+                    <span className="lg-list-name lg-ellipsis">{device.name}</span>
+                    <span className="lg-list-sub lg-ellipsis">
+                      {typeName} · {device.deviceSn}
                     </span>
-                    <span className="h5-switch-mark">
-                      {device.id === currentId && <Icon name="check" size={16} />}
-                      <DeviceStatus online={device.online} />
+                  </span>
+                  <DeviceStatus online={device.online} onlineState={device.onlineState} />
+                  {isCurrent && (
+                    <span style={{ color: 'var(--lg-green)' }}>
+                      <Icon name="check" size={18} />
                     </span>
-                  </button>
-                )}
-              />
-            </div>
-          </div>
-        </div>
+                  )}
+                </button>
+              )
+            }}
+          />
+        </>
       )}
     </Sheet>
   )

@@ -3,10 +3,10 @@ import { queryOptions } from '@tanstack/react-query'
 import { api, companyHeader, unwrap } from '@/api/client'
 
 export interface DeviceFilters extends AppDeviceFilters {
-  deviceId?: number
+  deviceSn?: string
 }
 export async function listDevices(companyId: number, filters: DeviceFilters, signal?: AbortSignal) {
-  const { deviceId: _deviceId, ...query } = filters
+  const { deviceSn: _deviceSn, ...query } = filters
   const page = await unwrap(
     api.GET('/api/v1/app/devices', {
       params: { header: companyHeader(companyId), query: { page: 1, pageSize: 20, sort: 'name', ...query } },
@@ -33,13 +33,13 @@ export const manageableCompanyQuery = (companyId: number) =>
     staleTime: 60_000,
   })
 
-export const mobileDeviceQuery = (companyId: number, deviceId: number, siteId?: number) =>
+export const mobileDeviceQuery = (companyId: number, deviceSn: string, siteId?: number) =>
   queryOptions({
-    queryKey: ['app', companyId, 'devices', 'detail', deviceId, siteId ?? null],
+    queryKey: ['app', companyId, 'devices', 'detail', deviceSn, siteId ?? null],
     queryFn: ({ signal }) =>
       unwrap(
-        api.GET('/api/v1/app/devices/{id}', {
-          params: { header: companyHeader(companyId), path: { id: deviceId } },
+        api.GET('/api/v1/app/devices/{sn}', {
+          params: { header: companyHeader(companyId), path: { sn: deviceSn } },
           signal,
         }),
       ),

@@ -1,4 +1,3 @@
-import { Button } from 'antd-mobile'
 import { useEffect, useState } from 'react'
 import { BIZ_TZ, bizNow, dayjs } from '@/lib/time'
 import { parseBizTime } from '../analysisRange'
@@ -93,28 +92,34 @@ export function TimeFilter({
       <FilterOptions label="时间" value={selected} options={PRESETS} onChange={choose} />
       {selected === 'custom' && (
         <>
-          <label className="h5-field">
-            开始时间
-            <input
-              type="datetime-local"
-              min={bizNow().subtract(1, 'month').startOf('month').format('YYYY-MM-DDTHH:mm')}
-              max={bizNow().format('YYYY-MM-DDTHH:mm')}
-              value={a}
-              onChange={(e) => setA(e.target.value)}
-            />
-          </label>
-          <label className="h5-field">
-            结束时间
-            <input
-              type="datetime-local"
-              value={b}
-              max={bizNow().format('YYYY-MM-DDTHH:mm')}
-              onChange={(e) => setB(e.target.value)}
-            />
-          </label>
-          <Button
-            block
-            fill="outline"
+          <div className="lg-field">
+            <label htmlFor="lg-time-start">开始时间</label>
+            <div className="lg-input-wrap">
+              <input
+                id="lg-time-start"
+                type="datetime-local"
+                min={bizNow().subtract(1, 'month').startOf('month').format('YYYY-MM-DDTHH:mm')}
+                max={bizNow().format('YYYY-MM-DDTHH:mm')}
+                value={a}
+                onChange={(e) => setA(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="lg-field">
+            <label htmlFor="lg-time-end">结束时间</label>
+            <div className="lg-input-wrap">
+              <input
+                id="lg-time-end"
+                type="datetime-local"
+                value={b}
+                max={bizNow().format('YYYY-MM-DDTHH:mm')}
+                onChange={(e) => setB(e.target.value)}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            className="lg-btn lg-btn-ghost"
             onClick={() => {
               const error = validateRecordRange(a, b)
               if (error) {
@@ -125,7 +130,7 @@ export function TimeFilter({
             }}
           >
             应用时间
-          </Button>
+          </button>
         </>
       )}
     </section>

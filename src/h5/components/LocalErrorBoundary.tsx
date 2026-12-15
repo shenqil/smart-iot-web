@@ -1,6 +1,6 @@
-import { Button, ErrorBlock } from 'antd-mobile'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { errorText } from '@/api/errors'
+import { Icon } from './Icon'
 
 export interface LocalErrorBoundaryProps {
   children: ReactNode
@@ -16,8 +16,7 @@ interface State {
 
 /**
  * 局部微隔离错误边界：
- * 隔离高风险第三方库（ezuikit-js 视频流、ECharts 遥测图表、Leaflet 地图）的渲染异常，
- * 避免局部异常向外冒泡导致整个 H5 页面崩溃白屏。
+ * 隔离高风险第三方库（ezuikit-js 视频流、ECharts 遥测图表、Leaflet 地图）的渲染异常。
  */
 export class LocalErrorBoundary extends Component<LocalErrorBoundaryProps, State> {
   override state: State = {
@@ -54,17 +53,15 @@ export class LocalErrorBoundary extends Component<LocalErrorBoundaryProps, State
     }
 
     return (
-      <div className="h5-state h5-local-error" role="alert">
-        <ErrorBlock
-          status="default"
-          title={fallbackTitle}
-          description={errorText(error) || '渲染遇到问题，您可以尝试重新加载'}
-        />
-        <div style={{ marginTop: 12 }}>
-          <Button size="small" fill="outline" color="primary" onClick={this.reset}>
-            重试
-          </Button>
+      <div className="lg-card lg-empty" role="alert">
+        <div className="lg-empty-halo" style={{ color: 'var(--lg-red)' }}>
+          <Icon name="alert" size={24} />
         </div>
+        <div className="lg-empty-title">{fallbackTitle}</div>
+        <div className="lg-empty-desc">{errorText(error) || '渲染遇到问题，您可以尝试重新加载'}</div>
+        <button type="button" className="lg-btn lg-btn-ghost lg-btn-sm" style={{ marginTop: 14 }} onClick={this.reset}>
+          重试
+        </button>
       </div>
     )
   }

@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 describe('设备卡片数据状态', () => {
   it('详情刷新失败后停止显示缓存读数，避免失权后展示旧数据', async () => {
-    const qc = setup(<DeviceBookmarkCard bookmark={{ id: 1, name: '温室 A' }} />)
+    const qc = setup(<DeviceBookmarkCard bookmark={{ deviceSn: 'A', name: '温室 A' }} />)
     expect(screen.getByText('26.8')).toBeInTheDocument()
     mock.detail.mockRejectedValue(new Error('已撤销授权'))
     await act(async () => {
@@ -55,15 +55,15 @@ describe('设备卡片数据状态', () => {
       <DeviceListItem
         device={device}
         typeName="气象站"
-        to="/h5/3/devices?deviceId=1"
+        to="/h5/3/devices?deviceSn=A"
         favorite={false}
         onFavorite={() => {}}
       />,
     )
-    expect(screen.getByRole('img', { name: '在线' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: '在线' })).toBeInTheDocument()
     expect(screen.getByText(/26\.8/)).toBeInTheDocument()
     await act(async () => qc.setQueryData(['realtime'], { online: false, sensors: [26.8] }))
-    await waitFor(() => expect(screen.getByRole('img', { name: '离线' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('status', { name: '离线' })).toBeInTheDocument())
   })
   it('实时请求失败时标明刷新失败，不用空白冒充无读数', async () => {
     mock.realtime.mockRejectedValue(new Error('网络中断'))
@@ -74,7 +74,7 @@ describe('设备卡片数据状态', () => {
           <DeviceListItem
             device={device}
             typeName="气象站"
-            to="/h5/3/devices?deviceId=1"
+            to="/h5/3/devices?deviceSn=A"
             favorite={false}
             onFavorite={() => {}}
           />
@@ -94,7 +94,7 @@ describe('设备卡片数据状态', () => {
           <DeviceListItem
             device={device}
             typeName="气象站"
-            to="/h5/3/devices?deviceId=1"
+            to="/h5/3/devices?deviceSn=A"
             favorite={false}
             onFavorite={() => {}}
           />
@@ -108,14 +108,14 @@ describe('设备卡片数据状态', () => {
           <DeviceListItem
             device={{ ...device, online: true, sensors: [] }}
             typeName="视频监控"
-            to="/h5/3/devices?deviceId=1"
+            to="/h5/3/devices?deviceSn=A"
             favorite={false}
             onFavorite={() => {}}
           />
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    expect(screen.getByRole('img', { name: '在线' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: '在线' })).toBeInTheDocument()
     expect(screen.queryByText(/等待上报/)).not.toBeInTheDocument()
   })
 })

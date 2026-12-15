@@ -64,19 +64,14 @@ function setup() {
   )
 }
 describe('H5 首页', () => {
-  it('显示类型分布，不显示欢迎语、顶栏和快捷按钮', async () => {
+  it('显示企业概况、告警横幅与设备类型分布', async () => {
     setup()
     expect(screen.getByText('智慧农业')).toBeInTheDocument()
     expect(screen.getByText('管理员 · 正常 · 长期有效')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '企业资料 ›' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '企业资料' })).toBeInTheDocument()
     expect(await screen.findByText('气象站')).toBeInTheDocument()
-    expect(screen.queryByText('园区尽在掌握')).not.toBeInTheDocument()
-    expect(screen.queryByText('智能物联网')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '我的账户' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '打开快捷入口' })).not.toBeInTheDocument()
-    expect(screen.queryByText('远程控制')).not.toBeInTheDocument()
     expect(screen.getByText('土壤站')).toBeInTheDocument()
-    expect(screen.getByText('气象站').closest('a')?.querySelector('i')).toHaveStyle({
+    expect(screen.getByText('气象站').closest('a')?.querySelector('.lg-legend-dot')).toHaveStyle({
       backgroundColor: deviceTypeColor(1),
     })
   })

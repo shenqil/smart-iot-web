@@ -1,6 +1,6 @@
 import { type AppSensor, agoText, type Readings, readSensor } from '@shared/telemetry/lib/realtime'
 import { SensorTile } from '../components/SensorTile'
-import { Card, Notice } from '../ui'
+import { Notice } from '../ui'
 
 export function RealtimePanel({
   sensors,
@@ -32,32 +32,29 @@ export function RealtimePanel({
     }
     return alert(a) - alert(b) || a.channel - b.channel
   })
+
   return (
     <>
-      {online === false && <Notice>设备离线，显示最后一次数据。</Notice>}
-      {stale && <Notice tone="warning">设备仍在线，但传感器数据已超过三个采集周期未更新。</Notice>}
-      <Card
-        title={
-          <>
-            实时数据<small>{sensors.length} 路</small>
-          </>
-        }
-      >
-        {isError && <p className="h5-reading-note">刷新失败{hasData ? '，保留上次读数' : '，下拉重试'}</p>}
-        {outOfRange > 0 && <p className="h5-reading-note">{outOfRange} 路超出量程</p>}
-        <p className="h5-muted">更新于 {agoText(updatedAt, now)}</p>
-        <div className="h5-reading-grid">
-          {ordered.map((sensor) => (
-            <SensorTile
-              key={sensor.channel}
-              sensor={sensor}
-              values={values}
-              trail={trail[sensor.channel] ?? []}
-              online={online}
-            />
-          ))}
-        </div>
-      </Card>
+      {online === false && <Notice>设备离线，显示最后一次上报数据。</Notice>}
+      {stale && <Notice tone="warning">设备在线，但传感器数据已超过三个采集周期未更新。</Notice>}
+      {isError && <Notice tone="warning">刷新失败{hasData ? '，保留上次读数' : '，下拉重试'}</Notice>}
+      {outOfRange > 0 && <Notice tone="warning">{outOfRange} 路传感器超出量程</Notice>}
+
+      <div className="lg-metric-grid">
+        {ordered.map((sensor) => (
+          <SensorTile
+            key={sensor.channel}
+            sensor={sensor}
+            values={values}
+            trail={trail[sensor.channel] ?? []}
+            online={online}
+          />
+        ))}
+      </div>
+
+      <p className="lg-hint lg-hint-light" style={{ textAlign: 'center' }}>
+        共 {sensors.length} 路传感器 · 数据更新于 {agoText(updatedAt, now)}
+      </p>
     </>
   )
 }

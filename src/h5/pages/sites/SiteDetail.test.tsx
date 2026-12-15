@@ -83,8 +83,8 @@ describe('园区详情', () => {
       queryFn: async () => ({ deviceCount: 6 }),
     }))
     const { container } = renderDetail(2)
-    expect(await screen.findByRole('link', { name: '6设备' })).toHaveAttribute('href', '/h5/3/devices?siteId=2')
-    expect(container.querySelector('.h5-site-head img')).toHaveAttribute('src', 'https://cdn.example/cover.jpg')
+    expect(await screen.findByRole('link', { name: '园区设备' })).toHaveAttribute('href', '/h5/3/devices?siteId=2')
+    expect(container.querySelector('.lg-park-hero img')).toHaveAttribute('src', 'https://cdn.example/cover.jpg')
     expect(screen.getAllByRole('img', { name: '东区园区照片' }).map((img) => img.getAttribute('src'))).toEqual([
       'https://cdn.example/gallery.jpg',
     ])
@@ -104,7 +104,7 @@ describe('园区详情', () => {
     }))
     const { container } = renderDetail(2)
     expect(await screen.findByRole('heading', { name: '东区' })).toBeInTheDocument()
-    expect(container.querySelector('.h5-site-head img')).toHaveAttribute('src', 'https://cdn.example/first.jpg')
+    expect(container.querySelector('.lg-park-hero img')).toHaveAttribute('src', 'https://cdn.example/first.jpg')
     expect(screen.getAllByRole('img', { name: '东区园区照片' }).map((img) => img.getAttribute('src'))).toEqual([
       'https://cdn.example/second.jpg',
     ])
@@ -131,8 +131,8 @@ describe('园区详情', () => {
     renderDetail(2)
     fireEvent.click(await screen.findByRole('button', { name: '重新加载' }))
     expect(calls).toBe(2)
-    expect(screen.getByRole('link', { name: /设备$/ })).toHaveAttribute('href', '/h5/3/devices?siteId=2')
-    expect(screen.getByRole('link', { name: '4未处理告警' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '园区设备' })).toHaveAttribute('href', '/h5/3/devices?siteId=2')
+    expect(screen.getByRole('link', { name: '园区告警' })).toHaveAttribute(
       'href',
       '/h5/3/alarms?siteId=2&processed=false',
     )

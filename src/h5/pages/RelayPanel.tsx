@@ -1,4 +1,3 @@
-import { ClockCircleOutlined, LockOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { AppDevice } from '@shared/api/device'
 import {
   type ControlOutcome,
@@ -24,12 +23,11 @@ import {
 import { realtimeKey } from '@shared/telemetry/realtime/api'
 import { RelayGlyph } from '@shared/telemetry/realtime/ChannelGlyph'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Switch } from 'antd-mobile'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCompanyId } from '@/hooks/session'
 import { useNow } from '@/hooks/useNow'
 import { fmtDateTime } from '@/lib/time'
-import { Card, mobileDialog as Dialog, Failure, showFailure, mobileToast as Toast } from '../ui'
+import { Card, mobileDialog as Dialog, Failure, Icon, Notice, showFailure, mobileToast as Toast } from '../ui'
 
 export default function MobileRelayPanel({
   device,
@@ -40,19 +38,19 @@ export default function MobileRelayPanel({
   device: AppDevice
   realtime?: Realtime
   realtimeError?: boolean
-  /** 下拉刷新完成后加一，用来清掉这次控制留下的锁定提示。 */
   refreshTick?: number
 }) {
-  const cid = useCompanyId(),
-    qc = useQueryClient(),
-    now = useNow(10_000),
-    linksQuery = useQuery({ ...relayLinksQuery(cid, device.id), enabled: device.relays.length > 0 }),
-    [denied, setDenied] = useState(''),
-    [deniedTick, setDeniedTick] = useState(refreshTick),
-    [busy, setBusy] = useState<ReadonlySet<number>>(new Set()),
-    busyRef = useRef(new Set<number>()),
-    alive = useRef(true),
-    timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const cid = useCompanyId()
+  const qc = useQueryClient()
+  const now = useNow(10_000)
+  const linksQuery = useQuery({ ...relayLinksQuery(cid, device.deviceSn), enabled: device.relays.length > 0 })
+  const [denied, setDenied] = useState('')
+  const [deniedTick, setDeniedTick] = useState(refreshTick)
+  const [busy, setBusy] = useState<ReadonlySet<number>>(new Set())
+  const busyRef = useRef(new Set<number>())
+  const alive = useRef(true)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
   if (refreshTick !== deniedTick) {
     setDeniedTick(refreshTick)
     setDenied('')
@@ -79,11 +77,11 @@ export default function MobileRelayPanel({
   const relays = byChannel(device.relays)
 
   const showLinkageRules = (relay: AppRelay, link: RelayLink) => {
-    Dialog.alert({
+    void Dialog.alert({
       title: `${channelName(relay)} · 联动规则`,
       content: (
-        <div className="space-y-1.5 text-left text-xs">
-          <div>受以下告警规则联动控制 (告警时自动执行)：</div>
+        <div style={{ textAlign: 'left', fontSize: 13, lineHeight: 1.6 }}>
+          <div>受以下告警规则联动控制（告警时自动执行）：</div>
           {link.linkages.map((l) => (
             <div key={l.ruleId}>
               · {linkageTriggerText(l)} → {linkageActionText(l.state)}
@@ -96,10 +94,10 @@ export default function MobileRelayPanel({
   }
 
   const showScheduleRules = (relay: AppRelay, link: RelayLink) => {
-    Dialog.alert({
+    void Dialog.alert({
       title: `${channelName(relay)} · 定时规则`,
       content: (
-        <div className="space-y-1.5 text-left text-xs">
+        <div style={{ textAlign: 'left', fontSize: 13, lineHeight: 1.6 }}>
           <div>定时开关：</div>
           {link.schedules.map((s) => (
             <div key={s.id}>
@@ -107,7 +105,7 @@ export default function MobileRelayPanel({
               {s.remark ? ` (${s.remark})` : ''}
             </div>
           ))}
-          {link.next && <div>下一次：{nextActionText(link.next)}</div>}
+          {link.next && <div style={{ marginTop: 6 }}>下一次：{nextActionText(link.next)}</div>}
         </div>
       ),
     })
@@ -117,7 +115,7 @@ export default function MobileRelayPanel({
     const ch = relay.channel
     let outcome: ControlOutcome
     try {
-      outcome = interpretControl({ ok: true, data: await controlRelay(cid, device.id, ch, state, takeover) })
+      outcome = interpretControl({ ok: true, data: await controlRelay(cid, device.deviceSn, ch, state, takeover) })
     } catch (error) {
       outcome = interpretControl({ ok: false, error })
       if (outcome.lockAll && alive.current) setDenied(outcome.message)
@@ -127,14 +125,13 @@ export default function MobileRelayPanel({
       if (alive.current) setBusy(new Set(busyRef.current))
     }
 
-    if (takeover) void qc.invalidateQueries({ queryKey: relayLinksKey(cid, device.id) })
+    if (takeover) void qc.invalidateQueries({ queryKey: relayLinksKey(cid, device.deviceSn) })
     if (outcome.global) return
 
     const name = channelName(relay)
     if (alive.current) {
       Toast.show({
         content: outcome.level === 'success' ? `${name}已${state ? '开启' : '关闭'}` : outcome.message,
-        icon: outcome.level === 'success' ? 'success' : undefined,
       })
     }
 
@@ -185,12 +182,8 @@ export default function MobileRelayPanel({
       return run(relay, next, true)
     }
 
-    if (!next) {
-      // 关闭操作直接下发 (与 PC 逻辑一致：关闭直接下发，开启先确认)
-      return run(relay, 0, false)
-    }
+    if (!next) return run(relay, 0, false)
 
-    // 开启操作二次确认 (与 PC 逻辑一致)
     const ok = await Dialog.confirm({
       title: `开启「${channelName(relay)}」？`,
       content: '确认现场安全后再开启。',
@@ -218,162 +211,125 @@ export default function MobileRelayPanel({
         confirmText: '恢复自动',
         cancelText: '取消',
       })
-      if (!ok) return
-      if (!alive.current) return
-      const r = await releaseRelayHold(cid, device.id, ch)
+      if (!ok || !alive.current) return
+      const r = await releaseRelayHold(cid, device.deviceSn, ch)
       if (alive.current) Toast.show({ content: r.released ? '已恢复自动控制' : '当前未处于接管状态' })
     } catch (e) {
       showFailure(e)
     } finally {
       busyRef.current.delete(ch)
       if (alive.current) setBusy(new Set(busyRef.current))
-      void qc.invalidateQueries({ queryKey: relayLinksKey(cid, device.id) })
+      void qc.invalidateQueries({ queryKey: relayLinksKey(cid, device.deviceSn) })
       void qc.invalidateQueries({ queryKey: ['app', cid, 'operations'] })
     }
   }
 
   return (
-    <Card
-      title={
-        <>
-          控制<small>{relays.length} 路</small>
-        </>
-      }
-    >
-      {realtime?.relaysAt && (
-        <p className="h5-muted" title={fmtDateTime(realtime.relaysAt)}>
-          更新于 {agoText(realtime.relaysAt, now)}
-        </p>
-      )}
-      {linksQuery.isError && (
-        <Failure
-          error={linksQuery.error}
-          retry={() => {
-            void linksQuery.refetch()
-          }}
-        />
-      )}
-      {blocked && <p className="mb-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-700">{blocked}</p>}
-      <div className="flex flex-col gap-2.5">
-        {relays.map((relay) => {
-          const channel = relay.channel,
-            value = realtime?.relays?.[channel],
-            known = value === 0 || value === 1,
-            on = value === 1,
-            link = links.get(channel),
-            isBusy = busy.has(channel),
-            disabled = Boolean(blocked) || !linksQuery.data || isBusy,
-            icon = relay.iconUrl || undefined,
-            kind = relayKind(relay)
+    <>
+      {blocked && <Notice tone="warning">{blocked}</Notice>}
+      {linksQuery.isError && <Failure error={linksQuery.error} retry={() => void linksQuery.refetch()} />}
+
+      <Card
+        className="lg-card-tight"
+        title={`继电器控制（${relays.length} 路）`}
+        extra={
+          realtime?.relaysAt && (
+            <span className="lg-muted" title={fmtDateTime(realtime.relaysAt)}>
+              更新于 {agoText(realtime.relaysAt, now)}
+            </span>
+          )
+        }
+      >
+        {relays.map((relay, index) => {
+          const channel = relay.channel
+          const value = realtime?.relays?.[channel]
+          const known = value === 0 || value === 1
+          const on = value === 1
+          const link = links.get(channel)
+          const isBusy = busy.has(channel)
+          const disabled = Boolean(blocked) || !linksQuery.data || isBusy
+          const icon = relay.iconUrl || undefined
+          const kind = relayKind(relay)
 
           return (
-            <div
-              key={channel}
-              className={`flex items-center gap-3 rounded-xl border border-solid p-3 transition-colors ${
-                on && !blocked ? 'border-[#16765f]/30 bg-[#16765f]/5' : 'border-[#e3ebe3] bg-white'
-              }`}
-            >
-              <span
-                className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                  on
-                    ? 'bg-[var(--h5-primary,#16765f)] text-white shadow-[0_2px_8px_rgba(22,118,95,0.3)]'
-                    : 'bg-[#edf2ee] text-[#799183]'
-                }`}
-              >
-                {icon ? (
-                  <img
-                    src={icon}
-                    alt=""
-                    className={`size-6 object-contain ${on ? 'brightness-0 invert' : 'opacity-60 grayscale'}`}
-                  />
-                ) : (
-                  <RelayGlyph
-                    kind={kind}
-                    className={`size-5.5 ${on && kind === 'fan' ? 'motion-safe:animate-[spin_2.4s_linear_infinite]' : ''}`}
-                  />
-                )}
-              </span>
+            <div key={channel}>
+              {index > 0 && <div className="lg-divider" />}
+              <div className="lg-list-row" style={{ cursor: 'default' }}>
+                <span
+                  className="lg-tile lg-tile-sm"
+                  style={{
+                    background: on
+                      ? 'linear-gradient(150deg,#2fbf8f,#0b7a58)'
+                      : 'linear-gradient(150deg,#94a3b8,#64748b)',
+                  }}
+                >
+                  {icon ? (
+                    <img src={icon} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} />
+                  ) : (
+                    <RelayGlyph kind={kind} className="size-5" />
+                  )}
+                </span>
 
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium text-[var(--h5-text,#233d31)]" title={channelName(relay)}>
-                  {channelName(relay)}
-                </div>
-                <div className="mt-0.5 text-xs text-[var(--h5-muted,#63786d)]">
-                  <span>
+                <div className="lg-grow">
+                  <div className="lg-list-name lg-ellipsis">{channelName(relay)}</div>
+                  <div className="lg-list-sub">
                     通道 {channel} ·{' '}
-                    {known ? (
-                      on ? (
-                        <span className="font-medium text-[var(--h5-primary,#16765f)]">运行中</span>
-                      ) : (
-                        '已关闭'
-                      )
-                    ) : (
-                      '状态未知'
-                    )}
-                  </span>
-                  {isBusy && <span className="ml-1.5 text-amber-600">执行中…</span>}
-                </div>
+                    <span style={{ color: on ? 'var(--lg-green)' : undefined, fontWeight: on ? 700 : undefined }}>
+                      {known ? (on ? '已开启' : '已关闭') : '状态未知'}
+                      {isBusy ? ' · 执行中…' : ''}
+                    </span>
+                  </div>
 
-                {/* 联动与定时角标 */}
-                <div className="mt-1 flex flex-wrap items-center gap-1">
-                  {link && link.linkages.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => showLinkageRules(relay, link)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium text-blue-700"
-                    >
-                      <ThunderboltOutlined className="text-[10px]" /> 联动 {link.linkages.length}
-                    </button>
-                  )}
-                  {link && link.schedules.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => showScheduleRules(relay, link)}
-                      title={link.next ? nextActionText(link.next) : undefined}
-                      aria-label={
-                        link.next
-                          ? `定时 ${link.schedules.length} 组，${nextActionText(link.next)}`
-                          : `定时 ${link.schedules.length} 组`
-                      }
-                      className="inline-flex cursor-pointer items-center gap-1 rounded bg-cyan-50 px-1.5 py-0.5 text-[11px] font-medium text-cyan-700"
-                    >
-                      <ClockCircleOutlined className="text-[10px]" /> 定时 {link.schedules.length}
-                    </button>
-                  )}
-                  {link?.hold && (
-                    <div className="inline-flex items-center gap-1">
-                      <span
-                        className="inline-flex items-center gap-1 rounded bg-purple-50 px-1.5 py-0.5 text-[11px] font-medium text-purple-700"
-                        title={`${link.hold.operatorName || '—'} 于 ${fmtDateTime(link.hold.at)} 接管`}
-                      >
-                        <LockOutlined className="text-[10px]" /> 手动接管中
-                      </span>
-                      <button
-                        type="button"
-                        className="cursor-pointer text-[11px] text-[var(--h5-primary,#16765f)] underline"
-                        disabled={disabled}
-                        onClick={() => release(relay)}
-                      >
-                        恢复自动
-                      </button>
+                  {link && (link.linkages.length > 0 || link.schedules.length > 0 || link.hold) && (
+                    <div className="lg-tag-row" style={{ marginTop: 6 }}>
+                      {link.linkages.length > 0 && (
+                        <button type="button" className="lg-tag info" onClick={() => showLinkageRules(relay, link)}>
+                          <Icon name="zap" size={12} /> 联动 {link.linkages.length}
+                        </button>
+                      )}
+                      {link.schedules.length > 0 && (
+                        <button type="button" className="lg-tag plain" onClick={() => showScheduleRules(relay, link)}>
+                          <Icon name="clock" size={12} /> 定时 {link.schedules.length}
+                        </button>
+                      )}
+                      {link.hold && (
+                        <>
+                          <span className="lg-tag warn" title={`${link.hold.operatorName || '—'} 手动接管`}>
+                            <Icon name="lock" size={11} /> 接管中
+                          </span>
+                          <button
+                            type="button"
+                            className="lg-sec-link"
+                            style={{ fontSize: 11.5, minHeight: 24, padding: '0 4px' }}
+                            disabled={disabled}
+                            onClick={() => void release(relay)}
+                          >
+                            恢复自动
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
-              </div>
 
-              <Switch
-                checked={on}
-                loading={isBusy}
-                disabled={disabled}
-                checkedText="开"
-                uncheckedText="关"
-                aria-label={`${channelName(relay)}开关`}
-                onChange={(checked) => toggle(relay, checked ? 1 : 0)}
-              />
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={`${channelName(relay)}开关`}
+                  disabled={disabled}
+                  className="lg-switch"
+                  onClick={() => void toggle(relay, on ? 0 : 1)}
+                >
+                  <i />
+                </button>
+              </div>
             </div>
           )
         })}
-      </div>
-    </Card>
+      </Card>
+
+      <p className="lg-hint lg-hint-light">开关操作将下发到设备并记入操作记录；请确认现场安全后再操作。</p>
+    </>
   )
 }

@@ -4,19 +4,18 @@ import { DeviceStatus } from './DeviceStatus'
 
 afterEach(cleanup)
 
-describe('设备在线图标', () => {
-  it('未知不是离线', () => {
-    render(<DeviceStatus online={undefined} />)
-    const status = screen.getByRole('img', { name: '状态未知' })
-    expect(status).toHaveClass('is-unknown')
-    expect(status).not.toHaveClass('is-on')
-    expect(status.innerHTML).not.toContain('m9 9 6 6')
-  })
+describe('设备在线状态标签', () => {
+  it('未知、离线、在线、故障各展示对应标签', () => {
+    const { rerender } = render(<DeviceStatus online={undefined} />)
+    expect(screen.getByRole('status', { name: '未知' })).toHaveClass('offline')
 
-  it('离线带斜线，在线是实心', () => {
-    const { rerender } = render(<DeviceStatus online={false} />)
-    expect(screen.getByRole('img', { name: '离线' }).innerHTML).toContain('m9 9 6 6')
+    rerender(<DeviceStatus online={false} />)
+    expect(screen.getByRole('status', { name: '离线' })).toHaveClass('offline')
+
     rerender(<DeviceStatus online />)
-    expect(screen.getByRole('img', { name: '在线' })).toHaveClass('is-on')
+    expect(screen.getByRole('status', { name: '在线' })).toHaveClass('online')
+
+    rerender(<DeviceStatus online={false} onlineState="fault" />)
+    expect(screen.getByRole('status', { name: '故障' })).toHaveClass('severe')
   })
 })

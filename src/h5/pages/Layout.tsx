@@ -1,5 +1,6 @@
+import { formatCensusCount, unprocessedAlarmCountQuery } from '@shared/api/alarm'
 import { resetCompanyCache } from '@shared/queryClient'
-import { TabBar } from 'antd-mobile'
+import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
@@ -11,20 +12,34 @@ import { rememberTabScroll, tabScrollTarget } from './tabScroll'
 const ROOT_TABS = ['home', 'devices', 'alarms', 'me'] as const
 type RootTab = (typeof ROOT_TABS)[number]
 
+const TAB_ITEMS: { key: RootTab; title: string; icon: string }[] = [
+  { key: 'home', title: '首页', icon: 'home' },
+  { key: 'devices', title: '设备', icon: 'devices' },
+  { key: 'alarms', title: '告警', icon: 'alarms' },
+  { key: 'me', title: '我的', icon: 'me' },
+]
+
 export default function MobileLayout() {
-  const cid = useCompanyId(),
-    location = useLocation(),
-    navigate = useNavigate(),
-    outlet = useOutlet(),
-    embedded = isMiniProgram()
+  const cid = useCompanyId()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const outlet = useOutlet()
+  const embedded = isMiniProgram()
 
   useEffect(() => {
     resetCompanyCache('app', cid)
   }, [cid])
 
+  const alarmCount = useQuery({
+    ...unprocessedAlarmCountQuery(cid),
+    enabled: !embedded,
+  })
+  const badgeText = alarmCount.data && alarmCount.data > 0 ? formatCensusCount(alarmCount.data) : null
+
   const page = location.pathname.split('/').at(-1) ?? 'home'
+  const searchParams = new URLSearchParams(location.search)
   const isRootTab =
-    !embedded && ROOT_TABS.includes(page as RootTab) && !new URLSearchParams(location.search).has('deviceId')
+    !embedded && ROOT_TABS.includes(page as RootTab) && !searchParams.has('deviceSn') && !searchParams.has('mode')
 
   // 保活各 Tab 视图节点 (DOM 与查询常驻)
   const tabsRef = useRef<Partial<Record<RootTab, ReactNode>>>({})
@@ -37,7 +52,6 @@ export default function MobileLayout() {
     tabsRef.current[page as RootTab] = outlet
   }
 
-  // DOM 提交前读取。页面被 display:none 之后，文档滚动会被夹成 0。
   rememberTabScroll(scrollPositions.current, route.current, { page, root: isRootTab }, latestScroll.current)
   route.current = { page, root: isRootTab }
 
@@ -65,7 +79,7 @@ export default function MobileLayout() {
   }, [isRootTab, page])
 
   return (
-    <div className={`h5-app ${isRootTab ? 'has-tabbar' : ''}`} key={cid}>
+    <div className={`h5-app${isRootTab ? ' has-tabbar' : ''}`} key={cid}>
       <OfflineBanner />
 
       {/* Tab 页面保活渲染区 */}
@@ -88,18 +102,24 @@ export default function MobileLayout() {
       {!isRootTab && <div className="h5-subpage-container">{outlet}</div>}
 
       {isRootTab && (
-        <div className="h5-bottom">
-          <TabBar activeKey={page} onChange={(p) => navigate(`/h5/${cid}/${p}`)}>
-            {[
-              ['home', '首页'],
-              ['devices', '设备'],
-              ['alarms', '告警'],
-              ['me', '我的'],
-            ].map(([key, title]) => (
-              <TabBar.Item key={key} title={title} icon={<Icon name={key} />} />
-            ))}
-          </TabBar>
-        </div>
+        <nav className="lg-tabbar lg-glass-strong" aria-label="主导航">
+          {TAB_ITEMS.map((item) => {
+            const active = page === item.key
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`lg-tabbar-item${active ? ' active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => navigate(`/h5/${cid}/${item.key}`)}
+              >
+                <Icon name={item.icon} size={22} />
+                <span>{item.title}</span>
+                {item.key === 'alarms' && badgeText && <span className="lg-tabbar-badge">{badgeText}</span>}
+              </button>
+            )
+          })}
+        </nav>
       )}
     </div>
   )
