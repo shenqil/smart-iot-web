@@ -149,6 +149,10 @@ function WeatherGlyph({ kind }: { kind: WeatherKind }) {
   }
 }
 
+function isValidWeather(data: { weather?: unknown; temperature?: unknown } | null | undefined): boolean {
+  return Boolean(data && typeof data.weather === 'string' && data.weather.trim() && Number.isFinite(data.temperature))
+}
+
 export function WeatherSection() {
   const cid = useCompanyId()
   const ipWeather = useQuery(ipWeatherQuery())
@@ -163,19 +167,23 @@ export function WeatherSection() {
       (s.latitude !== 0 || s.longitude !== 0),
   )
 
+  const ipData = ipWeather.isSuccess && isValidWeather(ipWeather.data) ? ipWeather.data : null
+  const shouldFetchSiteWeather = !ipWeather.isPending && !ipData && Boolean(fallbackSite)
   const siteWeather = useQuery({
     ...weatherQuery(fallbackSite?.latitude ?? 0, fallbackSite?.longitude ?? 0),
-    enabled: ipWeather.isError && Boolean(fallbackSite),
+    enabled: shouldFetchSiteWeather,
   })
 
-  const data = ipWeather.data ?? siteWeather.data
+  const siteData =
+    shouldFetchSiteWeather && siteWeather.isSuccess && isValidWeather(siteWeather.data) ? siteWeather.data : null
+  const data = ipData ?? siteData
   if (!data) return null
 
   const kind = weatherKindOf(data.weather)
   const region =
     [data.city, data.district].filter(Boolean).join(' · ') || data.province || fallbackSite?.name || '当前位置'
   const wind = [data.windDirection, data.windPower].filter(Boolean).join(' ')
-  const temp = Number.isFinite(data.temperature) ? Math.round(data.temperature) : '—'
+  const temp = Math.round(data.temperature)
 
   return (
     <section className={`lg-card lg-weather-card lg-weather-${kind}`} aria-label="实时天气">

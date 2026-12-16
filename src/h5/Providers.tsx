@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect } from 'react'
+import { isMiniProgram } from '@/shared/miniprogram'
 import { bindNotify, type NoticeDialog } from '@/shared/notify'
 import { FeedbackHost, mobileDialog, mobileToast } from './components/feedback'
 import { GlassBackground } from './components/GlassBackground'
@@ -38,8 +39,9 @@ function FeedbackBridge() {
 
 export default function MobileProviders({ children }: { children: ReactNode }) {
   useVisualViewport()
+  const embedded = isMiniProgram()
   return (
-    <div className="mobile-root">
+    <div className={`mobile-root${embedded ? ' is-mp-embed' : ''}`}>
       <GlassBackground />
       <FeedbackBridge />
       <FeedbackHost />

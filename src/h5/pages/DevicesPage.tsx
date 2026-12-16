@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
+import { isMiniProgram } from '@/shared/miniprogram'
 import { listDevices } from '../api'
 import { DeviceBookmarkCard, DeviceListItem } from '../deviceCards'
 import { deviceFilterLabels, readDeviceFilters } from '../filters'
@@ -51,6 +52,7 @@ function DeviceList() {
   const bookmarks = (mode === 'favorites' ? entry?.favorites : entry?.recent) ?? []
   const isBookmarks = ['favorites', 'recent'].includes(mode ?? '')
   const isSubpage = isBookmarks || location.pathname.endsWith('/device-list')
+  const embedded = isMiniProgram()
 
   const siteList = sites.data ?? []
   const hasSites = siteList.length > 0
@@ -200,8 +202,8 @@ function DeviceList() {
       {!isSubpage && (
         <>
           <div style={{ paddingInline: 6 }}>
-            <h1 className="lg-page-title">设备</h1>
-            <p className="lg-page-sub">
+            {!embedded && <h1 className="lg-page-title">设备</h1>}
+            <p className="lg-page-sub" style={embedded ? { marginTop: 0 } : undefined}>
               {typeof totalCount === 'number'
                 ? `共 ${totalCount} 台 · 当前已载入在线 ${onlineCount} 台`
                 : '按园区与类型浏览全部设备'}

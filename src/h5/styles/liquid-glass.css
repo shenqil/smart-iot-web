@@ -119,59 +119,79 @@ a:focus-visible {
   }
 }
 
+.lg-bg-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(450px 300px at 15% -10%, rgba(47, 191, 143, 0.25), transparent 60%),
+    linear-gradient(180deg, rgba(4, 56, 42, 0.24) 0%, rgba(4, 56, 42, 0.08) 45%, rgba(4, 56, 42, 0.2) 100%);
+}
+
+/* 小程序内嵌 web-view 顶部与原生深绿导航栏 (#054434) 平滑衔接，消除横切缝 */
+.lg-bg.is-mp-embed::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 84px;
+  z-index: 2;
+  background: linear-gradient(180deg, #054434 0%, rgba(5, 68, 52, 0.42) 32%, transparent 100%);
+}
+
 .lg-orb {
   position: absolute;
   border-radius: 50%;
 }
 
 .lg-orb-1 {
-  width: 300px;
-  height: 300px;
-  right: -110px;
-  top: -80px;
+  width: 280px;
+  height: 280px;
+  right: -100px;
+  top: -75px;
   background: radial-gradient(
     circle at 35% 35%,
-    rgba(255, 196, 110, 0.92),
-    rgba(255, 140, 66, 0.5) 55%,
+    rgba(255, 196, 110, 0.72),
+    rgba(255, 140, 66, 0.32) 55%,
     transparent 72%
   );
 }
 
 .lg-orb-2 {
-  width: 340px;
-  height: 340px;
-  left: -150px;
+  width: 310px;
+  height: 310px;
+  left: -130px;
   top: 26%;
   background: radial-gradient(
     circle at 40% 40%,
-    rgba(94, 234, 212, 0.88),
-    rgba(20, 184, 166, 0.42) 55%,
+    rgba(94, 234, 212, 0.65),
+    rgba(20, 184, 166, 0.28) 55%,
     transparent 72%
   );
 }
 
 .lg-orb-3 {
-  width: 280px;
-  height: 280px;
-  right: -120px;
+  width: 260px;
+  height: 260px;
+  right: -110px;
   top: 58%;
   background: radial-gradient(
     circle at 40% 40%,
-    rgba(190, 242, 100, 0.82),
-    rgba(101, 163, 13, 0.32) 55%,
+    rgba(190, 242, 100, 0.56),
+    rgba(101, 163, 13, 0.22) 55%,
     transparent 72%
   );
 }
 
 .lg-orb-4 {
-  width: 240px;
-  height: 240px;
-  left: -90px;
+  width: 230px;
+  height: 230px;
+  left: -85px;
   bottom: -70px;
   background: radial-gradient(
     circle at 40% 40%,
-    rgba(125, 211, 252, 0.78),
-    rgba(14, 165, 233, 0.32) 55%,
+    rgba(125, 211, 252, 0.56),
+    rgba(14, 165, 233, 0.22) 55%,
     transparent 72%
   );
 }
@@ -806,6 +826,20 @@ a:focus-visible {
   box-shadow:
     0 10px 26px rgba(4, 52, 38, 0.18),
     inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* 小程序内嵌模式：吸顶搜索栏保持悬浮液态玻璃胶囊形态，与深绿原生导航栏留出呼吸间距 */
+.mobile-root.is-mp-embed .lg-searchbar {
+  top: 8px;
+}
+
+.mobile-root.is-mp-embed .lg-searchbar.is-stuck {
+  margin-inline: 0;
+  padding: 6px 7px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
+  box-shadow: 0 12px 28px rgba(3, 38, 28, 0.24);
 }
 
 .lg-searchbox {

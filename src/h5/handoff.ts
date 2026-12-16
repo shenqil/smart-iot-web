@@ -10,7 +10,9 @@ const destinations = [
   'home',
   'sites',
   'devices',
+  'device-list',
   'alarms',
+  'alarm-list',
   'map',
   'operations',
   'me',
@@ -21,7 +23,7 @@ const destinations = [
 
 type HandoffDestination = (typeof destinations)[number]
 
-const FORWARDED_PARAMS = ['deviceSn', 'mode', 'tab', 'status', 'severity'] as const
+const FORWARDED_PARAMS = ['deviceSn', 'deviceTypeId', 'mode', 'tab', 'status', 'severity', 'processed'] as const
 
 function parsePositiveId(value: string | null): number | null {
   if (!value || !/^\d+$/.test(value)) return null
