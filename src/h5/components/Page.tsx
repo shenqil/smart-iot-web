@@ -159,7 +159,10 @@ export function Page({
   const isMerged = canMergeSearch && merged
 
   return (
-    <div ref={pageRef} className={`h5-page${bottomTabs ? ' has-bottom-tabs' : ''}${className ? ` ${className}` : ''}`}>
+    <div
+      ref={pageRef}
+      className={`h5-page h5-page-shell${showNavBar ? ' has-topbar' : ''}${bottomTabs ? ' has-bottom-tabs' : ''}${className ? ` ${className}` : ''}`}
+    >
       {showNavBar && (
         <PageTopBar
           ref={topbarRef}
@@ -174,49 +177,51 @@ export function Page({
         />
       )}
 
-      {search &&
-        (showNavBar ? (
-          <div
-            ref={searchSlotRef}
-            className={`lg-page-search-slot${isMerged ? ' is-merged' : ''}`}
-            aria-hidden={isMerged || undefined}
-            inert={isMerged}
-          >
-            <SearchFilterBar
-              {...search}
-              sticky={false}
-              onFocus={() => handleSearchFocusChange(true)}
-              onBlur={() => handleSearchFocusChange(false)}
-            />
+      <div className="h5-page-body">
+        {search &&
+          (showNavBar ? (
+            <div
+              ref={searchSlotRef}
+              className={`lg-page-search-slot${isMerged ? ' is-merged' : ''}`}
+              aria-hidden={isMerged || undefined}
+              inert={isMerged}
+            >
+              <SearchFilterBar
+                {...search}
+                sticky={false}
+                onFocus={() => handleSearchFocusChange(true)}
+                onBlur={() => handleSearchFocusChange(false)}
+              />
+            </div>
+          ) : (
+            <SearchFilterBar {...search} sticky />
+          ))}
+
+        {hasTopTabs && (
+          <div className="lg-segmented lg-glass-strong" role="tablist">
+            {tabs.map((t) => {
+              const active = t.key === tab
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={active ? 'active' : undefined}
+                  onClick={() => onTab?.(t.key)}
+                >
+                  {t.icon && <Icon name={t.icon} size={15} />}
+                  {t.title}
+                </button>
+              )
+            })}
           </div>
-        ) : (
-          <SearchFilterBar {...search} sticky />
-        ))}
+        )}
 
-      {hasTopTabs && (
-        <div className="lg-segmented lg-glass-strong" role="tablist">
-          {tabs.map((t) => {
-            const active = t.key === tab
-            return (
-              <button
-                key={t.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={active ? 'active' : undefined}
-                onClick={() => onTab?.(t.key)}
-              >
-                {t.icon && <Icon name={t.icon} size={15} />}
-                {t.title}
-              </button>
-            )
-          })}
-        </div>
-      )}
+        {tools}
 
-      {tools}
-
-      <main aria-label={documentTitle || '页面内容'}>{children}</main>
+        <main aria-label={documentTitle || '页面内容'}>{children}</main>
+      </div>
 
       {bottomTabs && (
         <nav className="lg-tabbar lg-glass-strong" aria-label="设备页面">

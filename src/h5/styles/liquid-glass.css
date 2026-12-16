@@ -28,7 +28,9 @@
   --vv-top: 0px;
   --vv-bottom: 0px;
   --keyboard-inset: 0px;
-  --h5-sticky-top: 12px;
+  --h5-sticky-top: 0px;
+  --h5-page-px: 16px;
+  --lg-topbar-h: 55px;
 }
 
 *,
@@ -194,8 +196,23 @@ a:focus-visible {
 .h5-page {
   position: relative;
   min-height: 100dvh;
-  padding: calc(14px + var(--lg-safe-top)) 16px calc(32px + var(--lg-safe-bottom) + var(--keyboard-inset));
+  padding: calc(14px + var(--lg-safe-top)) var(--h5-page-px) calc(32px + var(--lg-safe-bottom) + var(--keyboard-inset));
   animation: lg-rise 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+.h5-page.h5-page-shell {
+  padding-top: 0;
+  padding-inline: 0;
+  animation: none;
+}
+
+.h5-page-body {
+  padding: calc(14px + var(--lg-safe-top)) var(--h5-page-px) 0;
+  animation: lg-rise 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+.h5-page.has-topbar .h5-page-body {
+  padding-top: 14px;
 }
 
 .h5-app.has-tabbar .h5-page,
@@ -203,7 +220,8 @@ a:focus-visible {
   padding-bottom: calc(108px + var(--lg-safe-bottom) + var(--keyboard-inset));
 }
 
-.h5-page.h5-page-flush {
+.h5-page.h5-page-flush,
+.h5-page.h5-page-flush .h5-page-body {
   padding: 0;
 }
 
@@ -551,28 +569,38 @@ a:focus-visible {
   flex: none;
 }
 
-/* ---------- Sticky Topbar ---------- */
+/* ---------- Sticky Topbar (Full-Bleed Flush) ---------- */
 .lg-topbar {
   position: sticky;
-  top: calc(10px + var(--lg-safe-top));
+  top: 0;
   z-index: 30;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 8px;
-  border-radius: 22px;
-  margin-bottom: 14px;
+  width: 100%;
+  padding: calc(8px + var(--lg-safe-top)) var(--h5-page-px) 8px;
+  border-radius: 0;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.68);
+  margin-bottom: 0;
+  box-shadow:
+    0 6px 20px rgba(4, 52, 38, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
   transition:
     background 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .lg-topbar.is-scrolled,
 .lg-topbar.is-merged {
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.82));
+  border-bottom-color: rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 12px 28px rgba(4, 52, 38, 0.22),
-    inset 0 1px 0 #fff;
+    0 10px 26px rgba(4, 52, 38, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .lg-topbar-title {
@@ -759,10 +787,15 @@ a:focus-visible {
   transform: translate(-50%, 120%);
 }
 
-/* ---------- Search & Filter Bar (Unified Glass Pill) ---------- */
+/* ---------- Search & Filter Bar (Unified Glass Pill -> Full-Bleed When Stuck) ---------- */
+.lg-sticky-sentinel {
+  height: 0;
+  pointer-events: none;
+}
+
 .lg-searchbar {
   position: sticky;
-  top: calc(10px + var(--lg-safe-top));
+  top: 0;
   z-index: 25;
   display: flex;
   align-items: center;
@@ -770,11 +803,29 @@ a:focus-visible {
   padding: 6px 7px;
   border-radius: 22px;
   margin-bottom: 12px;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .lg-alarms-searchbar,
 .lg-page-searchbar {
   margin-inline: 2px;
+}
+
+.lg-searchbar.is-stuck {
+  margin-inline: calc(var(--h5-page-px) * -1);
+  padding: calc(8px + var(--lg-safe-top)) var(--h5-page-px) 8px;
+  border-radius: 0;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.82));
+  box-shadow:
+    0 10px 26px rgba(4, 52, 38, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .lg-searchbox {
@@ -1255,7 +1306,7 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: calc(8px + var(--lg-safe-top)) 14px 8px;
   font-size: 12.5px;
   font-weight: 650;
   color: #fff;
@@ -1701,7 +1752,7 @@ a:focus-visible {
   width: 82px;
   flex: none;
   position: sticky;
-  top: calc(68px + var(--lg-safe-top));
+  top: calc(var(--lg-topbar-h) + var(--lg-safe-top) + 12px);
   max-height: calc(100dvh - 170px);
   overflow-y: auto;
   display: flex;

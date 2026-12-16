@@ -213,36 +213,64 @@ export function SearchFilterBar({
   onFocus?: () => void
   onBlur?: () => void
 }) {
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+
+  useEffect(() => {
+    if (!sticky) {
+      setStuck(false)
+      return
+    }
+    const sentinel = sentinelRef.current
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry) return
+        const tabBox = sentinel.closest('.h5-tab-container')
+        if (tabBox instanceof HTMLElement && getComputedStyle(tabBox).display === 'none') return
+        setStuck(!entry.isIntersecting && entry.boundingClientRect.top <= 0)
+      },
+      { threshold: [0, 1] },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [sticky])
+
   return (
-    <div
-      className={`lg-searchbar lg-glass-strong${className ? ` ${className}` : ''}`}
-      style={sticky ? undefined : { position: 'static' }}
-    >
-      <div className="lg-searchbox">
-        <Icon name="search" size={16} />
-        <input
-          type="search"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          onFocus={onFocus}
-          onBlur={onBlur}
-        />
-        {value && (
-          <button type="button" className="lg-search-clear" aria-label="清除搜索" onClick={() => onChange('')}>
-            <Icon name="close" size={13} />
+    <>
+      {sticky && <div ref={sentinelRef} className="lg-sticky-sentinel" aria-hidden="true" />}
+      <div
+        className={`lg-searchbar lg-glass-strong${sticky && stuck ? ' is-stuck' : ''}${className ? ` ${className}` : ''}`}
+        style={sticky ? undefined : { position: 'static' }}
+      >
+        <div className="lg-searchbox">
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            onFocus={onFocus}
+            onBlur={onBlur}
+          />
+          {value && (
+            <button type="button" className="lg-search-clear" aria-label="清除搜索" onClick={() => onChange('')}>
+              <Icon name="close" size={13} />
+            </button>
+          )}
+        </div>
+        {trailing}
+        {onFilter && (
+          <button type="button" className="lg-icon-btn lg-filter-btn" aria-label={filterLabel} onClick={onFilter}>
+            <Icon name="filter" size={18} />
+            {filterActive && <span className="lg-filter-dot" aria-hidden="true" />}
           </button>
         )}
       </div>
-      {trailing}
-      {onFilter && (
-        <button type="button" className="lg-icon-btn lg-filter-btn" aria-label={filterLabel} onClick={onFilter}>
-          <Icon name="filter" size={18} />
-          {filterActive && <span className="lg-filter-dot" aria-hidden="true" />}
-        </button>
-      )}
-    </div>
+    </>
   )
 }
 
