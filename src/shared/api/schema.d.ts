@@ -5940,9 +5940,11 @@ export interface operations {
     };
     "common-weather": {
         parameters: {
-            query: {
-                lat: number;
-                lng: number;
+            query?: {
+                /** @description 纬度；与 lng 同时省略时按客户端 IP 自动定位 */
+                lat?: number;
+                /** @description 经度；与 lat 同时省略时按客户端 IP 自动定位 */
+                lng?: number;
             };
             header?: never;
             path?: never;

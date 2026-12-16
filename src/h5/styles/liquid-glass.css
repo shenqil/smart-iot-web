@@ -5,10 +5,10 @@
    ========================================================================== */
 
 :root {
-  --lg-ink: #0a2e25;
-  --lg-ink2: #3d6156;
-  --lg-muted: #6f8d83;
-  --lg-green: #0b6b4f;
+  --lg-ink: #07261e;
+  --lg-ink2: #284d42;
+  --lg-muted: #4b6e63;
+  --lg-green: #095f46;
   --lg-green2: #0e7a5a;
   --lg-mint: #2fbf8f;
   --lg-amber: #b97d10;
@@ -19,8 +19,8 @@
   --lg-blue-bg: rgba(125, 211, 252, 0.45);
   --lg-grey: #6b7d77;
   --lg-grey-bg: rgba(210, 222, 217, 0.68);
-  --lg-glass-brd: rgba(255, 255, 255, 0.68);
-  --lg-shadow: 0 16px 34px rgba(4, 52, 38, 0.18), 0 3px 10px rgba(4, 52, 38, 0.09);
+  --lg-glass-brd: rgba(255, 255, 255, 0.58);
+  --lg-shadow: 0 18px 38px rgba(3, 38, 28, 0.24), 0 4px 12px rgba(3, 38, 28, 0.12);
   --lg-r: 24px;
   --lg-max-w: 480px;
   --lg-safe-top: env(safe-area-inset-top, 0px);
@@ -97,15 +97,18 @@ a:focus-visible {
 .lg-bg {
   position: fixed;
   top: 0;
-  left: 50%;
-  transform: translateX(-50%) translateZ(0);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(var(--lg-max-w), 100%);
   height: 100lvh;
   min-height: 100vh;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(165deg, #075c43 0%, #0b7a58 30%, #35b183 58%, #8fe0bd 82%, #c9f2dd 100%);
+  background:
+    url("../assets/liquid-glass-bg.jpg") center / cover no-repeat,
+    linear-gradient(165deg, #054434 0%, #0a6b4f 45%, #55c4a6 100%);
   box-shadow: 0 0 90px rgba(0, 0, 0, 0.42);
 }
 
@@ -119,8 +122,6 @@ a:focus-visible {
 .lg-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(2px);
-  will-change: transform;
 }
 
 .lg-orb-1 {
@@ -240,19 +241,19 @@ a:focus-visible {
 .lg-glass,
 .lg-card {
   background: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.68),
-    rgba(255, 255, 255, 0.42) 55%,
-    rgba(255, 255, 255, 0.54)
+    145deg,
+    rgba(255, 255, 255, 0.56),
+    rgba(255, 255, 255, 0.32) 52%,
+    rgba(255, 255, 255, 0.44)
   );
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(210%);
+  backdrop-filter: blur(22px) saturate(210%);
   border: 1px solid var(--lg-glass-brd);
   border-radius: var(--lg-r);
   box-shadow:
     var(--lg-shadow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .lg-card {
@@ -665,6 +666,8 @@ a:focus-visible {
 }
 
 .lg-page-search-slot {
+  position: relative;
+  z-index: 25;
   transition:
     opacity 0.18s ease,
     transform 0.18s ease;
@@ -865,6 +868,15 @@ a:focus-visible {
 
 .lg-searchbox input::placeholder {
   color: #7d9a90;
+}
+
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .lg-search-clear {
@@ -1623,6 +1635,217 @@ a:focus-visible {
   justify-content: space-between;
   padding: 2px 2px 12px;
   color: #fff;
+}
+
+/* Home: Sticky Company Bar (Style A full-bleed sharp top bar) */
+.lg-home-sticky-company {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  width: min(var(--lg-max-w), 100%);
+  min-height: calc(var(--lg-topbar-h) + var(--lg-safe-top));
+  z-index: 36;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(8px + var(--lg-safe-top)) var(--h5-page-px) 8px;
+  border-radius: 0;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66));
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  backdrop-filter: blur(26px) saturate(200%);
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    0 8px 22px rgba(4, 52, 38, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 0.9, 0.3, 1),
+    opacity 0.18s ease;
+}
+
+.lg-home-sticky-company.is-stuck {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lg-home-sticky-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lg-ink);
+  min-height: 36px;
+}
+
+.lg-home-sticky-stats {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lg-home-sticky-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lg-ink2);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lg-home-sticky-pill b {
+  font-weight: 800;
+  color: var(--lg-green);
+}
+
+.lg-home-sticky-pill.is-alert {
+  background: var(--lg-red-bg);
+  border-color: rgba(194, 59, 46, 0.25);
+  color: var(--lg-red);
+}
+
+.lg-home-sticky-pill.is-alert b {
+  color: var(--lg-red);
+}
+
+.lg-home-sticky-more {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--lg-ink2);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+}
+
+/* Home: Weather Card */
+.lg-weather-card {
+  position: relative;
+  overflow: hidden;
+  padding: 13px 16px;
+}
+
+.lg-weather-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(180px 90px at 8% 15%, rgba(255, 206, 118, 0.24), transparent 72%);
+}
+
+.lg-weather-card.lg-weather-rain::before,
+.lg-weather-card.lg-weather-thunder::before,
+.lg-weather-card.lg-weather-partly::before {
+  background: radial-gradient(180px 90px at 8% 15%, rgba(125, 211, 252, 0.26), transparent 72%);
+}
+
+.lg-weather-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lg-weather-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  flex: none;
+}
+
+.lg-weather-temp-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.lg-weather-temp-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1.05;
+}
+
+.lg-weather-temp {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--lg-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-weather-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lg-ink2);
+}
+
+.lg-weather-desc {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lg-ink);
+}
+
+.lg-weather-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--lg-ink2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lg-weather-place {
+  flex: none;
+  max-width: 42%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.lg-weather-loc {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--lg-green);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.lg-weather-loc svg {
+  flex: none;
+}
+
+.lg-weather-time {
+  font-size: 11px;
+  color: var(--lg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .lg-bell-btn {

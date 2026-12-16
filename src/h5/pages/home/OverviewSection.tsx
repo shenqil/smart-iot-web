@@ -1,6 +1,7 @@
 import { formatUnprocessedCount, scopedUnprocessedCountQuery } from '@shared/api/alarm'
 import { appDeviceSummaryQuery } from '@shared/api/device'
 import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCompanyId, useCurrentCompany } from '@/hooks/session'
 import { fmtDate } from '@/lib/time'
@@ -21,10 +22,69 @@ export function OverviewSection() {
   const summary = useQuery(appDeviceSummaryQuery(cid))
   const count = useQuery(scopedUnprocessedCountQuery(cid, {}))
   const stats = summary.data
+  const alarmCount = count.data?.count ?? 0
   const pendingText = count.data ? formatUnprocessedCount(count.data) : '—'
+
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (el.offsetParent === null) return
+        setStuck(!entry.isIntersecting && entry.boundingClientRect.top <= 0)
+      },
+      { threshold: 0 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <>
+      <div className={stuck ? 'lg-home-sticky-company is-stuck' : 'lg-home-sticky-company'} aria-hidden={!stuck}>
+        <button
+          type="button"
+          className="lg-home-sticky-name lg-press"
+          tabIndex={stuck ? 0 : -1}
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        >
+          <span className="lg-ellipsis">{company?.name ?? '当前企业'}</span>
+        </button>
+
+        <div className="lg-home-sticky-stats">
+          {stats && (
+            <>
+              <Link className="lg-home-sticky-pill" to={`${base}/sites`} tabIndex={stuck ? 0 : -1}>
+                园区 <b>{stats.siteCount}</b>
+              </Link>
+              <Link className="lg-home-sticky-pill" to={`${base}/device-list`} tabIndex={stuck ? 0 : -1}>
+                设备 <b>{stats.deviceCount}</b>
+              </Link>
+            </>
+          )}
+          <Link
+            className={alarmCount > 0 ? 'lg-home-sticky-pill is-alert' : 'lg-home-sticky-pill'}
+            to={`${base}/alarm-list?processed=false`}
+            tabIndex={stuck ? 0 : -1}
+          >
+            告警 <b>{pendingText}</b>
+          </Link>
+          <Link
+            className="lg-home-sticky-more"
+            to={`${base}/company-info`}
+            aria-label="企业资料"
+            tabIndex={stuck ? 0 : -1}
+          >
+            <Icon name="chevR" size={16} />
+          </Link>
+        </div>
+      </div>
+
       <Card>
         <div className="lg-row">
           <div className="lg-grow">
@@ -64,28 +124,18 @@ export function OverviewSection() {
                 items={[
                   { label: '园区', value: stats.siteCount, to: `${base}/sites` },
                   { label: '设备', value: stats.deviceCount, to: `${base}/device-list` },
-                  { label: '待处理告警', value: pendingText, to: `${base}/alarm-list?processed=false` },
+                  {
+                    label: '待处理告警',
+                    value: alarmCount > 0 ? <span style={{ color: 'var(--lg-red)' }}>{pendingText}</span> : pendingText,
+                    to: `${base}/alarm-list?processed=false`,
+                  },
                 ]}
               />
             </>
           )
         )}
       </Card>
-
-      {count.data && count.data.count > 0 && (
-        <Link className="lg-alert-banner lg-press" to={`${base}/alarm-list?processed=false`}>
-          <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#ffb340,#f07f13)' }}>
-            <Icon name="alert" size={20} />
-          </span>
-          <span className="lg-grow">
-            <b>待处理告警 {pendingText} 条</b>
-            <span className="sub">越限、离线等异常等待确认处理</span>
-          </span>
-          <span className="lg-chev">
-            <Icon name="chevR" size={16} />
-          </span>
-        </Link>
-      )}
+      <div ref={sentinelRef} className="lg-sticky-sentinel" aria-hidden="true" />
     </>
   )
 }

@@ -32,7 +32,29 @@ vi.mock('@shared/api/device', () => ({
     queryFn: async () => mockSummary,
   }),
 }))
-vi.mock('@shared/api/site', () => ({ appSitesQuery: () => ({ queryKey: ['sites'], queryFn: async () => [] }) }))
+vi.mock('@shared/api/site', () => ({
+  appSitesQuery: () => ({ queryKey: ['sites'], queryFn: async () => [] }),
+  ipWeatherQuery: () => ({
+    queryKey: ['common', 'weather', 'ip'],
+    queryFn: async () => ({
+      province: '浙江省',
+      city: '杭州市',
+      district: '西湖区',
+      temperature: 22.4,
+      humidity: 58,
+      weather: '晴',
+      windDirection: '东北风',
+      windPower: '3级',
+      updateTime: '2026-12-16 14:00',
+      fetchedAt: '2026-12-16T06:00:00Z',
+      stale: false,
+    }),
+  }),
+  weatherQuery: (lat: number, lng: number) => ({
+    queryKey: ['common', 'weather', lat, lng],
+    queryFn: async () => null,
+  }),
+}))
 vi.mock('@shared/api/alarm', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@shared/api/alarm')>()),
   scopedUnprocessedCountQuery: () => ({ queryKey: ['count'], queryFn: async () => ({ count: 2, capped: false }) }),
@@ -64,11 +86,16 @@ function setup() {
   )
 }
 describe('H5 首页', () => {
-  it('显示企业概况、告警横幅与设备类型分布', async () => {
+  it('显示天气卡片、企业概况与设备类型分布，且只保留企业内告警', async () => {
     setup()
-    expect(screen.getByText('智慧农业')).toBeInTheDocument()
+    expect(screen.getAllByText('智慧农业').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('管理员 · 正常 · 长期有效')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '企业资料' })).toBeInTheDocument()
+    expect(await screen.findByText('杭州市 · 西湖区')).toBeInTheDocument()
+    expect(screen.getByText('22')).toBeInTheDocument()
+    expect(screen.getByText('晴')).toBeInTheDocument()
+    expect(screen.queryByLabelText('未处理告警')).not.toBeInTheDocument()
+    expect(screen.queryByText('越限、离线等异常等待确认处理')).not.toBeInTheDocument()
     expect(await screen.findByText('气象站')).toBeInTheDocument()
     expect(screen.getByText('土壤站')).toBeInTheDocument()
     expect(screen.getByText('气象站').closest('a')?.querySelector('.lg-legend-dot')).toHaveStyle({

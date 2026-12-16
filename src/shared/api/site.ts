@@ -28,3 +28,13 @@ export const weatherQuery = (lat: number, lng: number) =>
     retry: false,
     meta: { silent: true },
   })
+
+/** 实时天气 (按请求客户端 IP 自动经腾讯定位 + Redis 7天缓存) */
+export const ipWeatherQuery = () =>
+  queryOptions({
+    queryKey: ['common', 'weather', 'ip'],
+    queryFn: () => unwrap(api.GET('/api/v1/common/weather', { params: { query: {} } })),
+    staleTime: 10 * 60_000,
+    retry: false,
+    meta: { silent: true },
+  })

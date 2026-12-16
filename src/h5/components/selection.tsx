@@ -243,7 +243,7 @@ export function SearchFilterBar({
       {sticky && <div ref={sentinelRef} className="lg-sticky-sentinel" aria-hidden="true" />}
       <div
         className={`lg-searchbar lg-glass-strong${sticky && stuck ? ' is-stuck' : ''}${className ? ` ${className}` : ''}`}
-        style={sticky ? undefined : { position: 'static' }}
+        style={sticky ? undefined : { position: 'relative' }}
       >
         <div className="lg-searchbox">
           <Icon name="search" size={16} />
