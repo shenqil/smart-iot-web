@@ -1,12 +1,14 @@
 import { formatCensusCount, unprocessedAlarmCountQuery } from '@shared/api/alarm'
 import { resetCompanyCache } from '@shared/queryClient'
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { createContext, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
 import { isMiniProgram } from '@/shared/miniprogram'
 import { Icon, OfflineBanner } from '../ui'
 import '../styles/h5.css'
+
+export const TabActiveContext = createContext(true)
 
 const ROOT_TABS = ['home', 'devices', 'alarms', 'me'] as const
 type RootTab = (typeof ROOT_TABS)[number]
@@ -60,14 +62,15 @@ export default function MobileLayout() {
       {ROOT_TABS.map((tabKey) => {
         const content = tabsRef.current[tabKey]
         if (!content) return null
+        const active = isRootTab && page === tabKey
         return (
           <div
             key={tabKey}
             className="h5-tab-container"
             data-tab={tabKey}
-            style={{ display: isRootTab && page === tabKey ? 'contents' : 'none' }}
+            style={{ display: active ? 'contents' : 'none' }}
           >
-            {content}
+            <TabActiveContext.Provider value={active}>{content}</TabActiveContext.Provider>
           </div>
         )
       })}

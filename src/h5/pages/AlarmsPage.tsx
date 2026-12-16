@@ -9,7 +9,7 @@ import {
 import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { BIZ_TZ, bizNow, dayjs, fmtDateTime } from '@/lib/time'
@@ -32,6 +32,7 @@ import {
   showFailure,
   mobileToast as Toast,
 } from '../ui'
+import { TabActiveContext } from './Layout'
 
 export const LEVELS: Record<number, string> = { 1: '紧急', 2: '重要', 3: '警告', 4: '提示' }
 const TYPES: Record<string, string> = {
@@ -156,7 +157,7 @@ function AlarmList() {
   const cid = useCompanyId()
   const location = useLocation()
   const { params, patch } = useUrlFilters()
-  const isTabActive = location.pathname.endsWith('/alarms') || location.pathname.endsWith('/alarm-list')
+  const isTabActive = useContext(TabActiveContext)
   const isSubpage = location.pathname.endsWith('/alarm-list') || params.has('deviceSn')
 
   const [processed, setProcessed] = useState<ProcessedTab>(() => parseProcessedTab(params.get('processed')))

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AlarmsPage from './AlarmsPage'
+import MobileLayout from './Layout'
 
 vi.mock('@/hooks/session', () => ({
   useCompanyId: () => 3,
@@ -17,6 +18,7 @@ vi.mock('@shared/api/alarm', async (importOriginal) => {
   return {
     ...actual,
     fetchAlarmPage: vi.fn(),
+    unprocessedAlarmCountQuery: () => ({ queryKey: ['count'], queryFn: async () => 0 }),
     alarmDetailQuery: (cid: number, id: number) => ({
       queryKey: ['app', cid, 'alarms', 'detail', id],
       queryFn: async () => alarm(id, true, '已处理设备告警'),
@@ -50,6 +52,9 @@ function LocationProbe() {
   const navigate = useNavigate()
   return (
     <>
+      <button type="button" onClick={() => navigate('/h5/3/alarm-list?processed=false')}>
+        查看未处理告警
+      </button>
       <output data-testid="location">{`${location.pathname}${location.search}`}</output>
       <button type="button" onClick={() => navigate(-1)}>
         返回上一页
@@ -85,6 +90,29 @@ function switchStatus(target: '未处理' | '已处理' | '全部') {
 }
 
 describe('告警页状态切换', () => {
+  it('从二级未处理告警列表返回时保留主 Tab 的已处理筛选', async () => {
+    vi.mocked(fetchAlarmPage).mockResolvedValue({ records: [], hasMore: false })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={['/h5/3/alarms']}>
+          <LocationProbe />
+          <Routes>
+            <Route path="/h5/:companyId" element={<MobileLayout />}>
+              <Route path="alarms" element={<AlarmsPage />} />
+              <Route path="alarm-list" element={<AlarmsPage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    switchStatus('已处理')
+    fireEvent.click(screen.getByRole('button', { name: '查看未处理告警' }))
+    expect(screen.getByRole('button', { name: '告警状态：未处理' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '返回上一页' }))
+    expect(await screen.findByRole('button', { name: '告警状态：已处理' })).toBeInTheDocument()
+  })
+
   it('三个状态在内存中切换，不修改或跳转 URL', async () => {
     vi.mocked(fetchAlarmPage).mockImplementation(async (_cid, q) => {
       if (q.processed === 'false') return { records: [alarm(1, false, '温度过高')], hasMore: false }
