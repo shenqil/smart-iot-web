@@ -7,12 +7,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useCompanyId } from '@/hooks/session'
 import { Card, Failure, Icon, Loading, showFailure, useVisible } from '../ui'
 
-export default function VideoPanel({ device }: { device: AppDevice }) {
+export default function VideoPanel({ device, preview = false }: { device: AppDevice; preview?: boolean }) {
   const cid = useCompanyId()
   const visible = useVisible()
   const q = useQuery({ ...cameraLiveQuery(cid, device.deviceSn), enabled: visible })
   const live = q.data
-  const showPtz = live?.provider === 'ezviz' && (live.ptz || live.zoom)
+  const showPtz = !preview && live?.provider === 'ezviz' && (live.ptz || live.zoom)
 
   return (
     <div>
@@ -23,7 +23,7 @@ export default function VideoPanel({ device }: { device: AppDevice }) {
       ) : (
         live && (
           <>
-            <div className="lg-video-box" style={{ marginBottom: 14 }}>
+            <div className="lg-video-box" style={preview ? undefined : { marginBottom: 14 }}>
               {visible ? (
                 live.provider === 'ezviz' ? (
                   <Ezviz url={live.url} token={live.accessToken ?? ''} />

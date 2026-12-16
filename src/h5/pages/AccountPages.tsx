@@ -167,6 +167,19 @@ function Me() {
             <Icon name="chevR" size={16} />
           </span>
         </Link>
+        <div className="lg-divider" />
+        <Link className="lg-list-row" to={`${base}/alarm-list`}>
+          <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#fb923c,#ea580c)' }}>
+            <Icon name="alarms" size={18} />
+          </span>
+          <span className="lg-grow lg-list-name">告警记录</span>
+          {alarmCount.data && alarmCount.data.count > 0 && (
+            <span className="lg-tag danger">{formatUnprocessedCount(alarmCount.data)} 待处理</span>
+          )}
+          <span className="lg-chev">
+            <Icon name="chevR" size={16} />
+          </span>
+        </Link>
       </Card>
 
       <Card className="lg-card-tight">

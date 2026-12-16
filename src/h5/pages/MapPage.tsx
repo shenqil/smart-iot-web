@@ -1,259 +1,254 @@
 import { unprocessedAlarmCountsQuery } from '@shared/api/alarm'
-import type { AppDevice } from '@shared/api/device'
-import { appSiteDevicesQuery } from '@shared/api/device'
+import { type AppDevice, appSiteDevicesQuery } from '@shared/api/device'
 import { useDeviceTypes } from '@shared/api/dict'
-import { appSitesQuery } from '@shared/api/site'
+import { appSitesQuery, type SiteView } from '@shared/api/site'
+import { isVideoDeviceType } from '@shared/telemetry/lib/realtime'
 import { useQuery } from '@tanstack/react-query'
-import { latLngBounds } from 'leaflet'
-import { useEffect, useState } from 'react'
-import { Marker, Polygon, Tooltip, useMap } from 'react-leaflet'
-import { Link, useSearchParams } from 'react-router'
-import { deviceGlyphKind, deviceMarkerIcon, deviceMarkerTitle } from '@/components/map/markers'
+import { type Map as LeafletMap, latLngBounds } from 'leaflet'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { ClusterLayer } from '@/components/map/ClusterLayer'
+import { deviceClusterItem, GeofenceLayer } from '@/components/map/DeviceMap'
 import { TdtMap } from '@/components/map/TdtMap'
-import { type GeofenceArea, parseGeofences } from '@/features/site/tenant/geofence/model'
+import { parseGeofences } from '@/features/site/tenant/geofence/model'
 import { useCompanyId } from '@/hooks/session'
 import { isValidLngLat } from '@/lib/tianditu'
-import { DeviceStatus } from '../components/DeviceStatus'
-import { deviceTileStyle } from '../deviceCards'
 import { positiveId } from '../filters'
-import { Card, Choice, Empty, Failure, Icon, Loading, Page } from '../ui'
+import { CompactSwitch, Empty, Failure, Icon, Loading } from '../ui'
+import { DeviceSwitcher } from './DeviceSwitcher'
+import { TabActiveContext } from './Layout'
+import { MapDeviceDrawer } from './MapDeviceDrawer'
+import '../styles/gis.css'
 
-const MAP_DEVICE_PAGES = 100
+const statuses = { online: '在线', offline: '离线', alarm: '告警' }
+type Status = keyof typeof statuses
+const located = (d: AppDevice): d is AppDevice & { longitude: number; latitude: number } =>
+  isValidLngLat(d.longitude, d.latitude)
 
 export default function MapPage() {
-  const cid = useCompanyId()
+  return useContext(TabActiveContext) ? <ActiveMap /> : null
+}
+
+function ActiveMap() {
+  const [selection, setSelection] = useState<{ siteId: number; sn: string }>()
   const [params, setParams] = useSearchParams()
+  const cid = useCompanyId()
   const sites = useQuery(appSitesQuery(cid))
-  const requested = positiveId(params.get('siteId'))
-  const known = sites.data?.find((item) => item.id === requested)
-  const site = requested == null ? sites.data?.[0] : known
-  const siteMissing = requested != null && sites.isSuccess && known == null
-  const devices = useQuery({ ...appSiteDevicesQuery(cid, site?.id ?? 0, MAP_DEVICE_PAGES), enabled: site != null })
-  const census = useQuery({
-    ...unprocessedAlarmCountsQuery(cid, { siteId: site?.id }),
-    enabled: site != null,
-  })
-  const types = useDeviceTypes()
-  const areas = site ? parseGeofences(site.properties) : []
-  const center =
-    site && isValidLngLat(site.longitude, site.latitude)
-      ? ([site.latitude ?? 0, site.longitude ?? 0] as [number, number])
-      : undefined
-  const rows = devices.data ?? []
-  const alarmsOf = alarmCounts(census.data?.sites, site?.id)
-  const located = rows.filter((device) => isValidLngLat(device.longitude, device.latitude))
-  const unlocated = rows.filter((device) => !isValidLngLat(device.longitude, device.latitude))
-  const points = [
-    ...areas.flatMap((area) => area.ring.map(([lng, lat]) => [lat, lng] as [number, number])),
-    ...located.map((device) => [device.latitude ?? 0, device.longitude ?? 0] as [number, number]),
-  ]
-  const [selection, setSelection] = useState<{ siteId: number; deviceSn: string } | null>(null)
-  const selected =
-    selection && selection.siteId === site?.id
-      ? rows.find((device) => device.deviceSn === selection.deviceSn)
-      : undefined
-
+  const siteId = positiveId(params.get('siteId'))
+  const list = sites.data ?? []
+  const site = siteId == null ? list[0] : list.find((item) => item.id === siteId)
+  const activeId = site?.id
   useEffect(() => {
-    if (requested != null || !sites.data?.length) return
-    setParams({ siteId: String(sites.data[0].id) }, { replace: true })
-  }, [requested, sites.data, setParams])
-
+    setSelection((prev) => (prev?.siteId === activeId ? prev : undefined))
+  }, [activeId])
+  if (sites.isPending) return <Loading />
+  if (sites.isError && !sites.data) return <Failure error={sites.error} retry={() => void sites.refetch()} />
+  if (!list.length) return <Empty title="暂无园区" icon="pin" />
+  const changeSite = (id: number) => setParams({ siteId: String(id) }, { replace: true })
   return (
-    <Page title="设备分布">
-      {sites.isPending ? (
-        <Loading />
-      ) : sites.isError ? (
-        <Failure error={sites.error} retry={() => void sites.refetch()} />
-      ) : !sites.data?.length ? (
-        <Card>
-          <Empty title="暂无园区" icon="pin" />
-        </Card>
+    <main className="gis-page">
+      <div className="gis-site lg-glass-strong">
+        <Icon name="pin" size={18} />
+        <CompactSwitch
+          ariaLabel="切换园区"
+          placeholder="请选择园区"
+          value={String(site?.id ?? siteId)}
+          options={list.map((item) => ({ key: String(item.id), label: item.name }))}
+          onChange={(value) => {
+            setSelection(undefined)
+            changeSite(Number(value))
+          }}
+        />
+      </div>
+      {site ? (
+        <SiteMap
+          key={site.id}
+          site={site}
+          selected={selection?.siteId === site.id ? selection.sn : undefined}
+          setSelected={(sn, siteId = site.id) => setSelection(sn == null ? undefined : { siteId, sn })}
+          changeSite={changeSite}
+        />
       ) : (
-        <>
-          <Card className="lg-card-tight">
-            <Choice
-              label="切换园区"
-              value={site ? String(site.id) : ''}
-              options={sites.data.map((item) => ({ label: item.name, value: String(item.id) }))}
-              onChange={(value) => {
-                setSelection(null)
-                setParams({ siteId: value }, { replace: true })
-              }}
-            />
-          </Card>
-
-          {siteMissing ? (
-            <Card>
-              <Empty title="没有这个园区" icon="pin" />
-            </Card>
-          ) : devices.isPending ? (
-            <Loading />
-          ) : devices.isError ? (
-            <Failure error={devices.error} retry={() => void devices.refetch()} />
-          ) : (
-            <>
-              <p className="lg-page-sub" style={{ marginTop: -4 }}>
-                {rows.length} 台设备 · 已定位 {located.length} 台 · 无坐标 {unlocated.length} 台
-              </p>
-              {!points.length && !center ? (
-                <Card>
-                  <Empty title={rows.length ? '这些设备还没有坐标' : '这个园区还没有可显示的位置'} icon="pin" />
-                </Card>
-              ) : (
-                <div className="lg-map-wrap" key={site?.id} style={{ marginBottom: 14 }}>
-                  <TdtMap height="100%" center={center} zoom={center ? 16 : 4}>
-                    <Fences areas={areas} />
-                    {located.map((device) => {
-                      const type = device.deviceTypeId == null ? undefined : types.byId.get(device.deviceTypeId)
-                      const kind = deviceGlyphKind(type?.name)
-                      const alarms = alarmsOf.get(device.deviceSn) ?? 0
-                      return (
-                        <Marker
-                          key={device.deviceSn}
-                          position={[device.latitude ?? 0, device.longitude ?? 0]}
-                          icon={deviceMarkerIcon({
-                            name: device.name,
-                            online: device.online,
-                            alarms,
-                            kind,
-                            iconUrl: type?.iconUrl || undefined,
-                            theme: 'light',
-                          })}
-                          title={deviceMarkerTitle({ name: device.name, online: device.online, alarms, kind })}
-                          eventHandlers={{
-                            click: () => site && setSelection({ siteId: site.id, deviceSn: device.deviceSn }),
-                          }}
-                        />
-                      )
-                    })}
-                    <Frame points={points} center={center} />
-                  </TdtMap>
-
-                  {selected && site && (
-                    <div className="lg-map-card lg-glass-strong">
-                      <div className="lg-row">
-                        <span
-                          className="lg-tile lg-tile-sm"
-                          style={{ background: deviceTileStyle(types.nameOf(selected.deviceTypeId)).bg }}
-                        >
-                          <Icon name={deviceTileStyle(types.nameOf(selected.deviceTypeId)).icon} size={18} />
-                        </span>
-                        <div className="lg-grow">
-                          <div className="lg-row" style={{ gap: 6 }}>
-                            <b className="lg-ellipsis">{selected.name}</b>
-                            <DeviceStatus online={selected.online} onlineState={selected.onlineState} />
-                          </div>
-                          <div className="lg-list-sub lg-ellipsis">
-                            {types.nameOf(selected.deviceTypeId)} · {selected.deviceSn}
-                            {(alarmsOf.get(selected.deviceSn) ?? 0) > 0
-                              ? ` · ${alarmsOf.get(selected.deviceSn)} 条告警`
-                              : ''}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className="lg-search-clear"
-                          aria-label="关闭卡片"
-                          onClick={() => setSelection(null)}
-                        >
-                          <Icon name="close" size={14} />
-                        </button>
-                      </div>
-                      <div className="lg-row" style={{ marginTop: 10, justifyContent: 'flex-end' }}>
-                        <DeviceLinks cid={cid} siteId={site.id} device={selected} />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {unlocated.length > 0 && site && (
-                <Card title={`未设置坐标（${unlocated.length}）`} className="lg-card-tight">
-                  {unlocated.map((device, i) => (
-                    <div key={device.deviceSn}>
-                      {i > 0 && <div className="lg-divider" />}
-                      <div className="lg-list-row">
-                        <div className="lg-grow">
-                          <div className="lg-list-name">{device.name}</div>
-                          <div className="lg-list-sub">
-                            {types.nameOf(device.deviceTypeId)} · {device.deviceSn}
-                          </div>
-                        </div>
-                        <DeviceLinks cid={cid} siteId={site.id} device={device} />
-                      </div>
-                    </div>
-                  ))}
-                </Card>
-              )}
-            </>
-          )}
-        </>
+        <Empty title="没有这个园区" icon="pin" />
       )}
-    </Page>
+    </main>
   )
 }
 
-function DeviceLinks({ cid, siteId, device }: { cid: number; siteId: number; device: AppDevice }) {
-  const sn = encodeURIComponent(device.deviceSn)
-  return (
-    <div className="lg-row" style={{ gap: 10, flex: 'none' }}>
-      <Link className="lg-sec-link" to={`/h5/${cid}/alarm-list?deviceSn=${sn}&processed=false&siteId=${siteId}`}>
-        告警
-      </Link>
-      <Link className="lg-sec-link" to={`/h5/${cid}/devices?siteId=${siteId}&deviceSn=${sn}`}>
-        详情
-        <Icon name="chevR" size={14} />
-      </Link>
+function SiteMap({
+  site,
+  selected,
+  setSelected,
+  changeSite,
+}: {
+  site: SiteView
+  selected?: string
+  setSelected: (sn?: string, siteId?: number) => void
+  changeSite: (id: number) => void
+}) {
+  const cid = useCompanyId()
+  const siteId = site.id
+  const deviceQuery = appSiteDevicesQuery(cid, siteId, 100)
+  const devices = useQuery(deviceQuery)
+  const census = useQuery(unprocessedAlarmCountsQuery(cid, { siteId }))
+  const types = useDeviceTypes()
+  const [map, setMap] = useState<LeafletMap | null>(null)
+
+  const [filter, setFilter] = useState<Status>()
+  const [search, setSearch] = useState(false)
+  const rows = devices.data ?? []
+  const points = rows.filter(located)
+  const alarms = new Map<string, number>()
+  for (const group of census.data?.sites ?? []) {
+    if (group.siteId !== siteId) continue
+    for (const d of group.devices) alarms.set(d.deviceSn, Math.max(alarms.get(d.deviceSn) ?? 0, d.count))
+  }
+  const matches = (d: AppDevice, key: Status) =>
+    key === 'alarm' ? (alarms.get(d.deviceSn) ?? 0) > 0 : key === 'online' ? d.online : !d.online
+  const shown = filter ? points.filter((d) => matches(d, filter)) : points
+  const areas = useMemo(() => parseGeofences(site.properties), [site.properties])
+  const current = rows.find((d) => d.deviceSn === selected)
+  const frame = () => {
+    const coords: [number, number][] = shown.map((d) => [d.latitude, d.longitude])
+    if (!filter) for (const area of areas) for (const [lng, lat] of area.ring) coords.push([lat, lng])
+    if (!coords.length && isValidLngLat(site.longitude, site.latitude))
+      coords.push([site.latitude ?? 0, site.longitude ?? 0])
+    if (coords.length)
+      map?.fitBounds(latLngBounds(coords), {
+        paddingTopLeft: [40, 104],
+        paddingBottomRight: [40, 190],
+        maxZoom: 17,
+        animate: false,
+      })
+  }
+  const ready = !!devices.data
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 仅初次加载和切换筛选时调整视野，轮询不打断拖动
+  useEffect(() => {
+    if (ready && (!current || !located(current))) frame()
+  }, [ready, filter, map])
+  const lat = current?.latitude
+  const lng = current?.longitude
+  useEffect(() => {
+    if (selected == null || !map || lat == null || lng == null || !isValidLngLat(lng, lat)) return
+    const zoom = Math.max(17, map.getZoom())
+    const center = map.project([lat, lng], zoom).add([0, map.getSize().y * 0.22])
+    map.setView(map.unproject(center, zoom), zoom, { animate: false })
+  }, [map, selected, lat, lng])
+  if (devices.isError && !devices.data) return <Failure error={devices.error} retry={() => void devices.refetch()} />
+  const items = shown.map((d) => {
+    const type = d.deviceTypeId == null ? undefined : types.byId.get(d.deviceTypeId)
+    return deviceClusterItem(
+      {
+        ...d,
+        id: d.deviceSn,
+        alarms: alarms.get(d.deviceSn) ?? 0,
+        typeName: type?.name,
+        iconUrl: type?.iconUrl || undefined,
+      },
+      { theme: 'light', selected: selected === d.deviceSn, onClick: () => setSelected(d.deviceSn) },
+    )
+  })
+  const center: [number, number] | undefined = isValidLngLat(site.longitude, site.latitude)
+    ? [site.latitude ?? 0, site.longitude ?? 0]
+    : undefined
+  const base = (
+    <div className="gis-base">
+      <TdtMap
+        height="100%"
+        layer="img"
+        center={center}
+        zoom={center ? 16 : 4}
+        mapRef={setMap}
+        zoomControl={false}
+        showLayerControl={false}
+        onClick={() => setSelected(undefined)}
+      >
+        <GeofenceLayer areas={areas} />
+        <ClusterLayer items={items} maxClusterRadius={42} />
+      </TdtMap>
     </div>
   )
-}
-
-function alarmCounts(
-  sites: { siteId: number; devices: { deviceSn: string; count: number }[] }[] | undefined,
-  siteId: number | undefined,
-) {
-  const counts = new Map<string, number>()
-  const site = sites?.find((item) => item.siteId === siteId)
-  for (const device of site?.devices ?? []) counts.set(device.deviceSn, device.count)
-  return counts
-}
-
-const FENCE_LABEL_PANE = 'siot-fence-label'
-
-function Fences({ areas }: { areas: GeofenceArea[] }) {
-  const map = useMap()
-  if (!areas.length) return null
-  const pane = map.getPane(FENCE_LABEL_PANE) ?? map.createPane(FENCE_LABEL_PANE)
-  pane.style.zIndex = '450'
-  pane.style.pointerEvents = 'none'
+  if (devices.isPending)
+    return (
+      <>
+        {base}
+        <div role="status" className="gis-empty lg-glass-strong">
+          正在加载设备…
+        </div>
+      </>
+    )
   return (
     <>
-      {areas.map((area) => (
-        <Polygon
-          key={area.id}
-          interactive={false}
-          positions={area.ring.map(([lng, lat]) => [lat, lng])}
-          pathOptions={{ color: '#0891b2', weight: 2, fillColor: '#06b6d4', fillOpacity: 0.16 }}
-        >
-          <Tooltip permanent direction="center" pane={FENCE_LABEL_PANE} className="siot-fence-label" opacity={1}>
-            <span title={area.name}>{area.name}</span>
-          </Tooltip>
-        </Polygon>
-      ))}
+      {base}
+      <button
+        type="button"
+        className="gis-search lg-glass-strong lg-press"
+        aria-label="搜索设备"
+        onClick={() => setSearch(true)}
+      >
+        <Icon name="search" size={20} />
+      </button>
+      {search && (
+        <DeviceSwitcher
+          open
+          currentSn={selected}
+          siteId={siteId}
+          close={() => setSearch(false)}
+          onSelect={(sn, id) => {
+            setFilter(undefined)
+            setSelected(sn, id)
+            if (id !== siteId) changeSite(id)
+          }}
+        />
+      )}
+      {!current && (
+        <>
+          {!shown.length && (
+            <div className="gis-empty lg-glass-strong">
+              {filter ? '没有符合条件的设备' : rows.length ? '这些设备还没有坐标' : '暂无设备'}
+            </div>
+          )}
+          <div className="gis-tools lg-glass-strong">
+            <button type="button" className="lg-icon-btn" aria-label="放大" onClick={() => map?.zoomIn()}>
+              <Icon name="plus" size={18} />
+            </button>
+            <button type="button" className="lg-icon-btn" aria-label="缩小" onClick={() => map?.zoomOut()}>
+              <Icon name="minus" size={18} />
+            </button>
+            <button type="button" className="lg-icon-btn" aria-label="恢复视野" onClick={frame}>
+              <Icon name="fullscreen" size={18} />
+            </button>
+          </div>
+          <div className="gis-stats lg-glass-strong">
+            {(Object.keys(statuses) as Status[]).map((key) => {
+              const unavailable = key === 'alarm' && !census.data
+              return (
+                <button
+                  key={key}
+                  className={`lg-chip${key === filter ? ' active' : ''}`}
+                  type="button"
+                  disabled={unavailable}
+                  aria-pressed={key === filter}
+                  onClick={() => setFilter(filter === key ? undefined : key)}
+                >
+                  <i data-status={key} />
+                  {statuses[key]} <b>{unavailable ? '—' : points.filter((d) => matches(d, key)).length}</b>
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
+      {current && (
+        <MapDeviceDrawer
+          key={current.deviceSn}
+          device={current}
+          deviceQueryKey={deviceQuery.queryKey}
+          typeName={types.nameOf(current.deviceTypeId)}
+          camera={isVideoDeviceType(types.nameOf(current.deviceTypeId))}
+          close={() => setSelected(undefined)}
+        />
+      )}
     </>
   )
-}
-
-function Frame({ points, center }: { points: [number, number][]; center?: [number, number] }) {
-  const map = useMap()
-  const sig = `${center?.join(',') ?? ''}|${points.map((point) => point.join(',')).join(';')}`
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 只在园区内容变化时适配视野
-  useEffect(() => {
-    if (points.length) {
-      map.fitBounds(latLngBounds(points), { padding: [28, 28], maxZoom: 17 })
-      return
-    }
-    if (center) map.setView(center, 16)
-  }, [map, sig])
-  return null
 }

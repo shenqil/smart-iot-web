@@ -120,15 +120,17 @@ export function CompactSwitch<T extends string>({
   options,
   onChange,
   ariaLabel = '切换状态',
+  placeholder,
 }: {
   value: T
   options: readonly CompactSwitchOption<T>[]
   onChange: (value: T) => void
   ariaLabel?: string
+  placeholder?: string
 }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
-  const current = options.find((o) => o.key === value) ?? options[0]
+  const label = options.find((o) => o.key === value)?.label ?? placeholder ?? options[0]?.label
 
   useEffect(() => {
     if (!open) return
@@ -155,10 +157,10 @@ export function CompactSwitch<T extends string>({
         className={`lg-compact-switch-btn${open ? ' is-open' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`${ariaLabel}：${current?.label ?? ''}`}
+        aria-label={`${ariaLabel}：${label ?? ''}`}
         onClick={() => setOpen((v) => !v)}
       >
-        <span>{current?.label}</span>
+        <span>{label}</span>
         <Icon name="caret" size={13} className="lg-compact-switch-caret" />
       </button>
       {open && (

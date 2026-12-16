@@ -90,15 +90,16 @@ function switchStatus(target: '未处理' | '已处理' | '全部') {
 }
 
 describe('告警页状态切换', () => {
-  it('从二级未处理告警列表返回时保留主 Tab 的已处理筛选', async () => {
+  it('GIS 替代告警主导航，告警记录作为二级页面打开', async () => {
     vi.mocked(fetchAlarmPage).mockResolvedValue({ records: [], hasMore: false })
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter initialEntries={['/h5/3/alarms']}>
+        <MemoryRouter initialEntries={['/h5/3/me']}>
           <LocationProbe />
           <Routes>
             <Route path="/h5/:companyId" element={<MobileLayout />}>
-              <Route path="alarms" element={<AlarmsPage />} />
+              <Route path="me" element={<div />} />
+              <Route path="map" element={<div />} />
               <Route path="alarm-list" element={<AlarmsPage />} />
             </Route>
           </Routes>
@@ -106,11 +107,13 @@ describe('告警页状态切换', () => {
       </QueryClientProvider>,
     )
 
-    switchStatus('已处理')
+    expect(screen.queryByRole('button', { name: '告警' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'GIS' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/h5/3/map')
     fireEvent.click(screen.getByRole('button', { name: '查看未处理告警' }))
     expect(screen.getByRole('button', { name: '告警状态：未处理' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '返回上一页' }))
-    expect(await screen.findByRole('button', { name: '告警状态：已处理' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'GIS' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('三个状态在内存中切换，不修改或跳转 URL', async () => {

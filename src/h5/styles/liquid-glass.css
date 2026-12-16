@@ -198,18 +198,15 @@ a:focus-visible {
   position: relative;
   min-height: 100dvh;
   padding: calc(14px + var(--lg-safe-top)) var(--h5-page-px) calc(32px + var(--lg-safe-bottom) + var(--keyboard-inset));
-  animation: lg-rise 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
 }
 
 .h5-page.h5-page-shell {
   padding-top: 0;
   padding-inline: 0;
-  animation: none;
 }
 
 .h5-page-body {
   padding: calc(14px + var(--lg-safe-top)) var(--h5-page-px) 0;
-  animation: lg-rise 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
 }
 
 .h5-page.has-topbar .h5-page-body {
@@ -764,25 +761,6 @@ a:focus-visible {
     0 6px 16px rgba(4, 52, 38, 0.16);
 }
 
-.lg-tabbar-badge {
-  position: absolute;
-  top: 4px;
-  right: calc(50% - 22px);
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: linear-gradient(150deg, #ff7a5c, #e2483a);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  box-shadow:
-    0 4px 10px rgba(210, 60, 40, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
 /* Hide floating bottom bar when soft keyboard is open */
 :root.h5-keyboard-open .lg-tabbar {
   opacity: 0;
@@ -812,7 +790,6 @@ a:focus-visible {
     border-color 0.2s ease;
 }
 
-.lg-alarms-searchbar,
 .lg-page-searchbar {
   margin-inline: 2px;
 }
@@ -2097,11 +2074,16 @@ input[type="search"]::-webkit-search-results-decoration {
   margin-bottom: 14px;
 }
 
-.lg-stat-trio > div {
+.lg-stat-trio > div,
+.lg-stat-trio > a {
   flex: 1;
   padding: 13px 8px;
   text-align: center;
   border-radius: 20px;
+}
+
+.lg-stat-trio-link {
+  display: block;
 }
 
 .lg-stat-trio .v {
@@ -2181,46 +2163,6 @@ input[type="search"]::-webkit-search-results-decoration {
   z-index: 1;
   padding: 18px;
   color: #fff;
-}
-
-.lg-entry-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.lg-entry-grid button,
-.lg-entry-grid a {
-  border-radius: 20px;
-  padding: 14px 6px 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--lg-ink2);
-}
-
-.lg-map-wrap {
-  position: relative;
-  border-radius: 26px;
-  overflow: hidden;
-  height: calc(100dvh - 150px);
-  min-height: 440px;
-  border: 1px solid rgba(255, 255, 255, 0.66);
-  box-shadow: var(--lg-shadow);
-}
-
-.lg-map-card {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 500;
-  padding: 14px 16px;
-  border-radius: 22px;
 }
 
 /* ---------- Page Specific: Mine / Profile ---------- */

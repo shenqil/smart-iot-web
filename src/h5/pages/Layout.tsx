@@ -1,6 +1,4 @@
-import { formatCensusCount, unprocessedAlarmCountQuery } from '@shared/api/alarm'
 import { resetCompanyCache } from '@shared/queryClient'
-import { useQuery } from '@tanstack/react-query'
 import { createContext, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router'
 import { useCompanyId } from '@/hooks/session'
@@ -10,13 +8,13 @@ import '../styles/h5.css'
 
 export const TabActiveContext = createContext(true)
 
-const ROOT_TABS = ['home', 'devices', 'alarms', 'me'] as const
+const ROOT_TABS = ['home', 'devices', 'map', 'me'] as const
 type RootTab = (typeof ROOT_TABS)[number]
 
 const TAB_ITEMS: { key: RootTab; title: string; icon: string }[] = [
   { key: 'home', title: '首页', icon: 'home' },
   { key: 'devices', title: '设备', icon: 'devices' },
-  { key: 'alarms', title: '告警', icon: 'alarms' },
+  { key: 'map', title: 'GIS', icon: 'map' },
   { key: 'me', title: '我的', icon: 'me' },
 ]
 
@@ -30,12 +28,6 @@ export default function MobileLayout() {
   useEffect(() => {
     resetCompanyCache('app', cid)
   }, [cid])
-
-  const alarmCount = useQuery({
-    ...unprocessedAlarmCountQuery(cid),
-    enabled: !embedded,
-  })
-  const badgeText = alarmCount.data && alarmCount.data > 0 ? formatCensusCount(alarmCount.data) : null
 
   const page = location.pathname.split('/').at(-1) ?? 'home'
   const searchParams = new URLSearchParams(location.search)
@@ -92,7 +84,6 @@ export default function MobileLayout() {
               >
                 <Icon name={item.icon} size={22} />
                 <span>{item.title}</span>
-                {item.key === 'alarms' && badgeText && <span className="lg-tabbar-badge">{badgeText}</span>}
               </button>
             )
           })}

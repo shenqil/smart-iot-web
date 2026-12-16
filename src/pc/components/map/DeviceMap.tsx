@@ -48,7 +48,7 @@ function ensureFenceLabelPane(map: LeafletMap) {
 }
 
 /** 已保存的围栏。不接收点击，避免挡住设备标点 */
-function GeofenceLayer({ areas }: { areas: MapGeofence[] }) {
+export function GeofenceLayer({ areas }: { areas: MapGeofence[] }) {
   const map = useMap()
   if (!areas.length) return null
   ensureFenceLabelPane(map)

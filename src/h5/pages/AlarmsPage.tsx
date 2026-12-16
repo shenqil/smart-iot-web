@@ -9,8 +9,8 @@ import {
 import { appSitesQuery } from '@shared/api/site'
 import { queryClient } from '@shared/queryClient'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router'
 import { useCompanyId, useMe } from '@/hooks/session'
 import { BIZ_TZ, bizNow, dayjs, fmtDateTime } from '@/lib/time'
 import { TimeFilter } from '../components/TimeRangeFilter'
@@ -26,13 +26,11 @@ import {
   Loading,
   MobileListView,
   Page,
-  SearchFilterBar,
   Sheet,
   StatusTag,
   showFailure,
   mobileToast as Toast,
 } from '../ui'
-import { TabActiveContext } from './Layout'
 
 export const LEVELS: Record<number, string> = { 1: '紧急', 2: '重要', 3: '警告', 4: '提示' }
 const TYPES: Record<string, string> = {
@@ -155,21 +153,16 @@ const PROCESSED_TABS: readonly { key: ProcessedTab; label: string }[] = [
 
 function AlarmList() {
   const cid = useCompanyId()
-  const location = useLocation()
   const { params, patch } = useUrlFilters()
-  const isTabActive = useContext(TabActiveContext)
-  const isSubpage = location.pathname.endsWith('/alarm-list') || params.has('deviceSn')
-
   const [processed, setProcessed] = useState<ProcessedTab>(() => parseProcessedTab(params.get('processed')))
   const urlProcessed = params.get('processed')
   const prevUrlProcessed = useRef(urlProcessed)
   useEffect(() => {
-    if (!isTabActive) return
     if (urlProcessed !== prevUrlProcessed.current) {
       prevUrlProcessed.current = urlProcessed
       if (urlProcessed !== null) setProcessed(parseProcessedTab(urlProcessed))
     }
-  }, [urlProcessed, isTabActive])
+  }, [urlProcessed])
 
   const [search, setSearch] = useState(params.get('keyword') ?? '')
   const [open, setOpen] = useState(false)
@@ -196,19 +189,17 @@ function AlarmList() {
     queryFn: ({ pageParam, signal }) =>
       fetchAlarmPage(cid, { ...filters, ...(pageParam ? { cursor: pageParam } : {}) }, signal),
     getNextPageParam: (last) => nextAlarmCursor(last),
-    enabled: isTabActive,
   })
 
   useEffect(() => {
-    if (!isTabActive) return
     setSearch(keyword)
-  }, [keyword, isTabActive])
+  }, [keyword])
 
   useEffect(() => {
-    if (!isTabActive || search === keyword) return
+    if (search === keyword) return
     const timer = setTimeout(() => patch({ keyword: search.trim() }), 400)
     return () => clearTimeout(timer)
-  }, [search, keyword, patch, isTabActive])
+  }, [search, keyword, patch])
 
   const records = useMemo(() => {
     const rows = query.data?.pages.flatMap((page) => page.records ?? []) ?? []
@@ -243,46 +234,18 @@ function AlarmList() {
 
   return (
     <Page
-      header={isSubpage}
-      back={isSubpage}
-      title="告警"
-      search={
-        isSubpage
-          ? {
-              value: search,
-              onChange: setSearch,
-              placeholder: '搜索设备 SN / 名称、告警描述',
-              onFilter: () => setOpen(true),
-              filterLabel: '筛选告警',
-              filterActive: hasFilter,
-              trailing: compactSwitch,
-            }
-          : undefined
-      }
+      title="告警记录"
+      search={{
+        value: search,
+        onChange: setSearch,
+        placeholder: '搜索设备 SN / 名称、告警描述',
+        onFilter: () => setOpen(true),
+        filterLabel: '筛选告警',
+        filterActive: hasFilter,
+        trailing: compactSwitch,
+      }}
     >
-      {!isSubpage && (
-        <div className="lg-row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', paddingInline: 6 }}>
-          <div>
-            <h1 className="lg-page-title">告警</h1>
-            <p className="lg-page-sub">越限、离线等异常事件集中处理</p>
-          </div>
-          {processed !== 'true' && (
-            <button
-              type="button"
-              className="lg-chip"
-              style={{ marginBottom: 14 }}
-              onClick={() => {
-                setMulti((v) => !v)
-                setPicked(new Set())
-              }}
-            >
-              {multi ? '取消多选' : '批量处理'}
-            </button>
-          )}
-        </div>
-      )}
-
-      {isSubpage && processed !== 'true' && (
+      {processed !== 'true' && (
         <div className="lg-row" style={{ justifyContent: 'flex-end', marginBottom: 10, paddingInline: 4 }}>
           <button
             type="button"
@@ -295,19 +258,6 @@ function AlarmList() {
             {multi ? '取消多选' : '批量处理'}
           </button>
         </div>
-      )}
-
-      {!isSubpage && (
-        <SearchFilterBar
-          className="lg-alarms-searchbar"
-          value={search}
-          onChange={setSearch}
-          placeholder="搜索设备 SN / 名称、告警描述"
-          onFilter={() => setOpen(true)}
-          filterLabel="筛选告警"
-          filterActive={hasFilter}
-          trailing={compactSwitch}
-        />
       )}
 
       <MobileListView

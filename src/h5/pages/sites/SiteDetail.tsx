@@ -111,56 +111,35 @@ function SiteShortcuts({ siteId }: { siteId: number }) {
   const counts = useQuery(scopedUnprocessedCountQuery(cid, { siteId }))
 
   return (
-    <>
-      <div className="lg-stat-trio">
-        <div className="lg-glass">
+    <div className="lg-stat-trio">
+      <div className="lg-glass lg-press">
+        <Link className="lg-stat-trio-link" to={`${base}/device-list?siteId=${siteId}`}>
           <div className="v" style={{ color: 'var(--lg-green)' }}>
             {summary.data ? summary.data.deviceCount : '—'}
           </div>
           <div className="l">设备总数</div>
-          {summary.isError && (
-            <button
-              type="button"
-              className="lg-sec-link"
-              style={{ fontSize: 11.5, minHeight: 24, marginTop: 2 }}
-              onClick={() => void summary.refetch()}
-            >
-              重新加载
-            </button>
-          )}
-        </div>
-        <div className="lg-glass">
-          <div
-            className="v"
-            style={{ color: counts.data && counts.data.count > 0 ? 'var(--lg-amber)' : 'var(--lg-green)' }}
+        </Link>
+        {summary.isError && (
+          <button
+            type="button"
+            className="lg-sec-link"
+            style={{ fontSize: 11.5, minHeight: 24, marginTop: 2 }}
+            onClick={() => void summary.refetch()}
           >
-            {counts.data ? formatUnprocessedCount(counts.data) : '—'}
-          </div>
-          <div className="l">待处理告警</div>
+            重新加载
+          </button>
+        )}
+      </div>
+      <Link className="lg-glass lg-press" to={`${base}/alarm-list?siteId=${siteId}&processed=false`}>
+        <div
+          className="v"
+          style={{ color: counts.data && counts.data.count > 0 ? 'var(--lg-amber)' : 'var(--lg-green)' }}
+        >
+          {counts.data ? formatUnprocessedCount(counts.data) : '—'}
         </div>
-      </div>
-
-      <div className="lg-entry-grid">
-        <Link className="lg-glass lg-press" to={`${base}/map?siteId=${siteId}`}>
-          <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#38bdf8,#0284c7)' }}>
-            <Icon name="pin" size={20} />
-          </span>
-          <span>设备分布</span>
-        </Link>
-        <Link className="lg-glass lg-press" to={`${base}/device-list?siteId=${siteId}`}>
-          <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#34d399,#059669)' }}>
-            <Icon name="devices" size={20} />
-          </span>
-          <span>园区设备</span>
-        </Link>
-        <Link className="lg-glass lg-press" to={`${base}/alarm-list?siteId=${siteId}&processed=false`}>
-          <span className="lg-tile lg-tile-sm" style={{ background: 'linear-gradient(150deg,#ffb340,#f07f13)' }}>
-            <Icon name="bell" size={20} />
-          </span>
-          <span>园区告警</span>
-        </Link>
-      </div>
-    </>
+        <div className="l">待处理告警</div>
+      </Link>
+    </div>
   )
 }
 

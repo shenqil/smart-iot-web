@@ -13,13 +13,13 @@ export function DeviceSwitcher({
   open,
   close,
   currentSn,
+  onSelect,
   siteId,
 }: {
   open: boolean
   close: () => void
-  currentSn: string
-  siteId?: number
-}) {
+  currentSn?: string
+} & ({ siteId: number; onSelect: (sn: string, siteId: number) => void } | { siteId?: number; onSelect?: undefined })) {
   const cid = useCompanyId()
   const navigate = useNavigate()
   const types = useDeviceTypes()
@@ -42,7 +42,7 @@ export function DeviceSwitcher({
 
   const siteList = sites.data ?? []
   const currentSite = siteList.find((item) => item.id === site)
-  const activeSiteId = currentSite?.id
+  const activeSiteId = currentSite?.id ?? (onSelect ? siteId : undefined)
 
   const query = useInfiniteQuery({
     queryKey: ['app', cid, 'devices', 'switcher', activeSiteId ?? 'all', keyword],
@@ -74,7 +74,7 @@ export function DeviceSwitcher({
             <CompactSwitch
               value={activeSiteId != null ? String(activeSiteId) : ''}
               options={[
-                { key: '', label: '全部园区' },
+                ...(onSelect ? [] : [{ key: '', label: '全部园区' }]),
                 ...siteList.map((item) => ({ key: String(item.id), label: item.name })),
               ]}
               onChange={(v) => {
@@ -119,9 +119,11 @@ export function DeviceSwitcher({
                 className={`lg-pick-row${isCurrent ? ' sel' : ''}`}
                 aria-current={isCurrent ? 'true' : undefined}
                 onClick={() => {
-                  navigate(
-                    `/h5/${cid}/devices?deviceSn=${encodeURIComponent(device.deviceSn)}${activeSiteId != null ? `&siteId=${activeSiteId}` : ''}`,
-                  )
+                  if (onSelect) onSelect(device.deviceSn, activeSiteId ?? siteId)
+                  else
+                    navigate(
+                      `/h5/${cid}/devices?deviceSn=${encodeURIComponent(device.deviceSn)}${activeSiteId != null ? `&siteId=${activeSiteId}` : ''}`,
+                    )
                   close()
                 }}
               >
