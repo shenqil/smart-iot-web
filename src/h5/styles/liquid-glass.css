@@ -811,7 +811,8 @@ a:focus-visible {
 }
 
 .lg-page-searchbar {
-  margin-inline: 2px;
+  --search-inset: 2px;
+  margin-inline: var(--search-inset);
 }
 
 .lg-searchbar.is-stuck {
@@ -828,18 +829,18 @@ a:focus-visible {
     inset 0 -1px 0 rgba(255, 255, 255, 0.5);
 }
 
-/* 小程序内嵌模式：吸顶搜索栏保持悬浮液态玻璃胶囊形态，与深绿原生导航栏留出呼吸间距 */
-.mobile-root.is-mp-embed .lg-searchbar {
-  top: 8px;
+/* 小程序原生导航已处理顶部安全区。宽屏只扩展背景，控件保持原位。 */
+.mobile-root.is-mp-embed .lg-searchbar.is-stuck {
+  --bleed: calc(var(--h5-page-px) + max(0px, (100vw - var(--lg-max-w)) / 2));
+  margin-inline: calc(-1 * var(--bleed));
+  /* 补回消失的上边框，保持吸顶前后的总高度一致。 */
+  padding: 7px calc(var(--bleed) + 8px + var(--search-inset, 0px)) 6px;
 }
 
-.mobile-root.is-mp-embed .lg-searchbar.is-stuck {
-  margin-inline: 0;
-  padding: 6px 7px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.72));
-  box-shadow: 0 12px 28px rgba(3, 38, 28, 0.24);
+.mobile-root.is-mp-embed .lg-home-sticky-company {
+  --lg-safe-top: 0px;
+  width: 100%;
+  padding-inline: calc(var(--h5-page-px) + max(0px, (100% - var(--lg-max-w)) / 2));
 }
 
 .lg-searchbox {
