@@ -66,7 +66,7 @@ export function DeviceCreateDrawer({
         title="平台登记的设备进入公海 (不属于任何企业)，可在设备详情中授权给企业。"
       />
       <SpecFields isVideo={isVideo} />
-      <BasicFields isVideo={isVideo} />
+      <BasicFields isVideo={isVideo} requireDeviceType />
     </FormDrawer>
   )
 }

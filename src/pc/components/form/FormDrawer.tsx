@@ -19,6 +19,8 @@ export interface FormDrawerProps<V> {
   okText?: string
   /** 唯一约束冲突 (409 DUPLICATE) 时把错误标到这个字段，如 name */
   conflictField?: string
+  /** 后端 422 顶层字段名（含数组下标，如 siteIds[0]）映射为单个标量表单字段名，如 { siteIds: 'siteId' } */
+  fieldMap?: Record<string, string>
   /** 外部需要 watch 字段时传入 */
   form?: FormInstance<V>
   children: ReactNode | ((form: FormInstance<V>) => ReactNode)
@@ -65,7 +67,7 @@ export function FormDrawer<V extends object>(props: FormDrawerProps<V>) {
       props.onClose()
     } catch (e) {
       if (isApiError(e) && isValidationError(e)) {
-        const rest = applyFormErrors(form, e)
+        const rest = applyFormErrors(form, e, props.fieldMap)
         notify.error(rest[0] ?? '请检查表单中标红的字段')
       } else {
         if (isApiError(e) && e.status === 409 && e.code === 'DUPLICATE' && props.conflictField) {

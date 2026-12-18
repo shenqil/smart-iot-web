@@ -1,6 +1,6 @@
 import { LinkOutlined } from '@ant-design/icons'
 import { useQueryClient } from '@tanstack/react-query'
-import { Button } from 'antd'
+import { Alert, Button } from 'antd'
 import type { Key } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -23,28 +23,26 @@ import {
 } from './api'
 
 /**
- * 设备配置 · 挂载园区 (企业端)：只含本企业园区。
- * 接口为"全集替换"，增删前先取当前全部挂载，再按差异提交
+ * 设备配置 · 挂载园区 (企业端)：只含本企业园区，每台设备最多挂载 1 个园区。
+ * 挂载/更换直接提交目标单园区；解除挂载前先取当前全集再移除，兼容历史多挂载数据
  */
-export function DeviceSitesTab({ deviceSn }: { deviceSn: string }) {
+export function DeviceSitesTab({ deviceSn, mountedCount = 0 }: { deviceSn: string; mountedCount?: number }) {
   const cid = useCompanyId()
   const api = tenantDeviceApi(cid)
   const qc = useQueryClient()
   const [adding, setAdding] = useState(false)
+  const replacing = mountedCount > 0
   const refresh = () => invalidateTenant(qc, cid, 'devices', 'sites', 'company')
-
-  const save = async (add: number[], remove: number[]) => {
-    const ids = nextSiteIds(await api.mountedSiteIds(deviceSn), add, remove)
-    if (ids.length > MAX_DEVICE_SITES) throw new Error(`一台设备最多挂载 ${MAX_DEVICE_SITES} 个园区`)
-    return api.setSites(deviceSn, ids)
-  }
 
   const unmount = (ids: Key[], clear?: () => void) =>
     confirmAction({
       title: `从 ${ids.length} 个园区解除挂载？`,
       content: '设备仍属于本企业；不再挂载任何园区时，数据使用端将看不到该设备。',
       okText: '解除挂载',
-      onOk: () => save([], ids as number[]),
+      onOk: async () => {
+        const next = nextSiteIds(await api.mountedSiteIds(deviceSn), [], ids as number[])
+        return api.setSites(deviceSn, next)
+      },
       successText: (r) => `已解除 ${(r as { removed: number }).removed} 个园区的挂载`,
       onDone: () => {
         clear?.()
@@ -85,7 +83,7 @@ export function DeviceSitesTab({ deviceSn }: { deviceSn: string }) {
         keywordPlaceholder="园区名称"
         toolbar={
           <Button type="primary" icon={<LinkOutlined />} onClick={() => setAdding(true)}>
-            挂载到园区
+            {replacing ? '更换园区' : '挂载到园区'}
           </Button>
         }
         batchActions={(keys, _r, clear) => (
@@ -96,7 +94,16 @@ export function DeviceSitesTab({ deviceSn }: { deviceSn: string }) {
       />
       <RelationModal<AvailableSite>
         open={adding}
-        title="挂载到园区"
+        title={replacing ? '更换挂载园区' : '挂载到园区'}
+        notice={
+          replacing ? (
+            <Alert
+              type="info"
+              showIcon
+              title="每台设备仅可挂载 1 个园区，确认后将自动解除当前园区的挂载并切换到新园区。"
+            />
+          ) : undefined
+        }
         queryKey={tenantDeviceKeys.sites(cid, deviceSn)}
         fetchAvailable={(q) => api.availableSites(deviceSn, q)}
         rowKey={(r) => r.id}
@@ -108,13 +115,12 @@ export function DeviceSitesTab({ deviceSn }: { deviceSn: string }) {
           { title: '状态', dataIndex: 'status', render: (v) => <EnumTag value={v} defs={SITE_STATUS} /> },
           { title: '地址', render: (_, r) => joinAddress(r) || '—' },
         ]}
-        okText="挂载"
+        okText={replacing ? '更换' : '挂载'}
         onConfirm={async (items) => {
-          const r = await save(
-            items.map((i) => i.key as number),
-            [],
-          )
-          notify.success(`已挂载到 ${r.added} 个园区`)
+          const siteId = items[0]?.key as number | undefined
+          if (siteId == null) return
+          const r = await api.setSites(deviceSn, [siteId])
+          notify.success(r.removed > 0 ? '已更换挂载园区' : `已挂载到 ${r.added} 个园区`)
           refresh()
         }}
         onClose={() => setAdding(false)}

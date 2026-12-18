@@ -1,4 +1,4 @@
-import { ExportOutlined, LinkOutlined, LogoutOutlined } from '@ant-design/icons'
+import { DeleteOutlined, ExportOutlined, LinkOutlined } from '@ant-design/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button } from 'antd'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -8,10 +8,10 @@ import { invalidateTenant } from '@/lib/tenant'
 import { tenantDeviceConfigApi } from '../config/api'
 import { DeviceConfigPage } from '../config/DeviceConfigPage'
 import { tenantDeviceApi, tenantDeviceKeys } from './api'
-import { DEVICE_REMOVE_TIP } from './DeviceListPage'
+import { DEVICE_DELETE_TIP } from './DeviceListPage'
 import { DeviceSitesTab } from './DeviceSitesTab'
 
-/** 企业 · 设备配置页 = 通用配置页 + 挂载园区页签 + 移出本企业 (FRONTEND_DESIGN §4.3) */
+/** 企业 · 设备配置页 = 通用配置页 + 挂载园区页签 + 删除设备 (FRONTEND_DESIGN §4.3) */
 export default function DeviceDetailPage() {
   const cid = useCompanyId()
   const sn = useParams().sn ?? ''
@@ -65,14 +65,14 @@ export default function DeviceDetailPage() {
           <Button
             danger
             size="small"
-            icon={<LogoutOutlined />}
+            icon={<DeleteOutlined />}
             onClick={() =>
               confirmAction({
-                title: `将设备「${d.name}」移出本企业？`,
-                content: DEVICE_REMOVE_TIP,
-                okText: '移出',
+                title: `删除设备「${d.name}」？`,
+                content: DEVICE_DELETE_TIP,
+                okText: '删除',
                 onOk: () => api.remove([sn]),
-                successText: '设备已移出本企业',
+                successText: '设备已删除',
                 onDone: () => {
                   navigate(`/tenant/${cid}/devices`, { replace: true })
                   // 先移除该设备自身的缓存，避免仍挂载的页面重新请求得到 404
@@ -84,7 +84,7 @@ export default function DeviceDetailPage() {
               })
             }
           >
-            移出本企业
+            删除
           </Button>
         </>
       )}
@@ -92,7 +92,7 @@ export default function DeviceDetailPage() {
         {
           key: 'sites',
           label: `挂载园区${siteCount != null ? ` (${siteCount})` : ''}`,
-          children: <DeviceSitesTab deviceSn={sn} />,
+          children: <DeviceSitesTab deviceSn={sn} mountedCount={siteCount} />,
         },
       ]}
     />

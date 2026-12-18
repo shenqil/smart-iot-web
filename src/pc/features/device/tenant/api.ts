@@ -12,8 +12,8 @@ export const tenantDeviceKeys = {
   sites: (cid: number, sn: string) => ['tenant', cid, 'devices', sn, 'sites'] as const,
 }
 
-/** 设备一次最多挂载的园区数 (PUT siteIds 上限) */
-export const MAX_DEVICE_SITES = 200
+/** 每台设备最多挂载的园区数 (单设备仅可挂载 1 个园区) */
+export const MAX_DEVICE_SITES = 1
 
 /** 企业端设备接口；配置相关接口见 config/api.ts tenantDeviceConfigApi */
 export function tenantDeviceApi(cid: number) {
@@ -24,7 +24,7 @@ export function tenantDeviceApi(cid: number) {
   return {
     list: (q: PageParams) => unwrap(api.GET('/api/v1/tenant/devices', { params: { header, query: q as never } })),
     create: (body: DeviceTenantCreateBody) => unwrap(api.POST('/api/v1/tenant/devices', { params: { header }, body })),
-    /** 移出本企业：解除归属与本企业园区下的挂载，设备与基础配置保留 */
+    /** 永久删除设备并解除园区挂载，不会回到公海 */
     remove: (deviceSns: string[]) =>
       unwrap(api.DELETE('/api/v1/tenant/devices', { params: { header }, body: { deviceSns } })),
 

@@ -9,10 +9,12 @@ export const SYNC_PROVIDER_OPTIONS = [{ value: 'xph', label: '新普惠 (xph)' }
 export function BasicFields({
   isVideo = false,
   disableDeviceType = false,
+  requireDeviceType = false,
   onDeviceTypeChange,
 }: {
   isVideo?: boolean
   disableDeviceType?: boolean
+  requireDeviceType?: boolean
   onDeviceTypeChange?: (id: number | null | undefined) => void
 }) {
   const types = useDeviceTypes()
@@ -32,14 +34,14 @@ export function BasicFields({
           name="deviceTypeId"
           label="设备类型"
           tooltip={disableDeviceType ? '设备登记后不可修改类型' : undefined}
+          rules={requireDeviceType && !disableDeviceType ? [{ required: true, message: '请选择设备类型' }] : undefined}
         >
           <Select
-            allowClear={!disableDeviceType}
+            allowClear={!disableDeviceType && !requireDeviceType}
             disabled={disableDeviceType}
-            placeholder="未分类"
+            placeholder={requireDeviceType ? '请选择设备类型' : '未分类'}
             options={types.options}
-            showSearch
-            optionFilterProp="label"
+            showSearch={{ optionFilterProp: 'label' }}
             onChange={onDeviceTypeChange}
           />
         </Form.Item>

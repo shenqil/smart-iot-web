@@ -86,3 +86,53 @@ describe('FormDrawer 409 冲突错误处理', () => {
     expect(screen.queryByText('系统至少保留一位启用中的平台管理员')).not.toBeInTheDocument()
   })
 })
+
+describe('FormDrawer 422 字段映射', () => {
+  it('按 fieldMap 将后端数组字段错误回填到对应标量表单项', async () => {
+    const err = new ApiError(422, 'VALIDATION_ERROR', '参数校验失败', [
+      { location: 'body.siteIds[0]', message: '园区不存在' },
+    ])
+    render(
+      <FormDrawer<{ siteId: string }>
+        open
+        title="登记设备"
+        initialValues={{ siteId: '1' }}
+        fieldMap={{ siteIds: 'siteId' }}
+        onClose={vi.fn()}
+        onSubmit={() => Promise.reject(err)}
+      >
+        <Form.Item name="siteId" label="挂载园区">
+          <Input />
+        </Form.Item>
+      </FormDrawer>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '保 存' }))
+
+    expect(await screen.findByText('园区不存在')).toBeInTheDocument()
+  })
+
+  it('忽略 Object.prototype 上的同名属性，仅映射 fieldMap 自有键', async () => {
+    const err = new ApiError(422, 'VALIDATION_ERROR', '参数校验失败', [
+      { location: 'body.toString', message: '格式错误' },
+    ])
+    render(
+      <FormDrawer<{ toString: string }>
+        open
+        title="登记设备"
+        initialValues={{ toString: 'abc' }}
+        fieldMap={{ siteIds: 'siteId' }}
+        onClose={vi.fn()}
+        onSubmit={() => Promise.reject(err)}
+      >
+        <Form.Item name="toString" label="测试字段">
+          <Input />
+        </Form.Item>
+      </FormDrawer>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: '保 存' }))
+
+    expect(await screen.findByText('格式错误')).toBeInTheDocument()
+  })
+})

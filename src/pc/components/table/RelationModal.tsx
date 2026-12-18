@@ -24,6 +24,8 @@ export interface RelationModalProps<T> {
   keywordPlaceholder?: string
   /** 需要为每一项选择角色时传入 (如企业成员) */
   roles?: { options: RelationRoleOption[]; defaultValue: string }
+  /** 弹窗顶部提示信息 */
+  notice?: ReactNode
   /** 单次最多选择 (后端批量上限) */
   max?: number
   okText?: string
@@ -37,6 +39,7 @@ export interface RelationModalProps<T> {
  */
 export function RelationModal<T extends object>(props: RelationModalProps<T>) {
   const { max = 500 } = props
+  const single = max === 1
   const [page, setPage] = useState(1)
   const [keyword, setKeyword] = useState('')
   const [input, setInput] = useState('')
@@ -64,8 +67,12 @@ export function RelationModal<T extends object>(props: RelationModalProps<T>) {
       const next = new Map(prev)
       for (const row of rows) {
         const k = props.rowKey(row)
-        if (checked && !next.has(k) && next.size < max) next.set(k, { row, role: props.roles?.defaultValue })
-        if (!checked) next.delete(k)
+        if (checked) {
+          if (single) next.clear()
+          if (!next.has(k) && next.size < max) next.set(k, { row, role: props.roles?.defaultValue })
+        } else {
+          next.delete(k)
+        }
       }
       return next
     })
@@ -90,94 +97,98 @@ export function RelationModal<T extends object>(props: RelationModalProps<T>) {
       centered
       onCancel={props.onClose}
       destroyOnHidden
-      okText={`${props.okText ?? '确定'}${picked.size ? ` (${picked.size})` : ''}`}
+      okText={`${props.okText ?? '确定'}${!single && picked.size ? ` (${picked.size})` : ''}`}
       okButtonProps={{ disabled: picked.size === 0, loading: saving }}
       onOk={confirm}
     >
-      <div className="grid h-[min(520px,calc(100dvh-184px))] grid-cols-[1fr_300px] grid-rows-[minmax(0,1fr)] gap-4">
-        <div className="layout-fill min-h-0 min-w-0">
-          <Input
-            allowClear
-            className="mb-3"
-            prefix={<SearchOutlined className="text-fg-tertiary" />}
-            placeholder={props.keywordPlaceholder ?? '搜索'}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value)
-              if (!e.target.value) {
-                setKeyword('')
+      <div className="flex h-[min(520px,calc(100dvh-184px))] flex-col">
+        {props.notice != null && <div className="mb-3 shrink-0">{props.notice}</div>}
+        <div className="grid min-h-0 flex-1 grid-cols-[1fr_300px] grid-rows-[minmax(0,1fr)] gap-4">
+          <div className="layout-fill min-h-0 min-w-0">
+            <Input
+              allowClear
+              className="mb-3"
+              prefix={<SearchOutlined className="text-fg-tertiary" />}
+              placeholder={props.keywordPlaceholder ?? '搜索'}
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value)
+                if (!e.target.value) {
+                  setKeyword('')
+                  setPage(1)
+                }
+              }}
+              onPressEnter={() => {
+                setKeyword(input.trim())
                 setPage(1)
-              }
-            }}
-            onPressEnter={() => {
-              setKeyword(input.trim())
-              setPage(1)
-            }}
-          />
-          <Table<T>
-            size="small"
-            rowKey={props.rowKey as never}
-            loading={isFetching}
-            columns={props.columns}
-            dataSource={data?.records ?? []}
-            rootClassName="layout-fill"
-            scroll={{ x: 'max-content', y: 400 }}
-            rowSelection={{
-              selectedRowKeys: [...picked.keys()],
-              preserveSelectedRowKeys: true,
-              onSelect: (row, checked) => toggle([row], checked),
-              onSelectAll: (checked, _rows, changed) => toggle(changed, checked),
-            }}
-            onRow={(row) => ({
-              onClick: () => toggle([row], !picked.has(props.rowKey(row))),
-              className: 'cursor-pointer',
-            })}
-            pagination={{
-              current: page,
-              pageSize: 10,
-              total: data?.totalCount ?? 0,
-              size: 'small',
-              showSizeChanger: false,
-              showTotal: (t) => `可选 ${t} 项`,
-              onChange: setPage,
-            }}
-          />
-        </div>
-        <div className="flex min-h-0 flex-col rounded-md border border-line border-solid">
-          <div className="flex items-center justify-between border-line border-b border-solid px-3 py-2">
-            <span className="font-medium">已选 {picked.size}</span>
-            {picked.size > 0 && (
-              <Button type="link" size="small" onClick={() => setPicked(new Map())}>
-                清空
-              </Button>
-            )}
+              }}
+            />
+            <Table<T>
+              size="small"
+              rowKey={props.rowKey as never}
+              loading={isFetching}
+              columns={props.columns}
+              dataSource={data?.records ?? []}
+              rootClassName="layout-fill"
+              scroll={{ x: 'max-content', y: 400 }}
+              rowSelection={{
+                type: single ? 'radio' : 'checkbox',
+                selectedRowKeys: [...picked.keys()],
+                preserveSelectedRowKeys: true,
+                onSelect: (row, checked) => toggle([row], checked),
+                onSelectAll: single ? undefined : (checked, _rows, changed) => toggle(changed, checked),
+              }}
+              onRow={(row) => ({
+                onClick: () => toggle([row], !picked.has(props.rowKey(row))),
+                className: 'cursor-pointer',
+              })}
+              pagination={{
+                current: page,
+                pageSize: 10,
+                total: data?.totalCount ?? 0,
+                size: 'small',
+                showSizeChanger: false,
+                showTotal: (t) => `可选 ${t} 项`,
+                onChange: setPage,
+              }}
+            />
           </div>
-          <div className="min-h-0 flex-1 overflow-auto p-2">
-            {picked.size === 0 ? (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="在左侧勾选" />
-            ) : (
-              [...picked].map(([k, v]) => (
-                <div key={String(k)} className="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-layout">
-                  <span className="min-w-0 flex-1 truncate">{props.label(v.row)}</span>
-                  {props.roles && (
-                    <Select
+          <div className="flex min-h-0 flex-col rounded-md border border-line border-solid">
+            <div className="flex items-center justify-between border-line border-b border-solid px-3 py-2">
+              <span className="font-medium">已选 {picked.size}</span>
+              {picked.size > 0 && (
+                <Button type="link" size="small" onClick={() => setPicked(new Map())}>
+                  清空
+                </Button>
+              )}
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-2">
+              {picked.size === 0 ? (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="在左侧勾选" />
+              ) : (
+                [...picked].map(([k, v]) => (
+                  <div key={String(k)} className="flex items-center gap-2 rounded px-2 py-1.5 hover:bg-layout">
+                    <span className="min-w-0 flex-1 truncate">{props.label(v.row)}</span>
+                    {props.roles && (
+                      <Select
+                        size="small"
+                        className="w-24"
+                        value={v.role}
+                        options={props.roles.options}
+                        onChange={(role) => setPicked((prev) => new Map(prev).set(k, { ...v, role }))}
+                      />
+                    )}
+                    <Button
+                      type="text"
                       size="small"
-                      className="w-24"
-                      value={v.role}
-                      options={props.roles.options}
-                      onChange={(role) => setPicked((prev) => new Map(prev).set(k, { ...v, role }))}
+                      icon={<CloseOutlined />}
+                      aria-label="移除"
+                      onClick={() => toggle([v.row], false)}
                     />
-                  )}
-                  <Button
-                    type="text"
-                    size="small"
-                    icon={<CloseOutlined />}
-                    aria-label="移除"
-                    onClick={() => toggle([v.row], false)}
-                  />
-                </div>
-              ))
-            )}
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>

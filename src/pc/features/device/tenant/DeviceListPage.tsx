@@ -1,4 +1,4 @@
-import { PlusOutlined, SettingOutlined } from '@ant-design/icons'
+import { DeleteOutlined, PlusOutlined, SettingOutlined } from '@ant-design/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button, Space } from 'antd'
 import type { Key } from 'react'
@@ -15,10 +15,10 @@ import { type DeviceRow, deviceColumns } from '../columns'
 import { tenantDeviceApi, tenantDeviceKeys } from './api'
 import { DeviceCreateDrawer } from './DeviceCreateDrawer'
 
-export const DEVICE_REMOVE_TIP =
-  '只解除本企业的授权，并解除设备在本企业园区下的挂载；设备本身、设备配置与历史数据保留。如需再次使用请联系平台管理员授权。'
+export const DEVICE_DELETE_TIP =
+  '将永久删除设备并解除园区挂载，在线设备会被断开；设备的告警与操作记录保留。此操作不可恢复。'
 
-/** 企业设备列表 (FRONTEND_DESIGN §4.3)：本企业已授权的设备；"删除"即移出本企业 */
+/** 企业设备列表 (FRONTEND_DESIGN §4.3)：本企业已授权的设备；删除即永久删除，不会回到公海 */
 export default function DeviceListPage() {
   const cid = useCompanyId()
   const api = tenantDeviceApi(cid)
@@ -46,11 +46,11 @@ export default function DeviceListPage() {
 
   const remove = (sns: Key[], clear?: () => void) =>
     confirmAction({
-      title: `将 ${sns.length} 台设备移出本企业？`,
-      content: DEVICE_REMOVE_TIP,
-      okText: '移出',
+      title: `删除 ${sns.length} 台设备？`,
+      content: DEVICE_DELETE_TIP,
+      okText: '删除',
       onOk: () => api.remove(sns.map(String)),
-      successText: affectedText('移出'),
+      successText: affectedText('删除'),
       onDone: () => {
         clear?.()
         invalidateTenant(qc, cid, 'devices', 'sites', 'company')
@@ -68,8 +68,8 @@ export default function DeviceListPage() {
           <Button type="link" size="small" icon={<SettingOutlined />} onClick={() => navigate(configPath(r.deviceSn))}>
             配置
           </Button>
-          <Button type="link" size="small" danger onClick={() => remove([r.deviceSn])}>
-            移出
+          <Button type="link" size="small" danger icon={<DeleteOutlined />} onClick={() => remove([r.deviceSn])}>
+            删除
           </Button>
         </Space>
       ),
@@ -77,6 +77,11 @@ export default function DeviceListPage() {
   ]
 
   const siteFilter = params.get('siteId')
+  const parsedSiteId = siteFilter ? Number(siteFilter) : Number.NaN
+  const defaultSiteId =
+    Number.isInteger(parsedSiteId) && parsedSiteId > 0 && (!sites.data || sites.data.some((s) => s.id === parsedSiteId))
+      ? parsedSiteId
+      : undefined
 
   return (
     <>
@@ -105,13 +110,13 @@ export default function DeviceListPage() {
         }
         batchActions={(keys, _r, clear) => (
           <Button danger size="small" onClick={() => remove(keys, clear)}>
-            批量移出
+            批量删除
           </Button>
         )}
       />
       <DeviceCreateDrawer
         open={creating}
-        defaultSiteIds={siteFilter ? [Number(siteFilter)] : undefined}
+        defaultSiteId={defaultSiteId}
         onClose={() => setCreating(false)}
         onSaved={(sn) => navigate(configPath(sn))}
       />
