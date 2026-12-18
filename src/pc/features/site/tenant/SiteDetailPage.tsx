@@ -8,9 +8,9 @@ import {
   SaveOutlined,
 } from '@ant-design/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Card, Descriptions, Empty, Image, Result, Tabs } from 'antd'
+import { Button, Card, Descriptions, Empty, Image, Result, Spin, Tabs } from 'antd'
 import type { Key } from 'react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { isApiError } from '@/api/errors'
 import { notify } from '@/app/notify'
@@ -26,13 +26,14 @@ import { affectedText, confirmAction } from '@/lib/confirm'
 import { invalidateTenant } from '@/lib/tenant'
 import { fmtDateTime } from '@/lib/time'
 import { type SiteDevice, tenantSiteApi, tenantSiteDetailQuery, tenantSiteKeys } from './api'
-import { type FenceChrome, GeofencePanel } from './geofence/GeofencePanel'
-import { parseGeofences } from './geofence/model'
 import { SiteCover } from './SiteCover'
 import { SiteFormDrawer } from './SiteFormDrawer'
 import { SITE_DELETE_TIP } from './SiteListPage'
+import type { SpatialChrome } from './spatial/SpatialPanel'
 
-/** 园区详情：园区详情与电子围栏两个页签，内容占满剩余高度 */
+const SpatialPanel = lazy(() => import('./spatial/SpatialPanel'))
+
+/** 园区详情：园区详情与空间沙盘两个页签，内容占满剩余高度 */
 export default function SiteDetailPage() {
   const cid = useCompanyId()
   const id = Number(useParams().id)
@@ -41,10 +42,10 @@ export default function SiteDetailPage() {
   const navigate = useNavigate()
   const types = useDeviceTypes()
   const [params, setParams] = useSearchParams()
-  const tab = params.get('tab') === 'fence' ? 'fence' : 'detail'
+  const tab = params.get('tab') === 'spatial' ? 'spatial' : 'detail'
   const [editing, setEditing] = useState(false)
   const [mounting, setMounting] = useState(false)
-  const [chrome, setChrome] = useState<FenceChrome | null>(null)
+  const [chrome, setChrome] = useState<SpatialChrome | null>(null)
   const { data: s, isPending, error } = useQuery({ ...tenantSiteDetailQuery(cid, id), meta: { silent: true } })
   const devicePath = `/tenant/${cid}/devices`
 
@@ -74,6 +75,7 @@ export default function SiteDetailPage() {
         navigate(`/tenant/${cid}/sites`, { replace: true })
         // 先移除该园区自身的缓存，避免仍挂载的页面重新请求得到 404
         qc.removeQueries({ queryKey: tenantSiteKeys.detail(cid, id) })
+        qc.removeQueries({ queryKey: tenantSiteKeys.spatial(cid, id) })
         qc.removeQueries({ queryKey: tenantSiteKeys.devices(cid, id) })
         qc.invalidateQueries({ queryKey: tenantSiteKeys.list(cid) })
         qc.invalidateQueries({ queryKey: tenantSiteKeys.options(cid) })
@@ -96,8 +98,8 @@ export default function SiteDetailPage() {
 
   const switchTab = (key: string) => {
     const go = () => setParams(key === 'detail' ? {} : { tab: key }, { replace: true })
-    if (tab === 'fence' && key !== 'fence' && chrome?.saving) return
-    if (tab === 'fence' && key !== 'fence' && chrome?.dirty) {
+    if (tab === 'spatial' && key !== 'spatial' && chrome?.saving) return
+    if (tab === 'spatial' && key !== 'spatial' && chrome?.dirty) {
       notify.modal()?.confirm({
         title: '放弃未保存的修改？',
         okText: '放弃',
@@ -110,7 +112,7 @@ export default function SiteDetailPage() {
     go()
   }
 
-  const areaCount = chrome?.savedCount ?? (s ? parseGeofences(s.properties).length : 0)
+  const areaCount = chrome?.savedCount ?? s?.spatialCount ?? 0
   const detailActions = (
     <div className="flex gap-2">
       <Button icon={<EditOutlined />} onClick={() => setEditing(true)} disabled={!s}>
@@ -129,7 +131,7 @@ export default function SiteDetailPage() {
       loading={chrome?.saving}
       onClick={() => chrome?.save()}
     >
-      {chrome?.saveLabel ?? '保存围栏'}
+      {chrome?.saveLabel ?? '保存空间'}
     </Button>
   )
 
@@ -155,7 +157,7 @@ export default function SiteDetailPage() {
           activeKey={tab}
           onChange={switchTab}
           destroyOnHidden
-          tabBarExtraContent={{ right: tab === 'fence' ? fenceActions : detailActions }}
+          tabBarExtraContent={{ right: tab === 'spatial' ? fenceActions : detailActions }}
           items={[
             {
               key: 'detail',
@@ -266,17 +268,27 @@ export default function SiteDetailPage() {
               ),
             },
             {
-              key: 'fence',
+              key: 'spatial',
               icon: <BorderOuterOutlined />,
               label: (
                 <span className="inline-flex items-center gap-1.5">
-                  电子围栏{areaCount ? ` (${areaCount})` : ''}
-                  {tab === 'fence' && chrome?.dirty ? (
+                  空间沙盘{areaCount ? ` (${areaCount})` : ''}
+                  {tab === 'spatial' && chrome?.dirty ? (
                     <span className="inline-block size-1.5 rounded-full bg-primary" title="未保存" />
                   ) : null}
                 </span>
               ),
-              children: s ? <GeofencePanel key={s.id} site={s} onChrome={setChrome} /> : null,
+              children: s ? (
+                <Suspense
+                  fallback={
+                    <div className="flex h-full items-center justify-center">
+                      <Spin description="加载空间编辑器…" />
+                    </div>
+                  }
+                >
+                  <SpatialPanel key={s.id} site={s} onChrome={setChrome} />
+                </Suspense>
+              ) : null,
             },
           ]}
         />

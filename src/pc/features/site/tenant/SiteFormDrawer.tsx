@@ -1,15 +1,15 @@
+import { fromLngLat, type LngLat, toLngLat } from '@shared/map'
 import { useQueryClient } from '@tanstack/react-query'
 import { Form, Input, Radio } from 'antd'
 import { FormDrawer } from '@/components/form/FormDrawer'
 import { OssImageWall, OssUpload } from '@/components/form/OssUpload'
-import { fromLngLat, type LngLat, toLngLat } from '@/components/map/LocationPicker'
 import { enumOptions, SITE_STATUS } from '@/components/StatusTag'
 import { useCompanyId } from '@/hooks/session'
 import { invalidateTenant } from '@/lib/tenant'
 import { type Site, type SiteBody, type SiteDetail, tenantSiteApi } from './api'
 import { SiteLocationField } from './SiteLocationField'
 
-type FormValues = Omit<SiteBody, 'longitude' | 'latitude' | 'properties'> & { location?: LngLat }
+type FormValues = Omit<SiteBody, 'longitude' | 'latitude' | 'properties'> & { location?: LngLat | null }
 
 const toForm = (s: Site | SiteDetail): FormValues => ({
   name: s.name,

@@ -12,7 +12,7 @@ import { JsonEditor, jsonRule } from '@/components/form/JsonEditor'
 import { type PageColumn, PageTable } from '@/components/table/PageTable'
 import { affectedText, confirmAction } from '@/lib/confirm'
 import { fmtDateTime } from '@/lib/time'
-import { FRONTEND_CONFIG_KEY } from '@/stores/sysConfig'
+import { FRONTEND_CONFIG_KEY, FRONTEND_CONFIG_TEMPLATE } from '@/stores/sysConfig'
 import { loadFrontendConfig } from './api'
 
 type SysConfig = Schemas['DtoSysConfig']
@@ -168,6 +168,25 @@ export default function SysConfigPage() {
         <Form.Item name="value" label="配置值 (JSON)" rules={[{ required: true, message: '请输入 JSON' }, jsonRule]}>
           <JsonEditor height={360} />
         </Form.Item>
+        {editing !== 'new' && editing?.key === FRONTEND_CONFIG_KEY && (
+          <Alert
+            type="info"
+            showIcon
+            title="frontend 地图配置说明"
+            description={
+              <div className="space-y-1 text-xs">
+                <div>
+                  支持配置 <code>map.tiandituKey</code> (天地图浏览器端 Key) 或自定义高清瓦片{' '}
+                  <code>map.imagery.tiles</code> / <code>map.vector.tiles</code> (支持 <code>{'{z}/{x}/{y}'}</code>
+                  )，任一可用即可正常加载地图，保存后立即热更新生效。
+                </div>
+                <pre className="m-0 overflow-x-auto rounded bg-black/5 p-2 font-mono text-[11px]">
+                  {FRONTEND_CONFIG_TEMPLATE}
+                </pre>
+              </div>
+            }
+          />
+        )}
       </FormDrawer>
     </>
   )

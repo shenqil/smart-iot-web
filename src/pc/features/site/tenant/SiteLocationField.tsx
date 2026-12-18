@@ -1,8 +1,9 @@
+import type { LngLat } from '@shared/map'
 import { Button, Form } from 'antd'
 import { useState } from 'react'
 import { notify } from '@/app/notify'
-import { type LngLat, LocationPicker } from '@/components/map/LocationPicker'
-import { type ReverseGeocode, reverseGeocode } from '@/components/map/tianditu'
+import { LocationPicker } from '@/components/map/LocationPicker'
+import { type ReverseGeocode, reverseGeocode } from '@/lib/tianditu'
 
 const ADDRESS_FIELDS = ['province', 'city', 'district', 'address'] as const
 type AddressField = (typeof ADDRESS_FIELDS)[number]
@@ -21,11 +22,17 @@ export function toAddressFields(g: ReverseGeocode): Record<AddressField, string>
  * 园区位置 (FRONTEND_DESIGN §4.2 / §6)：地图选点后逆地理编码回填省 / 市 / 区 / 地址
  * 只自动填写空字段；已有不同的值时询问是否覆盖。必须放在包含这四个字段的 Form 内
  */
-export function SiteLocationField({ value, onChange }: { value?: LngLat; onChange?: (v: LngLat) => void }) {
+export function SiteLocationField({
+  value,
+  onChange,
+}: {
+  value?: LngLat | null
+  onChange?: (v: LngLat | null) => void
+}) {
   const form = Form.useFormInstance()
   const [filling, setFilling] = useState(false)
 
-  const fill = async ([lng, lat]: [number, number], manual = false) => {
+  const fill = async ([lng, lat]: LngLat, manual = false) => {
     setFilling(true)
     const geo = await reverseGeocode(lng, lat).catch(() => null)
     setFilling(false)

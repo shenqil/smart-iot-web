@@ -16,7 +16,7 @@ interface State {
 
 /**
  * 局部微隔离错误边界：
- * 隔离高风险第三方库（ezuikit-js 视频流、ECharts 遥测图表、Leaflet 地图）的渲染异常。
+ * 隔离高风险第三方库（ezuikit-js 视频流、ECharts 遥测图表、MapLibre GL 地图）的渲染异常。
  */
 export class LocalErrorBoundary extends Component<LocalErrorBoundaryProps, State> {
   override state: State = {

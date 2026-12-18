@@ -1,6 +1,6 @@
 /*
- * 地图标点 (markers.ts)。图标容器为 0×0、锚点在针尖，子元素相对锚点绝对定位
- * 颜色：在线 #06b6d4 / 离线 #64748b / 告警 #ef4444 / 选中金环 #facc15 (影像与矢量底图上都需清晰可辨)
+ * 跨端地图标点与控件样式 (PC / 大屏 / H5 共用)
+ * 图标容器为 0×0、锚点在针尖，子元素相对锚点绝对定位
  */
 .siot-mk,
 .siot-site {
@@ -8,9 +8,17 @@
   --mk-off: #64748b;
   --mk-al: #ef4444;
   --mk-sel: #facc15;
-  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: visible;
   font-family: inherit;
   line-height: 1.2;
+}
+
+.siot-mk.is-interactive,
+.siot-site.is-interactive,
+.siot-clu.is-interactive {
+  cursor: pointer;
 }
 
 .siot-mk__pin {
@@ -57,7 +65,6 @@
   background: var(--mk-al);
 }
 
-/* 选点针：主色 */
 .siot-mk.is-pick .siot-mk__pin {
   background: var(--ant-color-primary, #0f766e);
 }
@@ -78,16 +85,16 @@
   height: 22px;
 }
 
-.leaflet-marker-icon.siot-mk:hover .siot-mk__pin,
-.leaflet-marker-icon.siot-mk:focus-visible .siot-mk__pin {
+.siot-mk:hover .siot-mk__pin,
+.siot-mk:focus-visible .siot-mk__pin {
   transform: rotate(-45deg) scale(1.08);
 }
 
-.leaflet-marker-icon.siot-mk:focus-visible {
+.siot-mk:focus-visible {
   outline: none;
 }
 
-.leaflet-marker-icon.siot-mk:focus-visible .siot-mk__pin {
+.siot-mk:focus-visible .siot-mk__pin {
   outline: 2px solid var(--mk-sel);
   outline-offset: 3px;
 }
@@ -132,7 +139,6 @@
   top: -72px;
 }
 
-/* 名称标签：默认隐藏；缩放 ≥ 15 级 (容器 .siot-labels)、告警、选中时显示 */
 .siot-mk__lbl {
   position: absolute;
   top: 8px;
@@ -208,7 +214,6 @@
   color: #92400e;
 }
 
-/* 告警 / 选中的地面光圈 */
 .siot-mk__ring {
   position: absolute;
   left: 0;
@@ -358,8 +363,10 @@
   border-top-color: #64748b;
 }
 
-/* 聚合 (leaflet.css 把标点设为 display:block，这里提高优先级) */
-.leaflet-marker-icon.siot-clu {
+/* 聚合标点 */
+.siot-clu {
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #0891b2;
   border: 3px solid #fff;
@@ -376,7 +383,7 @@
     0 4px 10px rgb(0 0 0 / 0.45);
 }
 
-.leaflet-marker-icon.siot-clu.is-al {
+.siot-clu.is-al {
   box-shadow:
     0 0 0 4px #ef4444,
     0 0 0 10px rgb(239 68 68 / 0.28),
@@ -439,22 +446,158 @@
   background: #0b2236;
 }
 
-/* 电子围栏名称：居中在区域上，不挡设备定位针的点击 */
-.leaflet-tooltip.siot-fence-label {
-  max-width: 160px;
+/* 园区空间要素名称标签 */
+.siot-spatial-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 170px;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 1px solid rgb(8 145 178 / 0.4);
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.92);
+  white-space: nowrap;
+  border: 1px solid rgb(8 145 178 / 0.45);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.94);
   color: #0e7490;
-  box-shadow: none;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.14);
   font-size: 12px;
+  font-weight: 500;
   line-height: 1.4;
-  padding: 1px 6px;
+  padding: 1px 7px;
   pointer-events: none;
 }
 
-.leaflet-tooltip.siot-fence-label::before {
-  display: none;
+.siot-spatial-label.is-screen {
+  border-color: rgb(34 211 238 / 0.55);
+  background: rgb(4 16 28 / 0.86);
+  color: #e6f1f8;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+
+.siot-spatial-label.is-interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.siot-spatial-label.is-interactive:hover,
+.siot-spatial-label.is-selected {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(15 23 42 / 0.28);
+}
+
+.siot-spatial-label.is-alarm {
+  background: rgb(254 242 242 / 0.96);
+  color: #b91c1c;
+}
+
+.siot-spatial-label.is-screen.is-alarm {
+  background: rgb(69 10 10 / 0.88);
+  color: #fecaca;
+}
+
+.siot-spatial-label__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgb(239 68 68 / 0.35);
+}
+
+.siot-spatial-label__tag {
+  font-size: 10px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+/* MapLibre 容器与右上角图层 / 2.5D 切换控件 */
+.siot-map-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+.siot-map-wrap.is-screen {
+  background: #071521;
+}
+
+.siot-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.siot-map-canvas .maplibregl-canvas:focus-visible {
+  outline: none;
+}
+
+.siot-map-ctrl {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.94);
+  border: 1px solid rgb(15 23 42 / 0.1);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.14);
+  backdrop-filter: blur(8px);
+}
+
+.siot-map-ctrl__btn {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.siot-map-ctrl__btn:hover {
+  background: rgb(15 23 42 / 0.06);
+}
+
+.siot-map-ctrl__btn.is-active {
+  background: #0f766e;
+  color: #fff;
+}
+
+.siot-map-ctrl__sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: rgb(15 23 42 / 0.14);
+}
+
+.siot-map-popup .maplibregl-popup-content {
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 0.2);
+  font-family: inherit;
+}
+
+.siot-map-popup .maplibregl-popup-close-button {
+  top: 4px;
+  right: 6px;
+  font-size: 16px;
+  color: #64748b;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.siot-map-popup .maplibregl-popup-close-button:hover {
+  background: rgb(15 23 42 / 0.06);
+  color: #0f172a;
 }

@@ -1,7 +1,7 @@
+import { fromLngLat, type LngLat } from '@shared/map'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert, Form } from 'antd'
 import { FormDrawer } from '@/components/form/FormDrawer'
-import { fromLngLat, type LngLat } from '@/components/map/LocationPicker'
 import { useDeviceTypes } from '@/features/dict/api'
 import { isVideoDeviceType } from '@/features/telemetry/lib/realtime'
 import { BasicFields } from '../config/BasicFields'

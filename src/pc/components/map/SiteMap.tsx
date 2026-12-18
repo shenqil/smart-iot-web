@@ -1,12 +1,7 @@
+import { FitBounds, GeoMap, type LngLat, MapLegend, MapMarker, siteMarkerIcon, siteMarkerTitle } from '@shared/map'
 import { Tag } from 'antd'
-import { latLngBounds } from 'leaflet'
-import { useEffect } from 'react'
-import { Marker, Popup, useMap } from 'react-leaflet'
 import { Link } from 'react-router'
 import { joinAddress } from '@/lib/address'
-import { MapLegend } from './MapLegend'
-import { siteMarkerIcon, siteMarkerTitle } from './markers'
-import { TdtMap } from './TdtMap'
 
 export interface SiteMapPoint {
   id: number
@@ -20,7 +15,7 @@ export interface SiteMapPoint {
   address?: string
 }
 
-/** 园区状态：方牌颜色见 markers.css，弹窗里同时显示文字标签 */
+/** 园区状态：方牌颜色见 shared/map/markers.css，弹窗里同时显示文字标签 */
 const STATUS_STYLE: Record<string, { label: string; tag: string }> = {
   active: { label: '运营中', tag: 'success' },
   under_construction: { label: '建设中', tag: 'warning' },
@@ -30,50 +25,7 @@ const STATUS_STYLE: Record<string, { label: string; tag: string }> = {
 type Located = SiteMapPoint & { longitude: number; latitude: number }
 const isLocated = (s: SiteMapPoint): s is Located => s.longitude != null && s.latitude != null
 
-/**
- * 视野自动包含全部标点 (只在标点集合变化时调整，用户拖动缩放后不打扰)
- * 标点在锚点上方 (定位针约 56px、园区方牌约 70px)，上边距留大一些；大屏用 padding 让出两侧面板
- * extra 用来把电子围栏顶点一并框进视野。容器高度晚于挂载时 (铺满剩余高度) 会等尺寸就绪再适配。
- */
-export function FitBounds({
-  points,
-  extra = [],
-  paddingTopLeft = [40, 84],
-  paddingBottomRight = [40, 24],
-  maxZoom = 13,
-}: {
-  points: { id: number | string; latitude: number; longitude: number }[]
-  /** 额外纳入视野的坐标，[纬度, 经度] */
-  extra?: [number, number][]
-  paddingTopLeft?: [number, number]
-  paddingBottomRight?: [number, number]
-  maxZoom?: number
-}) {
-  const map = useMap()
-  const sig = `${points.map((p) => `${p.id}:${p.longitude},${p.latitude}`).join('|')}|${extra.map((p) => p.join(',')).join(';')}`
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 只在标点或 extra (sig) 变化时调整视野
-  useEffect(() => {
-    const latlngs = [...points.map((p) => [p.latitude, p.longitude] as [number, number]), ...extra]
-    let fitted = false
-    const apply = () => {
-      map.invalidateSize()
-      const size = map.getSize()
-      if (size.x < 20 || size.y < 20 || fitted || !latlngs.length) return
-      fitted = true
-      map.fitBounds(latLngBounds(latlngs), { paddingTopLeft, paddingBottomRight, maxZoom })
-    }
-    apply()
-    const observer = new ResizeObserver(() => apply())
-    observer.observe(map.getContainer())
-    return () => observer.disconnect()
-  }, [sig, map])
-  return null
-}
-
-/**
- * 园区分布 (FRONTEND_DESIGN §6 SiteMap)：标点弹出名称、状态、地址与"进入详情"
- * 未定位的园区不在地图上显示，地图下方提示数量
- */
+/** 园区分布：标点弹出名称、状态、地址与"进入详情"；未定位的园区不在地图上显示，地图下方提示数量 */
 export function SiteMap({
   sites,
   height = 320,
@@ -86,21 +38,20 @@ export function SiteMap({
 }) {
   const located = sites.filter(isLocated)
   const unlocated = sites.length - located.length
+  const points: LngLat[] = located.map((s) => [s.longitude, s.latitude])
   return (
     <div>
       <div className="relative isolate">
-        <TdtMap height={height}>
+        <GeoMap height={height}>
           {located.map((s) => {
             const st = STATUS_STYLE[s.status] ?? STATUS_STYLE.inactive
             return (
-              <Marker
+              <MapMarker
                 key={s.id}
-                position={[s.latitude, s.longitude]}
+                position={[s.longitude, s.latitude]}
                 icon={siteMarkerIcon({ name: s.name, status: s.status, theme: 'light' })}
                 title={siteMarkerTitle(s)}
-                alt={siteMarkerTitle(s)}
-              >
-                <Popup>
+                popup={
                   <div className="min-w-44">
                     <div className="mb-1 flex items-center gap-2 font-medium">
                       {s.name}
@@ -115,14 +66,14 @@ export function SiteMap({
                       </Link>
                     )}
                   </div>
-                </Popup>
-              </Marker>
+                }
+              />
             )
           })}
-          <FitBounds points={located} />
-        </TdtMap>
+          <FitBounds points={points} padding={{ top: 84, right: 40, bottom: 24, left: 40 }} maxZoom={13} />
+        </GeoMap>
         {located.length > 1 && (
-          <MapLegend theme="light" items={['site']} className="pointer-events-none absolute bottom-2 left-2 z-[1000]" />
+          <MapLegend theme="light" items={['site']} className="pointer-events-none absolute bottom-2 left-2 z-[10]" />
         )}
       </div>
       {unlocated > 0 && (

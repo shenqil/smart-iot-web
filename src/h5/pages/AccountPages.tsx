@@ -3,15 +3,13 @@ import { authKeys, logout } from '@shared/api/auth'
 import { appDeviceSummaryQuery } from '@shared/api/device'
 import { useDeviceTypes } from '@shared/api/dict'
 import { appSitesQuery } from '@shared/api/site'
+import { deviceGlyphKind, deviceMarkerIcon, deviceMarkerTitle, GeoMap, MapMarker } from '@shared/map'
 import { resetCompanyCache } from '@shared/queryClient'
 import { channelName, isVideoDeviceType } from '@shared/telemetry/lib/realtime'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { Marker } from 'react-leaflet'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api, unwrap } from '@/api/client'
-import { deviceGlyphKind, deviceMarkerIcon, deviceMarkerTitle } from '@/components/map/markers'
-import { TdtMap } from '@/components/map/TdtMap'
 import { useCompanyId, useCurrentCompany, useMe, useMyCompanies } from '@/hooks/session'
 import { companyDenyReason, type MyCompany } from '@/lib/portal'
 import { isValidLngLat } from '@/lib/tianditu'
@@ -790,16 +788,19 @@ function DeviceInfo() {
             {located && (
               <Card title="安装位置">
                 <div style={{ height: 220, borderRadius: 18, overflow: 'hidden' }}>
-                  <TdtMap
+                  <GeoMap
                     height="100%"
-                    center={[d.latitude ?? 0, d.longitude ?? 0]}
-                    zoom={16}
+                    center={[d.longitude ?? 0, d.latitude ?? 0]}
+                    zoom={17}
+                    pitch={45}
+                    defaultLayer="img"
                     showLayerControl={false}
                     zoomControl={false}
                   >
                     {(alarms.isSuccess || alarms.isError) && (
-                      <Marker
-                        position={[d.latitude ?? 0, d.longitude ?? 0]}
+                      <MapMarker
+                        position={[d.longitude ?? 0, d.latitude ?? 0]}
+                        interactive={false}
                         icon={deviceMarkerIcon({
                           name: d.name,
                           online: d.online,
@@ -811,7 +812,7 @@ function DeviceInfo() {
                         title={deviceMarkerTitle({ name: d.name, online: d.online, alarms: alarmCount, kind })}
                       />
                     )}
-                  </TdtMap>
+                  </GeoMap>
                 </div>
               </Card>
             )}

@@ -1,6 +1,6 @@
+import { type LngLat, toLngLat } from '@shared/map'
 import { Alert, Button, Descriptions, Form } from 'antd'
 import { useEffect } from 'react'
-import { type LngLat, toLngLat } from '@/components/map/LocationPicker'
 import { fmtDateTime } from '@/lib/time'
 import type { DeviceDetail, DeviceUpdateBody } from './api'
 import { BasicFields } from './BasicFields'
@@ -8,7 +8,7 @@ import { BasicFields } from './BasicFields'
 // 状态多一个只读的 fault (系统判定损坏)，提交时不回传
 type FormValues = Omit<DeviceUpdateBody, 'name' | 'longitude' | 'latitude' | 'status'> & {
   name: string
-  location?: LngLat
+  location?: LngLat | null
   status?: DeviceDetail['status']
 }
 

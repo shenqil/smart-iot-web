@@ -919,6 +919,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/sites/{id}/spatial": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询激活园区的 2.5D 空间沙盘 */
+        get: operations["app-get-site-spatial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/sites/{id}/summary": {
         parameters: {
             query?: never;
@@ -1476,6 +1495,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenant/sites/{id}/device-locations": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 批量更新园区设备坐标 */
+        put: operations["tenant-update-site-device-locations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant/sites/{id}/devices": {
         parameters: {
             query?: never;
@@ -1509,6 +1547,26 @@ export interface paths {
         /** 查询园区可挂载的候选设备列表 (SQL子查询单次完成) */
         get: operations["tenant-list-site-available-devices"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenant/sites/{id}/spatial": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询园区 2.5D 空间沙盘 */
+        get: operations["tenant-get-site-spatial"];
+        /** 保存园区 2.5D 空间沙盘 */
+        put: operations["tenant-save-site-spatial"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1901,6 +1959,13 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        DtoDeviceLocationItem: {
+            deviceSn: string;
+            /** Format: double */
+            latitude: number | null;
+            /** Format: double */
+            longitude: number | null;
+        };
         DtoDeviceRelay: {
             /** Format: int64 */
             channel: number;
@@ -2115,7 +2180,7 @@ export interface components {
             clientType?: "web" | "miniprogram";
             /** @description 密码 */
             password: string;
-            /** @description 用户名 */
+            /** @description 用户名或手机号 */
             username: string;
         };
         DtoLoginResult: {
@@ -2566,13 +2631,32 @@ export interface components {
                 [key: string]: unknown;
             };
             province: string;
+            /** Format: int64 */
+            spatialCount: number;
             /** @enum {string} */
             status: "active" | "inactive" | "under_construction";
             /** Format: date-time */
             updatedAt: string;
         };
+        DtoSiteDeviceLocationsUpdate: {
+            items: components["schemas"]["DtoDeviceLocationItem"][];
+        };
         DtoSiteIDsInput: {
             siteIds: number[];
+        };
+        DtoSiteSpatial: {
+            camera?: components["schemas"]["SpatialCamera"];
+            features: components["schemas"]["SpatialFeature"][];
+            overlay?: components["schemas"]["SpatialOverlay"];
+            /** Format: int64 */
+            siteId: number;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        DtoSiteSpatialUpdate: {
+            camera?: components["schemas"]["SpatialCamera"];
+            features: components["schemas"]["SpatialFeature"][];
+            overlay?: components["schemas"]["SpatialOverlay"];
         };
         DtoSiteUpdate: {
             address?: string;
@@ -2953,6 +3037,44 @@ export interface components {
         };
         SiteDevicesReqBody: {
             deviceSns: string[] | null;
+        };
+        SpatialCamera: {
+            /** Format: double */
+            bearing: number;
+            center: number[];
+            /** Format: double */
+            pitch: number;
+            /** Format: double */
+            zoom: number;
+        };
+        SpatialFeature: {
+            geometry: components["schemas"]["SpatialGeometry"];
+            id: string;
+            properties: components["schemas"]["SpatialFeatureProperties"];
+            /** @enum {string} */
+            type: "Feature";
+        };
+        SpatialFeatureProperties: {
+            /** Format: double */
+            baseHeight?: number;
+            /** @enum {string} */
+            color: "cyan" | "emerald" | "amber" | "violet" | "slate";
+            /** Format: double */
+            height: number;
+            /** @enum {string} */
+            kind: "fence" | "building" | "area";
+            name: string;
+        };
+        SpatialGeometry: {
+            coordinates: ((number[] | null)[] | null)[];
+            /** @enum {string} */
+            type: "Polygon";
+        };
+        SpatialOverlay: {
+            bounds: (number[] | null)[];
+            /** Format: double */
+            opacity: number;
+            url: string;
         };
         TenantCreateDeviceBody: {
             coverImage?: string;
@@ -5526,6 +5648,39 @@ export interface operations {
             };
         };
     };
+    "app-get-site-spatial": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoSiteSpatial"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     "app-site-summary": {
         parameters: {
             query?: never;
@@ -6961,6 +7116,43 @@ export interface operations {
             };
         };
     };
+    "tenant-update-site-device-locations": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DtoSiteDeviceLocationsUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoAffected"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     "tenant-list-site-devices": {
         parameters: {
             query?: {
@@ -7098,6 +7290,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResultDtoCompanyDevice"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "tenant-get-site-spatial": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoSiteSpatial"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "tenant-save-site-spatial": {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Company-ID": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DtoSiteSpatialUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoSiteSpatial"];
                 };
             };
             /** @description Error */

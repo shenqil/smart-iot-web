@@ -3,6 +3,10 @@ import { api, companyHeader, type Schemas, unwrap } from '@/api/client'
 import { fetchAllPages } from '@/api/page'
 
 export type SiteView = Schemas['DtoCompanySite']
+export type SiteSpatial = Schemas['DtoSiteSpatial']
+export type SpatialFeature = Schemas['SpatialFeature']
+export type SpatialCamera = Schemas['SpatialCamera']
+export type SpatialOverlay = Schemas['SpatialOverlay']
 
 /** 数据端：本企业全部园区 */
 export const appSitesQuery = (companyId: number) =>
@@ -15,6 +19,19 @@ export const appSitesQuery = (companyId: number) =>
             params: { header: companyHeader(companyId), query: { page, pageSize, sort: 'name' } },
           }),
         ),
+      ),
+    staleTime: 60_000,
+  })
+
+/** 数据端：查询激活园区的 2.5D 空间沙盘 (按需拉取，大屏 / PC 监控 / H5 共用) */
+export const appSiteSpatialQuery = (companyId: number, siteId: number) =>
+  queryOptions({
+    queryKey: ['app', companyId, 'sites', siteId, 'spatial'] as const,
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/app/sites/{id}/spatial', {
+          params: { header: companyHeader(companyId), path: { id: siteId } },
+        }),
       ),
     staleTime: 60_000,
   })

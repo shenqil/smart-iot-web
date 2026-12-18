@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/errors'
 import { useSession } from '@/stores/session'
-import { useSysConfig } from '@/stores/sysConfig'
+import { DEFAULT_FRONTEND_CONFIG, useSysConfig } from '@/stores/sysConfig'
 import { loadFrontendConfig } from './sysconfig'
 
 const GET = vi.hoisted(() => vi.fn())
@@ -26,23 +26,23 @@ describe('loadFrontendConfig', () => {
 
   it('加载到 store；同一令牌只请求一次 (并发合并)，force 时重新加载', async () => {
     useSession.getState().setSession('t1', '2999-01-01T00:00:00Z')
-    GET.mockImplementation(() => ok('{"tianditu":{"browserKey":"k1"}}'))
+    GET.mockImplementation(() => ok('{"map":{"tiandituKey":"k1"}}'))
     await Promise.all([loadFrontendConfig(), loadFrontendConfig()])
     await loadFrontendConfig()
     expect(GET).toHaveBeenCalledTimes(1)
     expect(GET).toHaveBeenCalledWith('/api/v1/common/sys-configs/{key}', { params: { path: { key: 'frontend' } } })
     expect(useSysConfig.getState()).toMatchObject({ status: 'ready', token: 't1' })
-    expect(useSysConfig.getState().frontend.tianditu.browserKey).toBe('k1')
+    expect(useSysConfig.getState().frontend.map.tiandituKey).toBe('k1')
 
-    GET.mockImplementation(() => ok('{"tianditu":{"browserKey":"k2"}}'))
+    GET.mockImplementation(() => ok('{"map":{"tiandituKey":"k2"}}'))
     await loadFrontendConfig({ force: true })
     expect(GET).toHaveBeenCalledTimes(2)
-    expect(useSysConfig.getState().frontend.tianditu.browserKey).toBe('k2')
+    expect(useSysConfig.getState().frontend.map.tiandituKey).toBe('k2')
   })
 
   it('换令牌后重新加载', async () => {
     useSession.getState().setSession('t1', '2999-01-01T00:00:00Z')
-    GET.mockImplementation(() => ok('{"tianditu":{"browserKey":"k1"}}'))
+    GET.mockImplementation(() => ok('{"map":{"tiandituKey":"k1"}}'))
     await loadFrontendConfig()
     useSession.getState().setSession('t2', '2999-01-01T00:00:00Z')
     await loadFrontendConfig()
@@ -54,16 +54,19 @@ describe('loadFrontendConfig', () => {
     useSession.getState().setSession('t1', '2999-01-01T00:00:00Z')
     GET.mockImplementation(() => Promise.reject(new ApiError(404, 'NOT_FOUND', '系统配置不存在', [], null)))
     await loadFrontendConfig()
-    expect(useSysConfig.getState()).toMatchObject({ status: 'ready', frontend: { tianditu: { browserKey: '' } } })
+    expect(useSysConfig.getState()).toMatchObject({ status: 'ready', frontend: DEFAULT_FRONTEND_CONFIG })
 
     useSysConfig.getState().clear()
     GET.mockImplementation(() => Promise.reject(new ApiError(0, 'NETWORK_ERROR', '网络异常', [], null)))
     await expect(loadFrontendConfig()).resolves.toBeUndefined()
     expect(useSysConfig.getState().status).toBe('error')
 
-    GET.mockImplementation(() => ok('{"tianditu":{"browserKey":"k"}}'))
+    GET.mockImplementation(() => ok('{"map":{"tiandituKey":"k"}}'))
     await loadFrontendConfig()
-    expect(useSysConfig.getState()).toMatchObject({ status: 'ready', frontend: { tianditu: { browserKey: 'k' } } })
+    expect(useSysConfig.getState()).toMatchObject({
+      status: 'ready',
+      frontend: { map: { tiandituKey: 'k', defaultLayer: 'img', maxZoom: 22 } },
+    })
   })
 
   it('请求返回前令牌已变化：丢弃结果', async () => {
@@ -72,7 +75,7 @@ describe('loadFrontendConfig', () => {
     GET.mockImplementation(() => new Promise((r) => (resolve = r)))
     const p = loadFrontendConfig()
     useSession.getState().clear()
-    resolve({ data: { key: 'frontend', value: '{"tianditu":{"browserKey":"stale"}}' } })
+    resolve({ data: { key: 'frontend', value: '{"map":{"tiandituKey":"stale"}}' } })
     await p
     expect(useSysConfig.getState()).toMatchObject({ status: 'idle', token: null })
   })

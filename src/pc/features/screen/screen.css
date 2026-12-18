@@ -27,26 +27,9 @@
   z-index: 0;
 }
 
-.screen-map .leaflet-container {
-  background: #13241d;
-}
-
-.screen-map .screen-fence-label {
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border: 1px solid rgb(34 211 238 / 0.55);
-  border-radius: 2px;
-  background: rgb(4 16 28 / 0.78);
-  color: #e6f1f8;
-  box-shadow: none;
-  font-size: 12px;
-  line-height: 1.4;
-  padding: 1px 6px;
-}
-
-.screen-map .screen-fence-label::before {
-  display: none;
+.screen-map .siot-map-wrap,
+.screen-map .maplibregl-map {
+  background: #071521;
 }
 
 .screen-map::after {
@@ -288,23 +271,28 @@ button.screen-row:hover {
   text-align: center;
 }
 
-/* 大屏里的 Leaflet 弹窗 (选中设备的实时值气泡) */
-.screen-bubble .leaflet-popup-content-wrapper {
+/* 大屏里的 MapLibre 弹窗 (选中设备的实时值气泡) */
+.screen-bubble .maplibregl-popup-content {
   border-radius: 6px;
   border: 1px solid #facc15;
   background: rgb(5 19 33 / 0.95);
   color: var(--sc-text);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.6);
-}
-
-.screen-bubble .leaflet-popup-content {
-  margin: 10px 12px;
+  padding: 10px 12px;
   font-size: 12px;
   line-height: 1.4;
 }
 
-.screen-bubble .leaflet-popup-tip {
-  background: #facc15;
+.screen-bubble.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.screen-bubble.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.screen-bubble.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: #facc15;
+}
+
+.screen-bubble.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.screen-bubble.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.screen-bubble.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: #facc15;
 }
 
 /* 继电器开关 */

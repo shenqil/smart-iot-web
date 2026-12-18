@@ -1,15 +1,13 @@
 import { AimOutlined, MinusOutlined, PlusOutlined } from '@ant-design/icons'
+import { type BaseLayerKind, DEFAULT_25D_PITCH, type FitPadding, type MapInstance, MapLegend } from '@shared/map'
 import { useQuery } from '@tanstack/react-query'
 import { App, ConfigProvider, Spin } from 'antd'
-import type { Map as LeafletMap } from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { MapLegend } from '@/components/map/MapLegend'
-import type { TdtLayerName } from '@/components/map/TdtMap'
 import { alarmsQuery, formatCensusCount, unprocessedAlarmCountsQuery } from '@/features/alarm/api'
 import { type AppDevice, appSiteDevicesQuery } from '@/features/device/api'
 import { useDeviceTypes } from '@/features/dict/api'
-import { appSitesQuery, type SiteView } from '@/features/site/api'
+import { appSiteSpatialQuery, appSitesQuery, type SiteView } from '@/features/site/api'
 import { isVideoDeviceType, type Realtime } from '@/features/telemetry/lib/realtime'
 import { realtimeQuery } from '@/features/telemetry/realtime/api'
 import { useCompanyId, useCurrentCompany } from '@/hooks/session'
@@ -19,7 +17,7 @@ import { DeviceInfoCard, OperationsCard, RealtimeCard, RelayCard, TrendCard, use
 import { computeLayout, fitScreen, HEADER_H, type ScreenLayout } from './layout'
 import { NodeUsageCard } from './NodeUsageCard'
 import { ScreenHeader } from './ScreenHeader'
-import { type FitPadding, fitSite, ScreenMap, type ScreenMapPoint } from './ScreenMap'
+import { fitSite, ScreenMap, type ScreenMapPoint } from './ScreenMap'
 import { AlarmCard, DeviceTypeCard, KpiBar, WeatherSiteCard } from './SiteCards'
 import './screen.css'
 
@@ -60,9 +58,10 @@ function ScreenBody() {
   const company = useCurrentCompany()
   const [params, setParams] = useSearchParams()
   const vp = useViewport()
-  const mapRef = useRef<LeafletMap | null>(null)
+  const mapRef = useRef<MapInstance | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const [layer, setLayer] = useState<TdtLayerName>('img')
+  const [layer, setLayer] = useState<BaseLayerKind>('img')
+  const [is3D, setIs3D] = useState(true)
   const [cameraId, setCameraId] = useState<string | null>(null)
   // 地图气泡：默认不显示，点击地图上的设备后显示
   const [bubbleId, setBubbleId] = useState<string | null>(null)
@@ -87,6 +86,7 @@ function ScreenBody() {
   const isCamera = (d: AppDevice) => isVideoDeviceType(typeName(d))
 
   const devicesQ = useQuery({ ...appSiteDevicesQuery(companyId, siteId), enabled: Boolean(site) })
+  const spatialQ = useQuery({ ...appSiteSpatialQuery(companyId, siteId), enabled: Boolean(site) })
   const devices = devicesQ.data ?? []
   const cameras = devices.filter(isCamera)
   const candidates = devices.filter((d) => !isCamera(d))
@@ -151,11 +151,10 @@ function ScreenBody() {
   // 地图视野避开面板 (视口像素)
   const s = vp.scale
   const padding: FitPadding = {
-    paddingTopLeft: [(plan.mapSafe.left + 24) * s, (plan.mapSafe.top + 70) * s],
-    paddingBottomRight: [
-      (plan.width - plan.mapSafe.right + 24) * s,
-      plan.bottomTop != null ? (plan.height - plan.bottomTop + 32) * s : 90 * s,
-    ],
+    left: (plan.mapSafe.left + 24) * s,
+    top: (plan.mapSafe.top + 70) * s,
+    right: (plan.width - plan.mapSafe.right + 24) * s,
+    bottom: plan.bottomTop != null ? (plan.height - plan.bottomTop + 32) * s : 90 * s,
   }
   const points: ScreenMapPoint[] = devices.flatMap((d) =>
     d.longitude != null && d.latitude != null
@@ -184,7 +183,12 @@ function ScreenBody() {
           <ScreenMap
             mapRef={mapRef}
             layer={layer}
+            initialPitch={DEFAULT_25D_PITCH}
+            onPitchChange={(p) => setIs3D(p >= 15)}
             site={site}
+            spatial={spatialQ.data}
+            spatialReady={!spatialQ.isPending}
+            devicesReady={!devicesQ.isPending}
             points={points}
             selectedId={device?.deviceSn ?? null}
             isCamera={(sn) => cameras.some((c) => c.deviceSn === sn)}
@@ -298,6 +302,24 @@ function ScreenBody() {
                 ))}
                 <button
                   type="button"
+                  className={`screen-btn ${is3D ? 'is-active' : 'is-quiet'}`}
+                  style={{ height: 32, fontSize: 12, background: is3D ? undefined : 'var(--sc-panel)' }}
+                  onClick={() => {
+                    const target = is3D
+                      ? 0
+                      : spatialQ.data?.camera?.pitch && spatialQ.data.camera.pitch >= 15
+                        ? spatialQ.data.camera.pitch
+                        : DEFAULT_25D_PITCH
+                    setIs3D(!is3D)
+                    mapRef.current?.easeTo({ pitch: target, duration: 400 })
+                  }}
+                  aria-pressed={is3D}
+                  title="切换 2.5D 立体倾斜视角 / 2D 平面俯视"
+                >
+                  2.5D
+                </button>
+                <button
+                  type="button"
                   className="screen-btn is-quiet"
                   style={{ width: 32, height: 32, padding: 0, background: 'var(--sc-panel)' }}
                   aria-label="放大"
@@ -320,7 +342,10 @@ function ScreenBody() {
                   style={{ width: 32, height: 32, padding: 0, background: 'var(--sc-panel)' }}
                   aria-label="复位视野"
                   title="复位视野"
-                  onClick={() => mapRef.current && fitSite(mapRef.current, site, points, padding)}
+                  onClick={() =>
+                    mapRef.current &&
+                    fitSite(mapRef.current, site, spatialQ.data, points, padding, is3D ? DEFAULT_25D_PITCH : 0)
+                  }
                 >
                   <AimOutlined />
                 </button>

@@ -64,11 +64,19 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      chunkSizeWarningLimit: 800,
+      chunkSizeWarningLimit: 1200,
       rollupOptions: {
         input: {
           main: fileURLToPath(new URL('./index.html', import.meta.url)),
           h5: fileURLToPath(new URL('./h5/index.html', import.meta.url)),
+        },
+        output: {
+          manualChunks(id) {
+            // terra-draw-maplibre-gl-adapter 路径同时包含两个关键词，必须先匹配 terra-draw
+            if (id.includes('terra-draw')) return 'vendor-terra-draw'
+            if (id.includes('maplibre-gl')) return 'vendor-maplibre'
+            return undefined
+          },
         },
       },
     },

@@ -1,16 +1,48 @@
-import { type DivIcon, divIcon } from 'leaflet'
 import './markers.css'
+import type { LngLat } from './types'
 
 /**
- * 地图标点 (FRONTEND_DESIGN §6.1)：设备定位针、园区方牌、聚合、选点针
- * - 大屏 (影像底图) 用 dark 主题标签，管理端 / 数据端 (矢量底图) 用 light 主题标签
+ * 跨端地图标点描述符与工厂 (PC / 大屏 / H5 共用)
+ * - 大屏 (影像底图) 用 dark 主题标签，管理端 / 数据端 / H5 用 light 主题标签
  * - 状态同时用颜色、角标、文字区分：在线 青色 / 离线 灰色 + ○ / 告警 红色 + 数量 + 地面光圈 / 选中 放大 + 金环
- * - 图标是 Leaflet DivIcon (HTML 字符串)，名称等用户内容一律转义
  */
 
 export type MarkerTheme = 'light' | 'dark'
 
 export type DeviceGlyphKind = 'gateway' | 'soil' | 'weather' | 'lamp' | 'camera' | 'valve' | 'device'
+
+export interface MarkerDescriptor {
+  className: string
+  html: string
+  /** 气泡相对锚点 [x, y] 像素偏移 */
+  popupOffset: [number, number]
+}
+
+export interface ClusterItem {
+  id: number | string
+  position: LngLat
+  icon: MarkerDescriptor
+  /** 悬浮提示 / 读屏文字 */
+  title: string
+  /** 视觉状态签名 (状态、选中等)；签名不变时不重建标点 */
+  sig: string
+  /** 有告警：所在聚合外圈变红 */
+  alarm?: boolean
+  /** 选中、告警的标点放在上层 */
+  zIndexOffset?: number
+  onClick?: () => void
+}
+
+export interface LocatedDevicePoint {
+  id: string
+  name: string
+  online: boolean
+  alarms: number
+  longitude: number
+  latitude: number
+  typeName?: string
+  iconUrl?: string
+}
 
 const GLYPHS: Record<DeviceGlyphKind | 'site' | 'pick', string> = {
   gateway: '<path d="M3 20V10l9-6 9 6v10"/><path d="M3 20h18M9 20v-6h6v6"/>',
@@ -55,10 +87,8 @@ const alarmBadge = (n: number) => (n > 99 ? '99+' : String(n))
 export interface DeviceMarkerOptions {
   name: string
   online: boolean
-  /** 未处理告警数 */
   alarms: number
   kind: DeviceGlyphKind
-  /** 字典里的设备类型图标 (着色为白色显示在针体上)；不传用内置图标 */
   iconUrl?: string
   selected?: boolean
   theme: MarkerTheme
@@ -73,8 +103,8 @@ export const deviceMarkerTitle = (
   return `${o.name} · ${s === 'alarm' ? `${alarmBadge(o.alarms)} 条未处理告警` : STATE_TEXT[s]}`
 }
 
-/** 设备定位针：锚点在针尖；告警、选中时名称常驻，其余在缩放 ≥ 15 级时显示 (见 ZoomLabels) */
-export function deviceMarkerIcon(o: DeviceMarkerOptions): DivIcon {
+/** 设备定位针：锚点在针尖；告警、选中时名称常驻，其余在缩放 ≥ 15 级时显示 */
+export function deviceMarkerIcon(o: DeviceMarkerOptions): MarkerDescriptor {
   const isCamera = o.kind === 'camera'
   const state = isCamera ? 'online' : deviceMarkerState(o)
   const cls = ['siot-mk', `siot-mk--${o.theme}`, `is-${state}`, o.selected ? 'is-sel' : ''].filter(Boolean).join(' ')
@@ -91,14 +121,38 @@ export function deviceMarkerIcon(o: DeviceMarkerOptions): DivIcon {
         ? '<span class="siot-mk__badge is-off">○</span>'
         : ''
   const st = isCamera || state === 'online' ? '' : `<span class="siot-mk__st">${STATE_TEXT[state]}</span>`
-  return divIcon({
+  return {
     className: cls,
     html: `${rings}<span class="siot-mk__gnd"></span><span class="siot-mk__pin"><span class="siot-mk__glyph">${glyph}</span></span>${badge}<span class="siot-mk__lbl">${escapeHtml(o.name)}${st}</span>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-    popupAnchor: [0, o.selected ? -60 : -50],
-    tooltipAnchor: [0, o.selected ? -60 : -50],
-  })
+    popupOffset: [0, o.selected ? -60 : -50],
+  }
+}
+
+/** 设备数据 → 聚合图层项 (PC / 大屏 / H5 共用) */
+export function deviceClusterItem(
+  d: LocatedDevicePoint,
+  opts: { selected?: boolean; theme: MarkerTheme; kind?: DeviceGlyphKind; onClick?: () => void },
+): ClusterItem {
+  const kind = opts.kind ?? deviceGlyphKind(d.typeName)
+  const isCamera = kind === 'camera'
+  return {
+    id: d.id,
+    position: [d.longitude, d.latitude],
+    icon: deviceMarkerIcon({
+      name: d.name,
+      online: d.online,
+      alarms: d.alarms,
+      kind,
+      iconUrl: d.iconUrl,
+      selected: opts.selected,
+      theme: opts.theme,
+    }),
+    title: deviceMarkerTitle({ ...d, kind }),
+    sig: `${d.name}|${d.online}|${d.alarms}|${kind}|${d.iconUrl ?? ''}|${opts.selected ? 1 : 0}`,
+    alarm: !isCamera && d.alarms > 0,
+    zIndexOffset: opts.selected ? 2000 : !isCamera && d.alarms > 0 ? 1000 : 0,
+    onClick: opts.onClick,
+  }
 }
 
 export type SiteMarkerStatus = 'active' | 'under_construction' | 'inactive' | string
@@ -108,48 +162,71 @@ const SITE_STATUS_TEXT: Record<string, string> = { active: '运营中', under_co
 export interface SiteMarkerOptions {
   name: string
   status: SiteMarkerStatus
-  /** 在线数 / 设备数 (不传时副标题显示园区状态) */
   online?: number
   total?: number
   alarms?: number
   theme: MarkerTheme
 }
 
-/** 园区方牌：与设备定位针形状不同，名称常驻；运营中 青色 / 建设中 橙色斜纹 / 停用 灰色 */
-export function siteMarkerIcon(o: SiteMarkerOptions): DivIcon {
+/** 园区方牌：运营中 青色 / 建设中 橙色斜纹 / 停用 灰色 */
+export function siteMarkerIcon(o: SiteMarkerOptions): MarkerDescriptor {
   const status = SITE_STATUS_TEXT[o.status] ? o.status : 'inactive'
   const sub =
     o.total != null && status === 'active'
       ? `<b>${o.online ?? 0}/${o.total}</b> 在线${o.alarms ? ` · <em>告警 ${o.alarms}</em>` : ''}`
       : SITE_STATUS_TEXT[status]
-  return divIcon({
+  return {
     className: `siot-site siot-site--${o.theme} is-${status}`,
     html: `<span class="siot-site__card"><span class="siot-site__ico">${svg('site')}</span><span class="siot-site__txt"><span class="siot-site__name">${escapeHtml(o.name)}</span><span class="siot-site__sub">${sub}</span></span></span><span class="siot-site__tip"></span><span class="siot-mk__gnd"></span>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-    popupAnchor: [0, -70],
-  })
+    popupOffset: [0, -70],
+  }
 }
 
 export const siteMarkerTitle = (o: Pick<SiteMarkerOptions, 'name' | 'status'>) =>
   `${o.name} · ${SITE_STATUS_TEXT[o.status] ?? o.status}`
 
-/** 聚合：数字为设备数；内含告警设备时外圈变红 */
-export function clusterIcon(count: number, hasAlarm: boolean): DivIcon {
-  return divIcon({
+/** 聚合标点：数字为设备数；内含告警设备时外圈变红 */
+export function clusterIcon(count: number, hasAlarm: boolean): MarkerDescriptor {
+  return {
     className: `siot-clu${hasAlarm ? ' is-al' : ''}`,
     html: `<span>${count > 999 ? '999+' : count}</span>`,
-    iconSize: [46, 46],
-    iconAnchor: [23, 23],
-  })
+    popupOffset: [0, -24],
+  }
 }
 
-/** 地图选点 (表单)：主色定位针 */
-export function pickMarkerIcon(): DivIcon {
-  return divIcon({
+/** 地图选点定位针 */
+export function pickMarkerIcon(): MarkerDescriptor {
+  return {
     className: 'siot-mk siot-mk--light is-pick is-sel-lite',
     html: `<span class="siot-mk__gnd"></span><span class="siot-mk__pin"><span class="siot-mk__glyph">${svg('pick')}</span></span>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  })
+    popupOffset: [0, -48],
+  }
+}
+
+/** 增量同步 MapLibre DOM Marker 节点 (保留全部 maplibregl-* 状态类如 draggable/covered，避免丢失光标与闪烁) */
+export function syncMarkerElement(
+  el: HTMLElement,
+  desc: MarkerDescriptor,
+  opts?: { title?: string; interactive?: boolean },
+) {
+  const maplibreClasses = Array.from(el.classList).filter((c) => c.startsWith('maplibregl-'))
+  const prefix = maplibreClasses.length ? `${maplibreClasses.join(' ')} ` : ''
+  el.className = `${prefix}${desc.className}${opts?.interactive ? ' is-interactive' : ''}`
+  if (el.innerHTML !== desc.html) {
+    el.innerHTML = desc.html
+  }
+  if (opts?.title != null) {
+    el.title = opts.title
+    el.setAttribute('aria-label', opts.title)
+  } else {
+    el.removeAttribute('title')
+    el.removeAttribute('aria-label')
+  }
+  if (opts?.interactive) {
+    el.tabIndex = 0
+    el.setAttribute('role', 'button')
+  } else {
+    el.removeAttribute('tabindex')
+    el.removeAttribute('role')
+  }
 }

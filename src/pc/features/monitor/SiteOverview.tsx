@@ -8,8 +8,7 @@ import { alarmsQuery, formatUnprocessedCount, scopedUnprocessedCountQuery } from
 import { AlarmLevelTag } from '@/features/alarm/enums'
 import { appSiteDevicesQuery } from '@/features/device/api'
 import { useDeviceTypes } from '@/features/dict/api'
-import { appSitesQuery, weatherQuery } from '@/features/site/api'
-import { parseGeofences } from '@/features/site/tenant/geofence/model'
+import { appSiteSpatialQuery, appSitesQuery, weatherQuery } from '@/features/site/api'
 import { agoText } from '@/features/telemetry/lib/realtime'
 import { useCompanyId } from '@/hooks/session'
 import { useScope } from '@/layouts/app/useScope'
@@ -23,6 +22,7 @@ export function SiteOverview({ siteId }: { siteId: number }) {
   const companyId = useCompanyId()
   const { select } = useScope()
   const site = useQuery(appSitesQuery(companyId)).data?.find((s) => s.id === siteId)
+  const spatial = useQuery(appSiteSpatialQuery(companyId, siteId)).data
   const devices = useQuery(appSiteDevicesQuery(companyId, siteId))
   const alarm = useQuery(scopedUnprocessedCountQuery(companyId, { siteId })).data
   // 设备级未处理告警数 (与设备树共用同一个查询)
@@ -42,11 +42,8 @@ export function SiteOverview({ siteId }: { siteId: number }) {
   const address = site && [site.province, site.city, site.district, site.address].filter(Boolean).join(' ')
   const alarmsOf = new Map<string, number>()
   for (const a of unprocessed?.records ?? []) alarmsOf.set(a.deviceSn, (alarmsOf.get(a.deviceSn) ?? 0) + 1)
-  const geofences = parseGeofences(site?.properties)
-  const siteCenter =
-    site?.latitude != null && site?.longitude != null
-      ? ([site.latitude, site.longitude] as [number, number])
-      : undefined
+  const siteCenter: [number, number] | undefined =
+    site?.latitude != null && site?.longitude != null ? [site.longitude, site.latitude] : undefined
   const alarmsLink = { pathname: `/app/${companyId}/alarms`, search: `?siteId=${siteId}` }
 
   const latestCard = (
@@ -144,7 +141,7 @@ export function SiteOverview({ siteId }: { siteId: number }) {
             key={siteId}
             fill
             center={siteCenter}
-            geofences={geofences}
+            spatial={spatial}
             devices={list.map((d) => ({
               ...d,
               id: d.deviceSn,

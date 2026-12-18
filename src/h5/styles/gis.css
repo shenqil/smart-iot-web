@@ -17,7 +17,7 @@
   z-index: -1;
   isolation: isolate;
 }
-.gis-base .leaflet-container {
+.gis-base .siot-map-wrap {
   border-radius: 0;
 }
 .gis-site,

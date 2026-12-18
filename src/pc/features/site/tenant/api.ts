@@ -11,6 +11,9 @@ export type SiteBody = Schemas['DtoSiteCreate']
 export type SiteUpdateBody = Schemas['DtoSiteUpdate']
 export type SiteDevice = Schemas['DtoCompanyDevice']
 export type SiteStatus = Site['status']
+export type SiteSpatial = Schemas['DtoSiteSpatial']
+export type SiteSpatialUpdate = Schemas['DtoSiteSpatialUpdate']
+export type DeviceLocationItem = Schemas['DtoDeviceLocationItem']
 
 export const tenantSiteKeys = {
   all: (cid: number) => ['tenant', cid, 'sites'] as const,
@@ -18,6 +21,7 @@ export const tenantSiteKeys = {
   /** 全部园区 (下拉选项、概览地图) */
   options: (cid: number) => ['tenant', cid, 'sites', 'options'] as const,
   detail: (cid: number, id: number) => ['tenant', cid, 'sites', 'detail', id] as const,
+  spatial: (cid: number, id: number) => ['tenant', cid, 'sites', id, 'spatial'] as const,
   devices: (cid: number, id: number) => ['tenant', cid, 'sites', id, 'devices'] as const,
 }
 
@@ -31,6 +35,12 @@ export function tenantSiteApi(cid: number) {
     create: (body: SiteBody) => unwrap(api.POST('/api/v1/tenant/sites', { params: { header }, body })),
     update: (id: number, body: SiteUpdateBody) => unwrap(api.PUT('/api/v1/tenant/sites/{id}', { ...p(id), body })),
     remove: (ids: number[]) => unwrap(api.DELETE('/api/v1/tenant/sites', { params: { header }, body: { ids } })),
+
+    spatial: (id: number) => unwrap(api.GET('/api/v1/tenant/sites/{id}/spatial', p(id))),
+    saveSpatial: (id: number, body: SiteSpatialUpdate) =>
+      unwrap(api.PUT('/api/v1/tenant/sites/{id}/spatial', { ...p(id), body })),
+    updateDeviceLocations: (id: number, items: DeviceLocationItem[]) =>
+      unwrap(api.PUT('/api/v1/tenant/sites/{id}/device-locations', { ...p(id), body: { items } })),
 
     devices: (id: number, q: PageParams) =>
       unwrap(api.GET('/api/v1/tenant/sites/{id}/devices', { params: { header, path: { id }, query: q } })),
@@ -51,6 +61,9 @@ export const useTenantSiteApi = () => tenantSiteApi(useCompanyId())
 
 export const tenantSiteDetailQuery = (cid: number, id: number) =>
   queryOptions({ queryKey: tenantSiteKeys.detail(cid, id), queryFn: () => tenantSiteApi(cid).detail(id) })
+
+export const tenantSiteSpatialQuery = (cid: number, id: number) =>
+  queryOptions({ queryKey: tenantSiteKeys.spatial(cid, id), queryFn: () => tenantSiteApi(cid).spatial(id) })
 
 /** 本企业全部园区 (按名称)，供下拉与地图使用 */
 export const tenantSitesAllQuery = (cid: number) =>

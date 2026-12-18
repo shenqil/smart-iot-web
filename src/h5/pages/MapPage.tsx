@@ -1,16 +1,24 @@
 import { unprocessedAlarmCountsQuery } from '@shared/api/alarm'
 import { type AppDevice, appSiteDevicesQuery } from '@shared/api/device'
 import { useDeviceTypes } from '@shared/api/dict'
-import { appSitesQuery, type SiteView } from '@shared/api/site'
+import { appSiteSpatialQuery, appSitesQuery, type SiteView } from '@shared/api/site'
+import {
+  type BaseLayerKind,
+  ClusterLayer,
+  calcLngLatBounds,
+  computeZoneDeviceStats,
+  DEFAULT_25D_PITCH,
+  deviceClusterItem,
+  GeoMap,
+  type LngLat,
+  type MapInstance,
+  SpatialLayer,
+  spatialFeaturesCoords,
+} from '@shared/map'
 import { isVideoDeviceType } from '@shared/telemetry/lib/realtime'
 import { useQuery } from '@tanstack/react-query'
-import { type Map as LeafletMap, latLngBounds } from 'leaflet'
 import { useContext, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { ClusterLayer } from '@/components/map/ClusterLayer'
-import { deviceClusterItem, GeofenceLayer } from '@/components/map/DeviceMap'
-import { TdtMap } from '@/components/map/TdtMap'
-import { parseGeofences } from '@/features/site/tenant/geofence/model'
 import { useCompanyId } from '@/hooks/session'
 import { isValidLngLat } from '@/lib/tianditu'
 import { positiveId } from '../filters'
@@ -90,39 +98,77 @@ function SiteMap({
   const siteId = site.id
   const deviceQuery = appSiteDevicesQuery(cid, siteId, 100)
   const devices = useQuery(deviceQuery)
+  const spatial = useQuery(appSiteSpatialQuery(cid, siteId))
   const census = useQuery(unprocessedAlarmCountsQuery(cid, { siteId }))
   const types = useDeviceTypes()
-  const [map, setMap] = useState<LeafletMap | null>(null)
+  const [map, setMap] = useState<MapInstance | null>(null)
+  const [is3D, setIs3D] = useState(false)
+  const [layer, setLayer] = useState<BaseLayerKind>('img')
 
   const [filter, setFilter] = useState<Status>()
   const [search, setSearch] = useState(false)
   const rows = devices.data ?? []
   const points = rows.filter(located)
-  const alarms = new Map<string, number>()
-  for (const group of census.data?.sites ?? []) {
-    if (group.siteId !== siteId) continue
-    for (const d of group.devices) alarms.set(d.deviceSn, Math.max(alarms.get(d.deviceSn) ?? 0, d.count))
-  }
+  const alarms = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const group of census.data?.sites ?? []) {
+      if (group.siteId !== siteId) continue
+      for (const d of group.devices) map.set(d.deviceSn, Math.max(map.get(d.deviceSn) ?? 0, d.count))
+    }
+    return map
+  }, [census.data, siteId])
   const matches = (d: AppDevice, key: Status) =>
     key === 'alarm' ? (alarms.get(d.deviceSn) ?? 0) > 0 : key === 'online' ? d.online : !d.online
   const shown = filter ? points.filter((d) => matches(d, filter)) : points
-  const areas = useMemo(() => parseGeofences(site.properties), [site.properties])
+  const features = spatial.data?.features ?? []
+
+  const alarmZoneIds = useMemo(() => {
+    const stats = computeZoneDeviceStats(
+      features,
+      points.map((d) => ({
+        id: d.deviceSn,
+        online: d.online,
+        alarms: alarms.get(d.deviceSn) ?? 0,
+        longitude: d.longitude,
+        latitude: d.latitude,
+      })),
+    )
+    const ids = new Set<string>()
+    for (const [id, st] of stats) if (st.alarmDevices > 0) ids.add(id)
+    return ids
+  }, [features, points, alarms])
+
   const current = rows.find((d) => d.deviceSn === selected)
   const frame = () => {
-    const coords: [number, number][] = shown.map((d) => [d.latitude, d.longitude])
-    if (!filter) for (const area of areas) for (const [lng, lat] of area.ring) coords.push([lat, lng])
+    const coords: LngLat[] = shown.map((d): LngLat => [d.longitude, d.latitude])
+    if (!filter) coords.push(...spatialFeaturesCoords(features))
     if (!coords.length && isValidLngLat(site.longitude, site.latitude))
-      coords.push([site.latitude ?? 0, site.longitude ?? 0])
-    if (coords.length)
-      map?.fitBounds(latLngBounds(coords), {
-        paddingTopLeft: [40, 104],
-        paddingBottomRight: [40, 190],
-        maxZoom: 17,
-        animate: false,
-      })
+      coords.push([site.longitude ?? 0, site.latitude ?? 0])
+    const bounds = calcLngLatBounds(coords)
+    if (bounds) {
+      const isSinglePoint =
+        Math.abs(bounds.getEast() - bounds.getWest()) < 1e-6 && Math.abs(bounds.getNorth() - bounds.getSouth()) < 1e-6
+      if (isSinglePoint) {
+        const c = bounds.getCenter()
+        map?.jumpTo({
+          center: [c.lng, c.lat],
+          zoom: 17,
+          pitch: is3D ? DEFAULT_25D_PITCH : 0,
+          bearing: 0,
+        })
+      } else {
+        map?.fitBounds(bounds, {
+          padding: { left: 40, top: 104, right: 40, bottom: 190 },
+          maxZoom: 19,
+          pitch: is3D ? DEFAULT_25D_PITCH : 0,
+          bearing: 0,
+          duration: 0,
+        })
+      }
+    }
   }
-  const ready = !!devices.data
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 仅初次加载和切换筛选时调整视野，轮询不打断拖动
+  const ready = !!devices.data && !spatial.isPending
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 仅初次加载 (含空间要素) 和切换筛选时调整视野，轮询不打断拖动
   useEffect(() => {
     if (ready && (!current || !located(current))) frame()
   }, [ready, filter, map])
@@ -130,9 +176,14 @@ function SiteMap({
   const lng = current?.longitude
   useEffect(() => {
     if (selected == null || !map || lat == null || lng == null || !isValidLngLat(lng, lat)) return
-    const zoom = Math.max(17, map.getZoom())
-    const center = map.project([lat, lng], zoom).add([0, map.getSize().y * 0.22])
-    map.setView(map.unproject(center, zoom), zoom, { animate: false })
+    const zoom = Math.max(18, map.getZoom())
+    const h = map.getContainer().clientHeight || 800
+    map.easeTo({
+      center: [lng, lat],
+      zoom,
+      offset: [0, -h * 0.22],
+      duration: 0,
+    })
   }, [map, selected, lat, lng])
   if (devices.isError && !devices.data) return <Failure error={devices.error} retry={() => void devices.refetch()} />
   const items = shown.map((d) => {
@@ -148,24 +199,27 @@ function SiteMap({
       { theme: 'light', selected: selected === d.deviceSn, onClick: () => setSelected(d.deviceSn) },
     )
   })
-  const center: [number, number] | undefined = isValidLngLat(site.longitude, site.latitude)
-    ? [site.latitude ?? 0, site.longitude ?? 0]
+  const center: LngLat | undefined = isValidLngLat(site.longitude, site.latitude)
+    ? [site.longitude ?? 0, site.latitude ?? 0]
     : undefined
   const base = (
     <div className="gis-base">
-      <TdtMap
+      <GeoMap
         height="100%"
-        layer="img"
+        layer={layer}
         center={center}
-        zoom={center ? 16 : 4}
+        zoom={center ? 16.5 : 4}
+        pitch={is3D ? DEFAULT_25D_PITCH : 0}
+        onPitchChange={(p) => setIs3D(p >= 15)}
+        touchPitchIn2D={false}
         mapRef={setMap}
         zoomControl={false}
         showLayerControl={false}
         onClick={() => setSelected(undefined)}
       >
-        <GeofenceLayer areas={areas} />
+        <SpatialLayer features={features} overlay={spatial.data?.overlay} alarmIds={alarmZoneIds} />
         <ClusterLayer items={items} maxClusterRadius={42} />
-      </TdtMap>
+      </GeoMap>
     </div>
   )
   if (devices.isPending)
@@ -209,6 +263,23 @@ function SiteMap({
             </div>
           )}
           <div className="gis-tools lg-glass-strong">
+            <button
+              type="button"
+              className="lg-icon-btn"
+              aria-label="切换底图"
+              onClick={() => setLayer((l) => (l === 'img' ? 'vec' : 'img'))}
+            >
+              <span style={{ fontSize: 12, fontWeight: 700 }}>{layer === 'img' ? '影像' : '矢量'}</span>
+            </button>
+            <button
+              type="button"
+              className="lg-icon-btn"
+              aria-label="切换立体视角"
+              aria-pressed={is3D}
+              onClick={() => setIs3D((v) => !v)}
+            >
+              <span style={{ fontSize: 12, fontWeight: 750 }}>{is3D ? '3D' : '2D'}</span>
+            </button>
             <button type="button" className="lg-icon-btn" aria-label="放大" onClick={() => map?.zoomIn()}>
               <Icon name="plus" size={18} />
             </button>

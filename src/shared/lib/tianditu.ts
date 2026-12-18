@@ -1,10 +1,10 @@
 /**
- * 天地图 (FRONTEND_DESIGN §6)
- * - 瓦片：浏览器端 Key (绑定域名)，来自前端系统配置 frontend.tianditu.browserKey (useTdtBrowserKey，登录后加载)
- * - 搜索 / 逆地理编码：经 /tdt-api 代理，由 Nginx / Vite 追加服务端 Key，不暴露给浏览器
+ * 天地图辅助工具 (FRONTEND_DESIGN §6)
+ * - 瓦片：来自前端系统配置 frontend.map.tiandituKey (未配自定义瓦片源时的默认底图)
+ * - 搜索 / 逆地理编码：经 /tdt-api 代理，由 Nginx / Vite 追加服务端 Key，与浏览器瓦片 Key 无关
  * - 坐标：CGCS2000 ≈ WGS84，后端存 WGS84，不做纠偏
  */
-export { useTdtBrowserKey } from '@/stores/sysConfig'
+export { useFrontendMapConfig, useSysConfig } from '@/stores/sysConfig'
 
 export type TdtLayer = 'vec' | 'cva' | 'img' | 'cia'
 
@@ -14,8 +14,9 @@ export const tdtTileUrl = (layer: TdtLayer, key: string) =>
 
 export const TDT_SUBDOMAINS = ['0', '1', '2', '3', '4', '5', '6', '7']
 
-/** 中国大致中心 (未选点时的地图中心) */
-export const CHINA_CENTER: [number, number] = [35.0, 105.0]
+/** 展开全部子域名的天地图 WMTS 瓦片地址列表 (供 MapLibre raster source 并行加载) */
+export const tdtTileUrls = (layer: TdtLayer, key: string): string[] =>
+  TDT_SUBDOMAINS.map((s) => tdtTileUrl(layer, key).replace('{s}', s))
 
 export interface PlaceResult {
   name: string
@@ -72,4 +73,11 @@ export async function reverseGeocode(longitude: number, latitude: number): Promi
 
 /** 经纬度合法性 (与后端 minimum / maximum 一致) */
 export const isValidLngLat = (lng: unknown, lat: unknown) =>
-  typeof lng === 'number' && typeof lat === 'number' && lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
+  typeof lng === 'number' &&
+  typeof lat === 'number' &&
+  Number.isFinite(lng) &&
+  Number.isFinite(lat) &&
+  lng >= -180 &&
+  lng <= 180 &&
+  lat >= -90 &&
+  lat <= 90

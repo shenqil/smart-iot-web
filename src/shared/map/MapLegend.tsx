@@ -10,7 +10,7 @@ const PIN: Record<'online' | 'offline' | 'alarm' | 'selected', { bg: string; rin
   selected: { bg: '#06b6d4', ring: true, label: '当前设备' },
 }
 
-/** 地图图例 (标点规范见 markers.ts) */
+/** 跨端地图图例 */
 export function MapLegend({
   items,
   theme,

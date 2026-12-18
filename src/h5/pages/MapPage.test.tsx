@@ -20,53 +20,48 @@ vi.mock('@/hooks/session', () => ({
 const map = vi.hoisted(() => ({
   fitBounds: vi.fn(),
   getZoom: () => 16,
-  getSize: () => ({ y: 800 }),
-  project: () => ({ add: () => [120, 30] }),
-  unproject: () => [30, 120],
-  setView: vi.fn(),
+  getPitch: () => 0,
+  getBearing: () => 0,
+  getContainer: () => ({ clientHeight: 800, clientWidth: 400 }),
+  jumpTo: vi.fn(),
+  easeTo: vi.fn(),
+  zoomIn: vi.fn(),
+  zoomOut: vi.fn(),
 }))
-vi.mock('@/components/map/TdtMap', async () => {
+vi.mock('@shared/map', async () => {
   const { useEffect } = await import('react')
+  const actual = await vi.importActual<typeof import('@shared/map')>('@shared/map')
   return {
-    TdtMap: ({
+    ...actual,
+    GeoMap: ({
       children,
       mapRef,
       layer,
+      pitch,
     }: {
       layer?: string
+      pitch?: number
       children: ReactNode
-      mapRef: (instance: typeof map) => void
+      mapRef?: (instance: typeof map) => void
     }) => {
-      useEffect(() => mapRef(map), [mapRef])
+      useEffect(() => mapRef?.(map), [mapRef])
       return (
-        <div data-testid="map" data-layer={layer}>
+        <div data-testid="map" data-layer={layer} data-pitch={pitch}>
           {children}
         </div>
       )
     },
+    ClusterLayer: ({ items }: { items: import('@shared/map').ClusterItem[] }) => (
+      <>
+        {items.map((i) => (
+          <button type="button" key={i.id} onClick={i.onClick}>
+            {i.title}
+          </button>
+        ))}
+      </>
+    ),
   }
 })
-vi.mock('react-leaflet', () => ({
-  Polygon: ({ children }: { children: ReactNode }) => <>{children}</>,
-  Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
-  useMap: () => ({
-    getPane: () => ({ style: {} }),
-    createPane: () => ({ style: {} }),
-    fitBounds: () => {},
-    setView: () => {},
-  }),
-}))
-vi.mock('@/components/map/ClusterLayer', () => ({
-  ClusterLayer: ({ items }: { items: import('@/components/map/ClusterLayer').ClusterItem[] }) => (
-    <>
-      {items.map((i) => (
-        <button type="button" key={i.id} onClick={i.onClick}>
-          {i.title}
-        </button>
-      ))}
-    </>
-  ),
-}))
 vi.mock('../api', () => ({
   listDevices: async (_cid: number, { keyword }: { keyword?: string }) => ({
     page: 1,
@@ -118,8 +113,16 @@ const sites = vi.hoisted(() => ({
 const devices = vi.hoisted(() => ({ current: [] as AppDevice[] }))
 const alarmDevices = vi.hoisted(() => ({ current: [] as { deviceSn: string; count: number }[] }))
 
+const spatialBySite = vi.hoisted(() => ({
+  current: new Map<number, import('@shared/api/site').SiteSpatial>(),
+}))
+
 vi.mock('@shared/api/site', () => ({
   appSitesQuery: () => ({ queryKey: ['sites'], queryFn: async () => sites.current }),
+  appSiteSpatialQuery: (_cid: number, siteId: number) => ({
+    queryKey: ['spatial', siteId],
+    queryFn: async () => spatialBySite.current.get(siteId) ?? { siteId, features: [] },
+  }),
 }))
 vi.mock('@shared/api/alarm', () => ({
   unprocessedAlarmCountsQuery: () => ({
@@ -192,8 +195,10 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  map.setView.mockClear()
+  map.easeTo.mockClear()
+  map.fitBounds.mockClear()
   sites.current = []
+  spatialBySite.current.clear()
   devices.current = []
   alarmDevices.current = []
   appSiteDevicesQuery.mockReset()
@@ -373,11 +378,11 @@ describe('园区设备地图', () => {
     appSiteDevicesQuery.mockReturnValue({ queryKey: ['devices', 2], queryFn: async () => devices.current })
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /泵站A/ }))
-    expect(map.setView).toHaveBeenCalledTimes(1)
+    expect(map.easeTo).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: '搜索设备' }))
     fireEvent.click(await screen.findByText('泵站B', { selector: '.lg-list-name' }))
     expect(screen.getByRole('complementary', { name: '泵站B' })).toBeInTheDocument()
-    expect(map.setView).toHaveBeenCalledTimes(2)
+    expect(map.easeTo).toHaveBeenCalledTimes(2)
   })
 
   it('控制被拒后，仅在设备和实时状态都刷新且恢复可控时解锁', async () => {
@@ -489,27 +494,33 @@ describe('园区设备地图', () => {
   })
 
   it('默认选中第一个园区，展示只读围栏、读数和继电器，摄像头只展示视频', async () => {
-    sites.current = [
-      {
-        ...site(2, '东区'),
-        properties: {
-          geofences: {
-            areas: [
-              {
-                id: 'a',
-                name: '灌溉区',
-                ring: [
-                  [120, 30],
-                  [121, 30],
-                  [120, 31],
-                ],
-              },
+    sites.current = [site(2, '东区'), site(3, '西区')]
+    spatialBySite.current.set(2, {
+      siteId: 2,
+      features: [
+        {
+          type: 'Feature',
+          id: 'a',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [120, 30],
+                [121, 30],
+                [120, 31],
+                [120, 30],
+              ],
             ],
           },
+          properties: {
+            name: '灌溉区',
+            kind: 'fence',
+            height: 5,
+            color: 'cyan',
+          },
         },
-      },
-      site(3, '西区'),
-    ]
+      ],
+    })
     const channels = {
       sensors: [{ channel: 0, label: '水温', unit: '℃', resolution: 0.1 }],
       relays: [{ channel: 0, label: '水泵' }],
